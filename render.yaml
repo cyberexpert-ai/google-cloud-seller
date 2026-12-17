@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: google-cloud-sell
+    runtime: node
+    plan: starter            # a persistent disk needs a paid plan; free plans lose uploads on restart
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    disk:
+      name: uploads
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: BOT_MODE, value: webhook }
+      - { key: UPLOAD_DIR, value: /var/data/uploads }
+      - { key: ADMIN_CHAT_ID, value: "8004114088" }
+      - { key: BOT_USERNAME, value: GoogleCloudSellRobot }
+      - { key: TELEGRAM_SUPPORT_USERNAME, value: GoogleCloudSellerSupportRobot }
+      - { key: DATABASE_SSL, value: "true" }
+      - { key: BOT_TOKEN, sync: false }
+      - { key: DATABASE_URL, sync: false }
+      - { key: WEBSITE_URL, sync: false }
+      - { key: SESSION_SECRET, generateValue: true }
+      - { key: ENCRYPTION_KEY, generateValue: true }
+      - { key: WEBHOOK_SECRET, generateValue: true }

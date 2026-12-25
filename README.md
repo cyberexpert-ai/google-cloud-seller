@@ -40,7 +40,7 @@ npm install
 cp .env.example .env               # fill values (see Credentials)
 npm run migrate:seed               # applies database/migrations + sample categories/settings
 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='at-least-12-chars' npm run create-admin
-BOT_MODE=polling npm run dev       # website http://localhost:3000   admin http://localhost:3000/admin/
+BOT_MODE=polling npm run dev       # website http://localhost:3000   admin http://localhost:3000/superadmin/
 ```
 Scripts: `npm run check` (syntax), `npm test` (unit; integration auto-skips without `TEST_DATABASE_URL`).
 
@@ -58,7 +58,7 @@ Scripts: `npm run check` (syntax), `npm test` (unit; integration auto-skips with
 1. `git init && git add . && git commit -m "FINZO CLOUD" && git branch -M main && git remote add origin <your-repo> && git push -u origin main` (`.env` is git-ignored).
 2. Render → New → **Blueprint** → pick the repo. `render.yaml` creates: PostgreSQL (`finzo-cloud-db`), the **web** service (website, API, admin, both bots in webhook mode, 10 GB disk at `/var/data`, `/health` check) and the **worker** (job queue).
 3. Fill the `sync: false` variables on both services (tokens, `WEBSITE_URL` = your `https://….onrender.com`, `API_BASE_URL`, `DATA_ENCRYPTION_KEY`, email vars).
-4. Deploy. The container runs migrations + seed, then starts; webhooks are registered automatically with your secret. Run `npm run create-admin` once in the Render shell, then log in at `/admin/`.
+4. Deploy. The container runs migrations + seed, then starts; webhooks are registered automatically with your secret. Run `npm run create-admin` once in the Render shell, then log in at `/superadmin/`.
 5. Rules: never run polling and webhook for the same bot (`BOT_MODE`); with polling run exactly one instance; bot conversation state is in memory, so keep **one web instance** (or move state to Redis first). Graceful shutdown (SIGTERM) is implemented for web and worker.
 6. Backups: enable automated backups/PITR on the database plan. The admin health page states that backup status is provider-managed rather than faking it.
 
@@ -72,7 +72,7 @@ Scripts: `npm run check` (syntax), `npm test` (unit; integration auto-skips with
 - **Wallet**: single DB transaction + row locks, `CHECK(available >= 0)`, idempotency keys, AES-256-GCM encrypted payout details with masking, admin reveal is permission-gated and audited, supported methods/min/max/fee/processing-time configurable, CSV wallet statement, printable receipts, admin **financial reconciliation** (ledger vs stored balances).
 - **Referrals**: unique code, self-referral blocked by `CHECK`, one reward per referral (`UNIQUE`), campaign dates/cap/eligibility window/qualification threshold configurable, referral history.
 - **Support**: one ticket store for website, Support Bot and admin; messages keep their source; rejected listings, payments and withdrawals shown automatically for the authenticated user; internal notes never reach users; assignment, priority, status, search.
-- **Admin** (`/admin/`): dashboard stats, analytics, daily/monthly reports, users (search, suspend/ban/unban, balance, timeline, notes), listings (incl. seller details, duplicate flags), bulk submissions, withdrawals, wallets, transactions, payment history, reconciliation, CSV exports (formula-injection safe), referrals, tickets, notification & failed-delivery monitor with retry, email logs, broadcast/announcements, tutorials/help/examples/Surname video, FAQs, banners, pricing, channels, grouped system settings, admins & roles, audit logs, system event logs, health. Roles: Super Admin, Finance Admin, Listing Moderator, Support Agent, Read-only; system-wide settings, pricing, channels, broadcast and admin management are Super-Admin-only.
+- **Admin** (`/superadmin/`): dashboard stats, analytics, daily/monthly reports, users (search, suspend/ban/unban, balance, timeline, notes), listings (incl. seller details, duplicate flags), bulk submissions, withdrawals, wallets, transactions, payment history, reconciliation, CSV exports (formula-injection safe), referrals, tickets, notification & failed-delivery monitor with retry, email logs, broadcast/announcements, tutorials/help/examples/Surname video, FAQs, banners, pricing, channels, grouped system settings, admins & roles, audit logs, system event logs, health. Roles: Super Admin, Finance Admin, Listing Moderator, Support Agent, Read-only; system-wide settings, pricing, channels, broadcast and admin management are Super-Admin-only.
 - **User extras**: dashboard (stats, quick actions, wallet overview, recent listings, announcements, banners, profile completion), global search, listing export, tutorial progress, FAQ, light/dark theme, Telegram Mini App integration (BackButton, MainButton on the sell wizard, theme, safe-area).
 
 ## API summary

@@ -109,3 +109,9 @@
     q('#tnew').onclick = () => qa('.tc')[0] && qa('.tc')[0].click();
   };
 })();
+
+// Page title in the admin header follows the open section.
+(function () {
+  const label = () => { const key = (location.hash || '#dashboard').replace(/^#\/?/, '').split('?')[0]; let name = ''; (window.MENU || []).forEach((g) => (g[1] || []).forEach((i) => { if (i[0] === key) name = i[1]; })); const t = document.getElementById('toptitle'); if (t) t.textContent = name || key.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()) || 'Dashboard'; };
+  window.addEventListener('hashchange', () => setTimeout(label, 50)); setInterval(label, 1500);
+})();

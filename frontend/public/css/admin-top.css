@@ -1,0 +1,13 @@
+/* Admin header: sticky glass bar with page title, search/theme controls and the signed-in admin. */
+.main>.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:12px 22px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid #e3e9f0;box-shadow:0 4px 18px rgba(15,23,42,.05)}
+.main>.top:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,#10b981,#0ea5e9,#8b5cf6,#10b981);background-size:300% 100%;animation:topflow 8s linear infinite}
+.top-title{display:flex;flex-direction:column;line-height:1.15;min-width:0}.top-title small{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:#64748b}.top-title b{font-size:1.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+.top-user{display:flex;align-items:center;gap:10px;font-weight:600;line-height:1.15}.top-user small{display:block;font-weight:500;color:#64748b;font-size:.72rem}
+.top-user i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;color:#fff;font-weight:700;background:linear-gradient(135deg,#10b981,#0ea5e9);box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+.top .burger{display:none}
+@keyframes topflow{to{background-position:300% 0}}
+@media(max-width:860px){.main>.top{padding:10px 14px}.top .burger{display:inline-block}.top-user>span{display:none}}
+@media(prefers-color-scheme:dark){.main>.top{background:rgba(15,23,42,.82);border-color:#243044}.top-title small,.top-user small{color:#94a3b8}}
+body.dark .main>.top,[data-theme=dark] .main>.top{background:rgba(15,23,42,.82);border-color:#243044}
+@media(prefers-reduced-motion:reduce){.main>.top:after{animation:none}}

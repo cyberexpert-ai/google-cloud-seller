@@ -30,7 +30,7 @@
   }
   function scan() { var navs = document.querySelectorAll('nav.side, .side nav'); for (var i = 0; i < navs.length; i++) enhance(navs[i]); }
   // dark mode toggle for the admin panel (the user app already has one)
-  var isAdmin = location.pathname.indexOf('/admin') === 0;
+  var isAdmin = location.pathname.indexOf('/superadmin') === 0;
   if (isAdmin) { try { var th = localStorage.getItem('admin_theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { /* ignore */ } }
   function addTheme() {
     if (!isAdmin) return; var top = document.querySelector('.top'); if (!top || top.querySelector('.theme-btn')) return;

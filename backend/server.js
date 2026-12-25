@@ -44,7 +44,7 @@ function buildApp() {
   app.use('/media', express.static(require('./services/media').mediaDir(), { index: false, dotfiles: 'deny', setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff') }));
   app.use('/gift-card-images', express.static(path.join(__dirname, '..', 'gift-card-images'), { index: false, dotfiles: 'deny', maxAge: '1h' })); // repo-root folder: gift-card-images/ajio/AJIO-500.png
   app.use(express.static(path.join(__dirname, '..', 'frontend', 'public')));
-  app.use('/admin', express.static(path.join(__dirname, '..', 'frontend', 'admin')));
+  app.use('/superadmin', express.static(path.join(__dirname, '..', 'frontend', 'admin')));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
   app.use(errorHandler);
   return app;

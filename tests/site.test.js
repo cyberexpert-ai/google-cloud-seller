@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const dir = path.join(__dirname, '..', 'frontend', 'pages');
-const ROUTES = ['/', '/how-it-works', '/pricing', '/features', '/telegram', '/security', '/faq', '/contact', '/blog', '/winners', '/legal', '/app', '/admin'];
+const ROUTES = ['/', '/how-it-works', '/pricing', '/features', '/telegram', '/security', '/faq', '/contact', '/blog', '/winners', '/legal', '/explore', '/app', '/superadmin'];
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.html'));
 
 test('every marketing page has the centered nav (How it works, Pricing, Features), logo, Login and Register', () => {

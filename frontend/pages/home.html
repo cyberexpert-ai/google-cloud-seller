@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/css/landing.css">
 <link rel="stylesheet" href="/css/anim.css">
 <link rel="canonical" href="{{SITEURL}}/">
+<link rel="stylesheet" href="/css/motion.css">
 </head>
 <body>
 <div class="progress" id="progress"></div>
@@ -35,7 +36,7 @@
       <h1 class="reveal d1">Turn your <span class="grad" id="rot" data-words="authorised services,listings,payouts,gift cards,referrals">authorised services</span><br>into real, withdrawable earnings.</h1>
       <p class="lead reveal d2">Upload one screenshot, add your details, and see your price instantly. Once approved, your balance is ready to withdraw by UPI or bank transfer, or spend on gift cards.</p>
       <div class="cta reveal d3"><a class="btn lg" href="/app#/register">Create free account <i data-ic="arrow"></i></a><a class="btn lg ghost" href="/how-it-works">See how it works</a></div>
-      <ul class="ticks reveal d4"><li><i data-ic="check"></i>Admin-reviewed listings</li><li><i data-ic="check"></i>UPI and bank payouts</li><li><i data-ic="check"></i>No passwords ever requested</li></ul>
+      <ul class="ticks reveal d4"><li><i data-ic="check"></i>Admin-reviewed listings</li><li><i data-ic="check"></i>UPI and bank payouts</li><li><i data-ic="check"></i>Gift card withdrawals</li></ul>
     </div>
     <div class="hero-visual reveal d2">
       <div class="float-card fc1"><i data-ic="wallet"></i><div><b>Instant price</b><span>Calculated from live rules</span></div></div>
@@ -51,12 +52,6 @@
   <span><i data-ic="shield"></i>Firebase sign-in</span><span><i data-ic="lock"></i>Encrypted payout details</span><span><i data-ic="bot"></i>Seller Bot + Support Bot</span><span><i data-ic="phone"></i>Telegram Mini App</span><span><i data-ic="bolt"></i>Instant price quote</span><span><i data-ic="receipt"></i>GST shown before you confirm</span><span><i data-ic="gift"></i>Gift cards</span><span><i data-ic="users"></i>Referral rewards</span>
 </div></section>
 
-<!-- 5. live numbers (real data, hidden until there is something to show) -->
-<section class="sec stats" id="stats" hidden><div class="wrap"><div class="stat-grid">
-  <div class="stat reveal"><b data-count="listings">0</b><span>approved listings</span></div>
-  <div class="stat reveal d2"><b data-count="withdrawals">0</b><span>payouts completed</span></div>
-  <div class="stat reveal d3"><b data-count="paid_out" data-money="1">0</b><span>paid out to members</span></div>
-</div><p class="fine center">Live figures from the platform.</p></div></section>
 
 <!-- 6. product preview -->
 <section class="sec dark" id="preview"><div class="wrap">
@@ -70,8 +65,10 @@
 
 <!-- demo video -->
 <section class="sec" id="demo"><div class="wrap">
-  <div class="sec-head reveal"><span class="eyebrow">See it in action</span><h2>From approval to payout in one view</h2><p>A short walkthrough of the dashboard: balance, listings, instant notifications and a successful withdrawal. Sample data, shown for illustration.</p></div>
-  <div class="video-frame reveal"><video id="demovid" muted loop playsinline preload="metadata" poster="/assets/dashboard-demo-poster.jpg" controls aria-label="Dashboard walkthrough, sample data"><source src="/assets/dashboard-demo.webm" type="video/webm"><source src="/assets/dashboard-demo.mp4" type="video/mp4"></video></div>
+  <div class="sec-head reveal"><span class="eyebrow">See it in action</span><h2>Watch how it works</h2><p>Short animated walkthroughs of the dashboard, withdrawals, gift cards and selling. Sample data, shown for illustration.</p></div>
+  <div class="vid-tabs reveal" role="tablist" aria-label="Walkthrough videos"><button type="button" class="on" data-v="dashboard-tour" data-c="Your dashboard: balance, listings, activity and a successful withdrawal.">Dashboard</button><button type="button" data-v="withdraw-flow" data-c="Withdraw to UPI or bank with every fee shown before you confirm.">Withdraw</button><button type="button" data-v="giftcard-flow" data-c="Pick a brand and a fixed value, and pay from your balance.">Gift cards</button><button type="button" data-v="sell-flow" data-c="Upload one screenshot, add your details, and see your price.">Sell</button></div>
+  <div class="video-frame reveal"><video id="demovid" muted loop playsinline preload="metadata" poster="/assets/dashboard-tour-poster.jpg" controls aria-label="Walkthrough video, sample data"><source src="/assets/dashboard-tour.webm" type="video/webm"><source src="/assets/dashboard-tour.mp4" type="video/mp4"></video></div>
+  <p class="vid-cap" id="vidcap">Your dashboard: balance, listings, activity and a successful withdrawal.</p>
 </div></section>
 
 <!-- status animations -->
@@ -96,6 +93,13 @@
     <article class="card3 reveal d2"><i data-ic="chat"></i><h3>FAQ and contact</h3><p>Answers, live chat and the Support Bot.</p><a href="/faq">Read the FAQ</a></article>
   </div></div></section>
 
+
+<section class="sec alt" id="guides"><div class="wrap center">
+  <div class="sec-head reveal"><span class="eyebrow">Guides</span><h2>{{TOPIC_TOTAL}} short answers in 40 topics</h2><p>Every topic has its own page. Pick the one you need.</p></div>
+  <div class="topic-cloud reveal">{{TOPIC_LINKS}}</div>
+  <p class="reveal" style="margin-top:22px"><a class="btn" href="/explore">Browse all guides</a> <a class="btn ghost" href="/legal">Legal and policies</a></p>
+</div></section>
+
 <!-- 25. final CTA -->
 <section class="cta-final" id="join"><div class="blob b1"></div><div class="blob b2"></div><div class="wrap center"><h2 class="reveal">Ready to start earning?</h2><p class="reveal d1">Create your account in a minute. It is free.</p><div class="cta reveal d2"><a class="btn lg" href="/app#/register">Create free account</a><a class="btn lg ghost" href="/app#/login">I already have an account</a></div></div></section>
 </main>
@@ -107,5 +111,6 @@
 </div><div class="wrap fine center foot-bottom">&copy; <span id="yr"></span> {{NAME}}. All rights reserved.</div></footer>
 <script src="/js/cookie-consent.js"></script>
 <script src="/js/landing.js"></script>
+<script src="/js/motion.js"></script>
 </body>
 </html>

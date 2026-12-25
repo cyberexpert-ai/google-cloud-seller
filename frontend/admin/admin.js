@@ -30,7 +30,7 @@ const MENU = [
 
 function shell(active, html) {
   return `<div class="app"><nav class="side" id="side"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">FINZO CLOUD Admin</div>${MENU.map(([g, it]) => `<div class="grp">${g}</div>${it.map(([k, l]) => `<a href="#/${k}" class="${k === active ? 'on' : ''}">${l}</a>`).join('')}`).join('')}</nav>
-  <div class="main"><div class="top"><button class="burger" id="burger">Menu</button><b>${esc(A.admin.name)} · ${esc(A.admin.role)}</b><button class="sec" id="out">Logout</button></div><div class="content" id="view">${html}</div></div></div>`;
+  <div class="main"><div class="top"><button class="burger" id="burger" aria-label="Menu">Menu</button><div class="top-title"><small>Super Admin</small><b id="toptitle">Dashboard</b></div><div class="top-actions"><span class="top-user"><i>${esc((A.admin.name || "A").trim().charAt(0).toUpperCase())}</i><span>${esc(A.admin.name)}<small>${esc(A.admin.role)}</small></span></span><button class="sec" id="out">Logout</button></div></div><div class="content" id="view">${html}</div></div></div>`;
 }
 const V = {};
 V.dashboard = async () => {

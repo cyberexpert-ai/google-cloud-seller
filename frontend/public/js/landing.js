@@ -58,6 +58,14 @@
   const vid = $('#demovid');
   if (vid && 'IntersectionObserver' in window) new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) vid.play().catch(() => {}); else vid.pause(); }), { threshold: 0.4 }).observe(vid);
 
+  $$('video[data-auto]').forEach((v) => { if ('IntersectionObserver' in window) new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }), { threshold: 0.4 }).observe(v); });
+  // ---- video tabs ----
+  $$('.vid-tabs button').forEach((b) => b.addEventListener('click', () => {
+    if (!vid) return; $$('.vid-tabs button').forEach((x) => x.classList.toggle('on', x === b));
+    const v = b.dataset.v; vid.poster = `/assets/${v}-poster.jpg`; vid.innerHTML = `<source src="/assets/${v}.webm" type="video/webm"><source src="/assets/${v}.mp4" type="video/mp4">`; vid.load(); vid.play().catch(() => {});
+    const cap = $('#vidcap'); if (cap) cap.textContent = b.dataset.c || '';
+  }));
+
   // ---- rotating word ----
   const rot = $('#rot');
   if (rot) {
@@ -91,18 +99,6 @@
     const step = (t) => { const p = Math.min(1, (t - t0) / dur); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 3))), money); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
-  const statsBox = $('#stats');
-  getJson('/api/public/stats').then((s) => {
-    if (!statsBox) return;
-    const any = ['listings', 'withdrawals', 'paid_out'].some((k) => Number(s[k]) > 0);
-    if (!any) return; // never show invented or zero numbers
-    statsBox.hidden = false;
-    $$('[data-count]', statsBox).forEach((el) => {
-      const v = Number(s[el.dataset.count] || 0);
-      if (v <= 0) { el.closest('.stat').hidden = true; return; }
-      const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { count(el, v, !!el.dataset.money); io.disconnect(); } }); io.observe(el);
-    });
-  }).catch(() => {});
 
   // ---- config: brand, bot links ----
   getJson('/api/public/config').then((c) => {

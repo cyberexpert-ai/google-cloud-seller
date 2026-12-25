@@ -1,0 +1,19 @@
+/* Shared motion for every page: entrance, hover, scroll progress, logo and button effects. */
+html{scroll-behavior:smooth}
+body{animation:pgin .55s ease both}@keyframes pgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#sprog{position:fixed;left:0;top:0;height:3px;width:0;z-index:9999;background:linear-gradient(90deg,#10b981,#0ea5e9,#8b5cf6);box-shadow:0 0 10px rgba(16,185,129,.6);transition:width .1s linear}
+.brand img,.lg-brand img,.logo img{animation:lgf 3.6s ease-in-out infinite;transform-origin:center}@keyframes lgf{50%{transform:translateY(-2px) rotate(-2deg)}}
+.brand:hover img,.lg-brand:hover img{animation:lgs .9s ease}@keyframes lgs{40%{transform:scale(1.18) rotate(8deg)}}
+.btn,.lg-btn,button{position:relative;overflow:hidden}
+.btn:not(.ghost):not(.sec):after,.lg-btn:after{content:"";position:absolute;top:0;left:-120%;width:60%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:btnshine 4.5s ease-in-out infinite}
+@keyframes btnshine{0%,60%{left:-120%}100%{left:170%}}
+.m-ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}@keyframes rip{to{transform:scale(4);opacity:0}}
+.lg-card,.card3,.seo-card,.ex-sec,.gs-brand,.gs-card{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+.lg-card:hover,.card3:hover,.seo-card:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(15,23,42,.12)}
+.m-in{opacity:0;transform:translateY(18px)}.m-in.m-show{opacity:1;transform:none;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+a:not(.btn):not(.lg-btn):not(.brand):not(.lg-brand):not(.lg-card):not(.card3){background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .3s}a:not(.btn):not(.lg-btn):not(.brand):not(.lg-brand):not(.lg-card):not(.card3):hover{background-size:100% 1.5px}
+.vid-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}.vid-tabs button{border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:99px;padding:9px 18px;font-weight:700;cursor:pointer;transition:all .25s}.vid-tabs button.on,.vid-tabs button:hover{background:#10b981;border-color:#10b981;color:#fff;transform:translateY(-2px)}
+.vid-cap{text-align:center;color:#64748b;margin:14px auto 0;max-width:640px}
+.topic-cloud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}.topic-cloud a{padding:9px 16px;border:1px solid #d7dee8;border-radius:99px;background:#fff;font-weight:600;font-size:.92rem;transition:all .25s}.topic-cloud a:hover{background:#10b981;color:#fff;border-color:#10b981;transform:translateY(-3px)}
+@media(prefers-color-scheme:dark){.vid-tabs button,.topic-cloud a{background:#121a26;color:#e8eef6;border-color:#243044}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.m-in{opacity:1;transform:none}}

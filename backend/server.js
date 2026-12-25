@@ -42,6 +42,7 @@ function buildApp() {
 
   app.use(require('./routes/pages')); // landing (/), app shell (/app), legal pages (/legal/*)
   app.use('/media', express.static(require('./services/media').mediaDir(), { index: false, dotfiles: 'deny', setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff') }));
+  app.use('/gift-card-images', express.static(path.join(__dirname, '..', 'gift-card-images'), { index: false, dotfiles: 'deny', maxAge: '1h' })); // repo-root folder: gift-card-images/ajio/AJIO-500.png
   app.use(express.static(path.join(__dirname, '..', 'frontend', 'public')));
   app.use('/admin', express.static(path.join(__dirname, '..', 'frontend', 'admin')));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
@@ -69,6 +70,8 @@ async function main() {
   });
 
   await require('./services/filestore').restoreMissing().then((n) => n && console.log(`restored ${n} uploaded file(s) from the database`)).catch((e) => console.error('file restore failed:', e.message));
+  await require('./services/seoTemplates').ensureBuiltins().catch((e) => console.error('seo templates seed failed:', e.message));
+  await require('./services/giftStore').bootSync().catch((e) => console.error('gift store sync failed:', e.message));
   await require('./services/legalPages').ensureLegalPages().catch((e) => console.error('legal pages seed failed:', e.message));
   const stopJobs = process.env.RUN_JOBS_IN_WEB === 'false' ? () => {} : jobs.start();
   const bots = [];

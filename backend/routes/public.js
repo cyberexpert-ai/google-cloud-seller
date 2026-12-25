@@ -47,7 +47,6 @@ router.get('/stats', wrap(async (_req, res) => {
   const q = async (sql) => Number((await db.query(sql)).rows[0].n);
   res.set('Cache-Control', 'public, max-age=300');
   res.json({
-    users: await q(`SELECT count(*) n FROM users WHERE status='active'`),
     listings: await q(`SELECT count(*) n FROM listings WHERE status IN ('approved','paid')`),
     paid_out: await q(`SELECT COALESCE(SUM(amount),0) n FROM withdrawals WHERE status='paid'`),
     withdrawals: await q(`SELECT count(*) n FROM withdrawals WHERE status='paid'`),

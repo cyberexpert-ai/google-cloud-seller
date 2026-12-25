@@ -9,6 +9,8 @@ const { renderBody, escHtml } = require('../services/legalPages');
 const config = require('../../config');
 const giveaways = require('../services/giveaways');
 const proofs = require('../services/proofs');
+const lib = require('../services/sectionLibrary');
+const seoTpl = require('../services/seoTemplates');
 
 const PUB = path.join(__dirname, '..', '..', 'frontend', 'public');
 const read = (f) => fs.readFileSync(path.join(PUB, f), 'utf8');
@@ -30,20 +32,22 @@ for (const [route, file] of Object.entries(SITE_PAGES)) {
 router.get('/app', wrap(async (_req, res) => { res.set('Cache-Control', 'no-cache').type('html').send(await inject(read('index.html'))); }));
 
 const shell = (title, inner, b) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${escHtml(title)} · ${escHtml(b.name)}</title><link rel="icon" href="${escHtml(b.favicon)}"><link rel="stylesheet" href="/css/landing.css"><link rel="stylesheet" href="/css/legal.css"></head>
+<title>${escHtml(title)} · ${escHtml(b.name)}</title><link rel="icon" href="${escHtml(b.favicon)}"><link rel="stylesheet" href="/css/landing.css"><link rel="stylesheet" href="/css/legal.css"><link rel="stylesheet" href="/css/seo.css"></head>
 <body class="legal"><header class="lg-top"><a class="lg-brand" href="/"><img src="${escHtml(b.logo)}" width="28" height="28" alt="">${escHtml(b.name)}</a><nav><a href="/legal">All policies</a><a href="/app#/login" class="lg-btn">Login</a></nav></header>
 <main class="lg-main">${inner}</main><footer class="lg-foot">© ${new Date().getFullYear()} ${escHtml(b.name)} · <a href="/">Home</a> · <a href="/legal">Legal</a></footer><script src="/js/cookie-consent.js"></script></body></html>`;
 
 router.get('/legal', wrap(async (_req, res) => {
   const b = await brand.get();
   const rows = (await db.query('SELECT slug,title,summary FROM legal_pages WHERE published ORDER BY sort_order')).rows;
-  res.type('html').send(shell('Legal and policies', `<h1>Legal and policies</h1><p class="lead">Everything that governs how ${escHtml(b.name)} works.</p><div class="lg-grid">${rows.map((r) => `<a class="lg-card" href="/legal/${escHtml(r.slug)}"><b>${escHtml(r.title)}</b><span>${escHtml(String(r.summary || '').replace(/\{\{SITE\}\}/g, b.name))}</span></a>`).join('')}</div>`, b));
+  res.type('html').send(shell('Legal and policies', `<h1>Legal and policies</h1><p class="lead">Every policy has its own page. Search or pick one below.</p><input id="lgq" class="lg-search" type="search" placeholder="Search policies" aria-label="Search policies"><div class="lg-grid" id="lggrid">${rows.map((r) => `<a class="lg-card" href="/legal/${escHtml(r.slug)}"><b>${escHtml(r.title)}</b><span>${escHtml(String(r.summary || '').replace(/\{\{SITE\}\}/g, b.name))}</span></a>`).join('')}</div><script src="/js/legal-search.js"></script>`, b));
 }));
 router.get('/legal/:slug', wrap(async (req, res) => {
   const b = await brand.get();
   const p = (await db.query('SELECT slug,title,body,updated_at FROM legal_pages WHERE slug=$1 AND published', [req.params.slug])).rows[0];
   if (!p) return res.status(404).type('html').send(shell('Not found', '<h1>Page not found</h1><p><a href="/legal">See all policies</a></p>', b));
-  res.type('html').send(shell(p.title, `<article><h1>${escHtml(p.title)}</h1><p class="meta">Last updated ${new Date(p.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>${renderBody(p.body, b.name)}</article>`, b));
+  const all = (await db.query('SELECT slug,title FROM legal_pages WHERE published ORDER BY sort_order')).rows; const ix = all.findIndex((r) => r.slug === p.slug);
+  const pn = `<nav class="ex-nav">${all[ix - 1] ? `<a href="/legal/${escHtml(all[ix - 1].slug)}">&larr; ${escHtml(all[ix - 1].title)}</a>` : '<span></span>'}${all[ix + 1] ? `<a href="/legal/${escHtml(all[ix + 1].slug)}">${escHtml(all[ix + 1].title)} &rarr;</a>` : '<span></span>'}</nav>`;
+  res.type('html').send(shell(p.title, `<p class="meta"><a href="/legal">All policies</a></p><article><h1>${escHtml(p.title)}</h1><p class="meta">Last updated ${new Date(p.updated_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>${renderBody(p.body, b.name)}</article>${pn}`, b));
 }));
 const base = () => String(config.websiteUrl || '').replace(/\/+$/, '');
 router.get('/robots.txt', (_req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api\n${base() ? `Sitemap: ${base()}/sitemap.xml\n` : ''}`));
@@ -55,7 +59,7 @@ const seoShell = (p, inner, b, canonical) => {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escHtml(title)} | ${escHtml(b.name)}</title><meta name="description" content="${escHtml(desc)}">${p.keywords ? `<meta name="keywords" content="${escHtml(p.keywords)}">` : ''}
 ${canonical ? `<link rel="canonical" href="${escHtml(canonical)}">` : ''}<meta property="og:type" content="article"><meta property="og:title" content="${escHtml(title)}"><meta property="og:description" content="${escHtml(desc)}"><meta property="og:image" content="${escHtml(ogImg)}"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${escHtml(b.favicon)}"><link rel="stylesheet" href="/css/landing.css"><link rel="stylesheet" href="/css/legal.css"></head>
+<link rel="icon" href="${escHtml(b.favicon)}"><link rel="stylesheet" href="/css/landing.css"><link rel="stylesheet" href="/css/legal.css"><link rel="stylesheet" href="/css/seo.css"></head>
 <body class="legal"><header class="lg-top"><a class="lg-brand" href="/"><img src="${escHtml(b.logo)}" width="28" height="28" alt="">${escHtml(b.name)}</a><nav><a href="/blog">Blog</a><a href="/winners">Winners</a><a href="/app#/login" class="lg-btn">Login</a></nav></header>
 <main class="lg-main">${inner}</main><footer class="lg-foot">&copy; ${new Date().getFullYear()} ${escHtml(b.name)} &middot; <a href="/">Home</a> &middot; <a href="/blog">Blog</a> &middot; <a href="/legal">Legal</a></footer><script src="/js/cookie-consent.js"></script></body></html>`;
 };
@@ -70,6 +74,11 @@ async function cmsPage(kind, req, res) {
   if (!p) return res.status(404).type('html').send(shell('Not found', '<h1>Page not found</h1><p><a href="/blog">Read the blog</a></p>', b));
   const url = `${base()}/${kind === 'blog' ? 'blog' : 'p'}/${p.slug}`;
   const ld = { '@context': 'https://schema.org', '@type': kind === 'blog' ? 'BlogPosting' : 'WebPage', headline: p.title, description: p.meta_description || p.excerpt || '', datePublished: p.published_at, dateModified: p.updated_at, publisher: { '@type': 'Organization', name: b.name } };
+  const tpl = kind === 'seo' && p.template_id ? await seoTpl.get(p.template_id) : null;
+  if (tpl) {
+    const fl = seoTpl.faqLd(p); const ld2 = [ld, fl].filter(Boolean).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('');
+    return res.type('html').send(seoShell(p, `${seoTpl.render(tpl.html, p, b.name)}${ld2}`, b, url));
+  }
   res.type('html').send(seoShell(p, `<article><h1>${escHtml(p.title)}</h1>${kind === 'blog' && p.published_at ? `<p class="meta">${new Date(p.published_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}${p.cover_path ? `<img src="/media/${escHtml(p.cover_path)}" alt="" style="width:100%;border-radius:12px;margin:12px 0">` : ''}${renderBody(p.body, b.name)}</article><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`, b, url));
 }
 router.get('/blog/:slug', wrap((req, res) => cmsPage('blog', req, res)));
@@ -89,8 +98,28 @@ router.get('/winner-photo/:code', wrap(async (req, res) => {
   res.set('Cache-Control', 'public, max-age=600').sendFile(proofs.fileFor(w.photo_path));
 }));
 
+
+// ---- /explore: 2,000+ guide sections, split over one page per topic ----
+const exShell = (title, desc, inner, b, canonical) => seoShell({ title, meta_description: desc }, inner, b, canonical);
+router.get('/explore', wrap(async (_req, res) => {
+  const b = await brand.get();
+  const cards = lib.TOPICS.map((t) => `<a class="lg-card ex-topic" href="/explore/${t.slug}"><b>${escHtml(t.name)}</b><span>${escHtml(t.intro)}</span><em>${t.facts.length * lib.FORMATS.length} sections</em></a>`).join('');
+  res.type('html').send(exShell('Guides and answers', `${lib.total()} short guides about selling, wallets, withdrawals, gift cards and more on ${b.name}.`, `<h1>Guides and answers</h1><p class="lead">${lib.total().toLocaleString('en-IN')} short sections about ${escHtml(b.name)}, organised into ${lib.TOPICS.length} topics. Pick a topic to read it on its own page.</p><div class="lg-grid ex-grid">${cards}</div>`, b, `${base()}/explore`));
+}));
+router.get('/explore/:topic', wrap(async (req, res) => {
+  const b = await brand.get(); const t = lib.find(req.params.topic);
+  if (!t) return res.status(404).type('html').send(shell('Not found', '<h1>Topic not found</h1><p><a href="/explore">See all topics</a></p>', b));
+  const sec = lib.sectionsFor(t); const site = (x) => escHtml(x).replace(/\{SITE\}/g, escHtml(b.name));
+  const i = lib.TOPICS.indexOf(t); const prev = lib.TOPICS[i - 1]; const next = lib.TOPICS[i + 1];
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: sec.filter((x) => x.kind === 'faq').map((x) => ({ '@type': 'Question', name: x.title, acceptedAnswer: { '@type': 'Answer', text: x.body.replace(/\{SITE\}/g, b.name) } })) };
+  const body = sec.map((x) => `<section class="ex-sec k-${x.kind}" id="s${x.n}"><i>${x.n}</i><div><h2>${site(x.title)}</h2><p>${site(x.body)}</p></div></section>`).join('');
+  res.type('html').send(exShell(`${t.name} - guide`, `${t.intro} ${sec.length} short answers about ${t.name.toLowerCase()} on ${b.name}.`,
+    `<p class="meta"><a href="/explore">All topics</a></p><h1>${escHtml(t.name)}</h1><p class="lead">${escHtml(t.intro)}</p><div class="ex-list">${body}</div><nav class="ex-nav">${prev ? `<a href="/explore/${prev.slug}">&larr; ${escHtml(prev.name)}</a>` : '<span></span>'}${next ? `<a href="/explore/${next.slug}">${escHtml(next.name)} &rarr;</a>` : '<span></span>'}</nav><script type="application/ld+json">${JSON.stringify(faqLd).replace(/</g, '\\u003c')}</script>`, b, `${base()}/explore/${t.slug}`));
+}));
+
 router.get('/sitemap.xml', wrap(async (_req, res) => {
   const u = base(); const urls = [['/', 1.0], ['/how-it-works', 0.9], ['/pricing', 0.9], ['/features', 0.9], ['/telegram', 0.7], ['/security', 0.7], ['/faq', 0.7], ['/contact', 0.6], ['/blog', 0.8], ['/winners', 0.5], ['/legal', 0.4]];
+  urls.push(['/explore', 0.6]); lib.TOPICS.forEach((t) => urls.push([`/explore/${t.slug}`, 0.6]));
   (await db.query(`SELECT slug FROM legal_pages WHERE published`)).rows.forEach((r) => urls.push([`/legal/${r.slug}`, 0.3]));
   (await db.query(`SELECT kind,slug,updated_at FROM cms_pages WHERE status='published'`)).rows.forEach((r) => urls.push([`/${r.kind === 'blog' ? 'blog' : 'p'}/${r.slug}`, 0.7, r.updated_at]));
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(([p, pr, d]) => `<url><loc>${escHtml(u + p)}</loc>${d ? `<lastmod>${new Date(d).toISOString()}</lastmod>` : ''}<priority>${pr}</priority></url>`).join('')}</urlset>`);

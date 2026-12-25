@@ -296,7 +296,7 @@ router.get('/export-giveaway-winners', requireAdmin('read'), wrap(async (_req, r
 // ================= CMS: blog + SEO pages =================
 router.get('/cms', requireAdmin('read'), wrap(async (req, res) => {
   const k = req.query.kind === 'seo' ? 'seo' : 'blog';
-  res.json((await db.query('SELECT id,kind,slug,title,excerpt,body,meta_title,meta_description,keywords,status,(cover_path IS NOT NULL) has_cover,published_at,updated_at FROM cms_pages WHERE kind=$1 ORDER BY updated_at DESC LIMIT 500', [k])).rows);
+  res.json((await db.query('SELECT id,kind,slug,title,excerpt,body,meta_title,meta_description,keywords,status,template_id,fields,(cover_path IS NOT NULL) has_cover,published_at,updated_at FROM cms_pages WHERE kind=$1 ORDER BY updated_at DESC LIMIT 500', [k])).rows);
 }));
 router.post('/cms', requireAdmin('listings'), disk.single('cover'), wrap(async (req, res) => {
   const b = req.body || {}; let cover = null;
@@ -306,11 +306,14 @@ router.post('/cms', requireAdmin('listings'), disk.single('cover'), wrap(async (
     if (req.file) cover = media.acceptUpload(req.file, media.IMAGES, 5 * 1024 * 1024).name;
     const status = b.status === 'published' ? 'published' : 'draft';
     const id = b.id && /^[0-9a-f-]{36}$/i.test(b.id) ? b.id : null;
+    let fields = null; try { fields = b.fields ? (typeof b.fields === 'string' ? JSON.parse(b.fields) : b.fields) : null; } catch { throw new AppError('Invalid template fields'); }
+    if (fields) fields = { points: String(fields.points || '').slice(0, 8000), faq: String(fields.faq || '').slice(0, 12000), cta_text: String(fields.cta_text || '').slice(0, 60), cta_url: String(fields.cta_url || '').slice(0, 300) };
+    const tplId = kind === 'seo' && b.template_id && /^[a-z0-9-]{2,40}$/.test(b.template_id) ? b.template_id : null;
     const vals = [kind, slug, title.slice(0, 160), String(b.excerpt || '').slice(0, 400), String(b.body || '').slice(0, 200000), String(b.meta_title || '').slice(0, 70), String(b.meta_description || '').slice(0, 170), String(b.keywords || '').slice(0, 250), status];
     let row;
     try {
-      if (id) row = (await db.query(`UPDATE cms_pages SET kind=$2,slug=$3,title=$4,excerpt=$5,body=$6,meta_title=$7,meta_description=$8,keywords=$9,status=$10,cover_path=COALESCE($11,cover_path),published_at=CASE WHEN $10='published' THEN COALESCE(published_at,now()) ELSE published_at END,updated_at=now() WHERE id=$1 RETURNING id`, [id, ...vals, cover])).rows[0];
-      else row = (await db.query(`INSERT INTO cms_pages(kind,slug,title,excerpt,body,meta_title,meta_description,keywords,status,cover_path,published_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,CASE WHEN $9='published' THEN now() END) RETURNING id`, [...vals, cover])).rows[0];
+      if (id) row = (await db.query(`UPDATE cms_pages SET kind=$2,slug=$3,title=$4,excerpt=$5,body=$6,meta_title=$7,meta_description=$8,keywords=$9,status=$10,cover_path=COALESCE($11,cover_path),template_id=$12,fields=$13,published_at=CASE WHEN $10='published' THEN COALESCE(published_at,now()) ELSE published_at END,updated_at=now() WHERE id=$1 RETURNING id`, [id, ...vals, cover, tplId, fields ? JSON.stringify(fields) : null])).rows[0];
+      else row = (await db.query(`INSERT INTO cms_pages(kind,slug,title,excerpt,body,meta_title,meta_description,keywords,status,cover_path,template_id,fields,published_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,CASE WHEN $9='published' THEN now() END) RETURNING id`, [...vals, cover, tplId, fields ? JSON.stringify(fields) : null])).rows[0];
     } catch (e) { if (e.code === '23505') throw new AppError('That slug is already used', 409); throw e; }
     if (!row) throw new AppError('Not found', 404);
     await audit(req, 'cms_save', 'cms', row.id, { kind, slug, status });
@@ -322,6 +325,18 @@ router.delete('/cms/:id', requireAdmin('listings'), wrap(async (req, res) => {
   if (r && r.cover_path) media.removeMedia(r.cover_path);
   await audit(req, 'cms_delete', 'cms', req.params.id, {});
   res.json({ ok: true });
+}));
+
+
+// ---- SEO templates (release 1.6) ----
+const seoTpl = require('../services/seoTemplates');
+router.get('/seo-templates', requireAdmin('read'), wrap(async (_req, res) => res.json({ templates: await seoTpl.list(), placeholders: seoTpl.PLACEHOLDERS })));
+router.post('/seo-templates', requireAdmin('*'), wrap(async (req, res) => { let id; try { id = await seoTpl.save(req.body || {}); } catch (e) { throw new AppError(e.message); } await audit(req, 'seo_template_save', 'seo_template', id, {}); res.json({ id }); }));
+router.delete('/seo-templates/:id', requireAdmin('*'), wrap(async (req, res) => { await seoTpl.remove(String(req.params.id).slice(0, 40)); await audit(req, 'seo_template_delete', 'seo_template', req.params.id, {}); res.json({ ok: true }); }));
+router.post('/seo-templates/preview', requireAdmin('read'), wrap(async (req, res) => {
+  const b = req.body || {}; const name = (await require('../services/brand').get()).name;
+  const tpl = b.html ? String(b.html) : ((await seoTpl.get(b.template_id)) || {}).html || '';
+  res.json({ html: seoTpl.render(tpl, { title: b.title || 'Page title', excerpt: b.excerpt || '', body: b.body || '', fields: b.fields || {} }, name) });
 }));
 
 module.exports = router;

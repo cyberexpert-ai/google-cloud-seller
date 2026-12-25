@@ -581,7 +581,6 @@ CREATE TABLE IF NOT EXISTS cms_pages (
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (kind, slug)
 );
-
 -- Durable copy of uploaded files so they survive restarts on hosts without a persistent disk (e.g. Render free plan).
 CREATE TABLE IF NOT EXISTS file_store (
   path       TEXT PRIMARY KEY,
@@ -589,7 +588,6 @@ CREATE TABLE IF NOT EXISTS file_store (
   data       BYTEA NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-
 -- Release 1.4: gift card as a withdrawal method, multiple gift card providers, provider call log.
 
 CREATE TABLE IF NOT EXISTS gift_card_providers (
@@ -654,8 +652,41 @@ CREATE INDEX IF NOT EXISTS provider_transactions_created ON provider_transaction
 
 ALTER TABLE transactions DROP CONSTRAINT IF EXISTS transactions_type_check;
 ALTER TABLE transactions ADD CONSTRAINT transactions_type_check CHECK (type IN ('listing_payment','referral_reward','withdrawal_hold','withdrawal_release','withdrawal_paid','admin_credit','admin_debit','fee','giftcard_purchase','giftcard_refund','giftwd_hold','giftwd_release','giftwd_paid'));
-
 -- Release 1.5: asynchronous provider orders (PROCESSING -> poll) and a new reference after a terminal provider failure.
 ALTER TABLE gift_withdrawals ADD COLUMN IF NOT EXISTS ref_seq integer NOT NULL DEFAULT 0;
 ALTER TABLE gift_withdrawals DROP CONSTRAINT IF EXISTS gift_withdrawals_provider_state_check;
 ALTER TABLE gift_withdrawals ADD CONSTRAINT gift_withdrawals_provider_state_check CHECK (provider_state IN ('inflight','failed','unknown','ok','pending_provider'));
+-- Release 1.6: gift card store (brands x denominations), SEO page templates.
+CREATE TABLE IF NOT EXISTS gift_brands (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug        text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9-]{2,40}$'),
+  name        text NOT NULL,
+  active      boolean NOT NULL DEFAULT true,
+  sort_order  int NOT NULL DEFAULT 100,
+  provider_id uuid REFERENCES gift_card_providers(id) ON DELETE SET NULL,
+  denominations jsonb,                       -- NULL = use the global list
+  image_ext   text NOT NULL DEFAULT 'png' CHECK (image_ext IN ('png','jpg','jpeg','webp','svg')),
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE gift_cards ADD COLUMN IF NOT EXISTS image_url text;
+ALTER TABLE gift_cards ADD COLUMN IF NOT EXISTS managed   boolean NOT NULL DEFAULT false;
+ALTER TABLE gift_cards ADD COLUMN IF NOT EXISTS brand_id  uuid REFERENCES gift_brands(id) ON DELETE SET NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS gift_cards_managed_uq ON gift_cards (brand_id, price) WHERE managed;
+
+CREATE TABLE IF NOT EXISTS seo_templates (
+  id          text PRIMARY KEY CHECK (id ~ '^[a-z0-9-]{2,40}$'),
+  name        text NOT NULL,
+  description text,
+  html        text NOT NULL,
+  builtin     boolean NOT NULL DEFAULT false,
+  created_at  timestamptz NOT NULL DEFAULT now(),
+  updated_at  timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE cms_pages ADD COLUMN IF NOT EXISTS template_id text;
+ALTER TABLE cms_pages ADD COLUMN IF NOT EXISTS fields jsonb;
+
+INSERT INTO gift_brands(slug,name,sort_order) VALUES
+ ('ajio','AJIO',10),('amazon','Amazon',20),('flipkart','Flipkart',30),('myntra','Myntra',40),
+ ('swiggy','Swiggy',50),('zomato','Zomato',60),('google-play','Google Play',70),('bigbasket','BigBasket',80)
+ON CONFLICT (slug) DO NOTHING;

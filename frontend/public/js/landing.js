@@ -94,7 +94,7 @@
   const statsBox = $('#stats');
   getJson('/api/public/stats').then((s) => {
     if (!statsBox) return;
-    const any = ['users', 'listings', 'withdrawals', 'paid_out'].some((k) => Number(s[k]) > 0);
+    const any = ['listings', 'withdrawals', 'paid_out'].some((k) => Number(s[k]) > 0);
     if (!any) return; // never show invented or zero numbers
     statsBox.hidden = false;
     $$('[data-count]', statsBox).forEach((el) => {

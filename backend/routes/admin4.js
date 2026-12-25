@@ -80,4 +80,13 @@ router.post('/provider-test/:kind', requireAdmin('*'), wrap(async (req, res) => 
 }));
 router.get('/provider-log', requireAdmin('*'), wrap(async (_req, res) => res.json((await db.query('SELECT * FROM provider_transactions ORDER BY created_at DESC LIMIT 200')).rows)));
 
+
+// ---- gift card store: brands x denominations (release 1.6) ----
+const store = require('../services/giftStore');
+router.get('/gift-store', requireAdmin('read'), wrap(async (_req, res) => res.json({ denominations: await store.getDenoms(), defaults: store.DEFAULT_DENOMS, brands: await store.listBrands(), providers: (await db.query('SELECT id,name FROM gift_card_providers ORDER BY name')).rows })));
+router.put('/gift-store/denominations', requireAdmin('*'), wrap(async (req, res) => { const d = await store.setDenoms(req.body?.denominations); await store.syncProducts(); await audit(req, 'gift_denoms', 'setting', 'giftcard_denominations', { count: d.length }); res.json({ ok: true, denominations: d }); }));
+router.post('/gift-store/brands', requireAdmin('*'), wrap(async (req, res) => { const r = await store.saveBrand(req.body || {}); await audit(req, 'gift_brand_save', 'gift_brand', r.id, { slug: r.slug }); res.json(r); }));
+router.delete('/gift-store/brands/:id', requireAdmin('*'), wrap(async (req, res) => { checkId(req.params.id); await store.deleteBrand(req.params.id); await audit(req, 'gift_brand_delete', 'gift_brand', req.params.id, {}); res.json({ ok: true }); }));
+router.post('/gift-store/sync', requireAdmin('*'), wrap(async (_req, res) => { await store.syncProducts(); res.json({ ok: true }); }));
+
 module.exports = router;

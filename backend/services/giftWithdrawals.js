@@ -30,9 +30,9 @@ const feeOf = (value, s) => r2(s.fee_flat + (value * s.fee_percent) / 100);
 async function options(userId) {
   const s = await getSettings();
   const bal = Number((await db.query('SELECT available FROM wallets WHERE user_id=$1', [userId])).rows[0]?.available || 0);
-  const rows = (await db.query(`SELECT id,brand,name,description,price,stock,max_per_order,image_path FROM gift_cards WHERE active AND for_withdrawal AND price>=$1 AND price<=$2 AND (stock IS NULL OR stock>0) ORDER BY sort_order, brand, price`, [s.min, s.max])).rows;
+  const rows = (await db.query(`SELECT id,brand,name,description,price,stock,max_per_order,image_path,image_url FROM gift_cards WHERE active AND for_withdrawal AND price>=$1 AND price<=$2 AND (stock IS NULL OR stock>0) ORDER BY sort_order, brand, price`, [s.min, s.max])).rows;
   return { enabled: s.enabled, min: s.min, max: s.max, mode: s.mode, fee_flat: s.fee_flat, fee_percent: s.fee_percent, balance: bal,
-    products: rows.map((c) => ({ id: c.id, brand: c.brand, name: c.name, description: c.description, value: Number(c.price), max_per_order: c.max_per_order, image_url: c.image_path ? `/media/${c.image_path}` : null })) };
+    products: rows.map((c) => ({ id: c.id, brand: c.brand, name: c.name, description: c.description, value: Number(c.price), max_per_order: c.max_per_order, image_url: c.image_url || (c.image_path ? `/media/${c.image_path}` : null) })) };
 }
 
 async function quote(productId, qty) {

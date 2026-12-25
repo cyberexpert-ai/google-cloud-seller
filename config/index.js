@@ -1,33 +1,36 @@
-require('dotenv').config();
-const path = require('path');
-const e = process.env;
-const prod = e.NODE_ENV === 'production';
+'use strict';
+try { require('dotenv').config(); } catch { /* dotenv optional: platform env vars are used in production */ }
 
-const cfg = {
-  prod,
-  port: Number(e.PORT) || 3000,
-  botToken: e.BOT_TOKEN || '',
-  adminChatId: String(e.ADMIN_CHAT_ID || '').trim(),
-  databaseUrl: e.DATABASE_URL || '',
-  dbSsl: e.DATABASE_SSL ? e.DATABASE_SSL === 'true' : prod,
-  supportUsername: (e.TELEGRAM_SUPPORT_USERNAME || 'GoogleCloudSellerSupportRobot').replace(/^@/, ''),
-  botUsername: (e.BOT_USERNAME || 'GoogleCloudSellRobot').replace(/^@/, ''),
-  websiteUrl: (e.WEBSITE_URL || '').replace(/\/$/, ''),
-  sessionSecret: e.SESSION_SECRET || '',
-  encryptionKey: e.ENCRYPTION_KEY || e.SESSION_SECRET || '',
-  botMode: e.BOT_MODE || (prod && e.WEBSITE_URL ? 'webhook' : 'polling'),
-  webhookSecret: e.WEBHOOK_SECRET || '',
-  uploadDir: path.resolve(e.UPLOAD_DIR || path.join(__dirname, '..', 'uploads')),
-  smsApiKey: e.SMS_API_KEY || '',
-  autoMigrate: e.AUTO_MIGRATE !== 'false',
+const env = process.env;
+module.exports = {
+  nodeEnv: env.NODE_ENV || 'development',
+  isProd: env.NODE_ENV === 'production',
+  port: parseInt(env.PORT || '3000', 10),
+  databaseUrl: env.DATABASE_URL,
+  databaseSsl: env.DATABASE_SSL !== 'false' && env.NODE_ENV === 'production',
+  websiteUrl: (env.WEBSITE_URL || 'http://localhost:3000').replace(/\/$/, ''),
+  apiBaseUrl: env.API_BASE_URL || '',
+  sessionSecret: env.SESSION_SECRET || 'dev-only-change-me',
+  dataEncryptionKey: env.DATA_ENCRYPTION_KEY || '', // 64 hex chars (32 bytes)
+  bots: {
+    sellerToken: env.BOT_TOKEN || env.SELLER_BOT_TOKEN || env.TELEGRAM_BOT_TOKEN || '',
+    supportToken: env.SUPPORT_BOT_TOKEN || env.TELEGRAM_SUPPORT_BOT_TOKEN || '',
+    mode: env.BOT_MODE || 'polling', // polling | webhook (never both)
+    webhookSecret: env.TELEGRAM_WEBHOOK_SECRET || '',
+    sellerUsername: (env.TELEGRAM_SELLER_USERNAME || env.SELLER_BOT_USERNAME || '').replace(/^@/, ''),
+    supportUsername: (env.TELEGRAM_SUPPORT_USERNAME || env.SUPPORT_BOT_USERNAME || '').replace(/^@/, ''),
+  },
+  notifier: { // separate send-only bot (e.g. @JoinAlertRobot) for channel announcements
+    token: env.NOTIFIER_BOT_TOKEN || '',
+    username: env.NOTIFIER_BOT_USERNAME || '',
+    withdrawalChannel: env.WITHDRAWAL_CHANNEL_ID || '',
+    signupChannel: env.SIGNUP_CHANNEL_ID || '',
+  },
+  superAdminTelegramId: env.ADMIN_TELEGRAM_ID || '',
+  email: {
+    host: env.EMAIL_HOST, port: parseInt(env.EMAIL_PORT || '587', 10),
+    user: env.EMAIL_USER, pass: env.EMAIL_PASSWORD, from: env.EMAIL_FROM || 'FINZO CLOUD <no-reply@localhost>',
+  },
+  storageDir: env.STORAGE_DIR || require('path').join(__dirname, '..', 'storage'),
+  runBotsInWeb: env.RUN_BOTS_IN_WEB !== 'false',
 };
-
-cfg.validate = function validate() {
-  const missing = ['BOT_TOKEN', 'DATABASE_URL', 'SESSION_SECRET', 'ADMIN_CHAT_ID'].filter((k) => !e[k]);
-  if (missing.length) throw new Error('Missing required environment variables: ' + missing.join(', '));
-  if (prod && e.SESSION_SECRET.length < 32) throw new Error('SESSION_SECRET must be at least 32 characters in production');
-  if (cfg.botMode === 'webhook' && !cfg.websiteUrl) throw new Error('WEBSITE_URL is required for webhook mode');
-  if (cfg.botMode === 'webhook' && !cfg.webhookSecret) throw new Error('WEBHOOK_SECRET is required for webhook mode');
-};
-
-module.exports = cfg;

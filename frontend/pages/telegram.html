@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Telegram bots - {{NAME}}</title>
+<meta name="description" content="Seller Bot, Support Bot and instant alerts.">
+<meta property="og:title" content="Telegram bots - {{NAME}}"><meta property="og:description" content="Submit, get priced instantly, withdraw to UPI or bank, and buy gift cards."><meta property="og:image" content="{{OG}}">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="{{FAVICON}}"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/css/landing.css">
+<link rel="stylesheet" href="/css/anim.css">
+<link rel="canonical" href="{{SITEURL}}/telegram">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="nav" id="nav">
+  <a class="brand" href="/"><img src="{{LOGO}}" width="34" height="30" alt="">{{NAME}}</a>
+  <nav class="nav-links" id="navlinks" aria-label="Main">
+    <a href="/how-it-works">How it works</a><a href="/pricing">Pricing</a><a href="/features">Features</a>
+    <div class="more on"><button type="button" class="more-btn" aria-haspopup="true">More <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="more-menu"><a href="/telegram" class="on">Telegram bots</a><a href="/security">Security</a><a href="/faq">FAQ</a><a href="/contact">Contact</a></div></div>
+  </nav>
+  <div class="nav-cta"><a class="btn ghost" href="/app#/login">Login</a><a class="btn" href="/app#/register">Register</a></div>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<main>
+<section class="page-hero"><div class="wrap center"><span class="eyebrow reveal">Telegram</span><h1 class="reveal d1">Your account, also in Telegram</h1><p class="lead reveal d2">Seller Bot, Support Bot and instant notifications.</p></div></section>
+
+<!-- 15. seller bot -->
+<section class="sec dark" id="bots"><div class="wrap split">
+  <div class="reveal"><span class="eyebrow">Seller Bot</span><h2>Your whole account in Telegram</h2><p>Sell, check your balance, withdraw, buy gift cards and get notifications without opening a browser. Tap Start and your account is linked automatically.</p><a class="btn" data-tg="seller" href="/app#/register">Open Seller Bot</a></div>
+  <div class="reveal d1"><div class="chat-mock"><div class="msg in">Welcome back! Choose an option.</div><div class="msg out">Balance</div><div class="msg in">Available: ₹12,480<br>On hold: ₹1,200<br>Lifetime: ₹52,580</div><div class="msg out">Withdraw</div><div class="msg in">Choose a payout account</div></div></div>
+</div></section>
+
+<!-- 21. notifications and announcements -->
+<section class="sec alt" id="notify"><div class="wrap split">
+  <div class="reveal"><span class="eyebrow">Stay informed</span><h2>Alerts where you actually look</h2><p>Approvals, payouts, support replies and announcements arrive on the website, in Telegram and by email. You choose which channels to keep on.</p>
+    <ul class="list"><li><i data-ic="bell"></i><span>Optional sound alerts on the website</span></li><li><i data-ic="bell"></i><span>Announcement popups with a skip button</span></li><li><i data-ic="bell"></i><span>Public payout announcements in our channel</span></li></ul></div>
+  <div class="reveal d1"><div class="notif-stack"><div class="nt n1"><b>Listing approved</b><span>LST1042 was approved.</span></div><div class="nt n2"><b>Withdrawal paid</b><span>Your payout is on its way.</span></div><div class="nt n3"><b>Support replied</b><span>An admin answered your chat.</span></div></div></div>
+</div></section>
+
+<!-- 16. support -->
+<section class="sec" id="support"><div class="wrap split rev">
+  <div class="reveal"><img class="illus" loading="lazy" src="/assets/illus-chat.svg" width="480" height="360" alt="Support chat illustration"></div>
+  <div class="reveal d1"><span class="eyebrow">Support</span><h2>Help that does not go missing</h2><p>Raise a ticket with its own ID, or start a live chat. If no admin is online, your message is saved and you are notified the moment someone replies.</p>
+    <ul class="list"><li><i data-ic="check"></i><span>Tickets and live chat on the website and the Support Bot</span></li><li><i data-ic="check"></i><span>Your rejected listings and payments are shown automatically</span></li><li><i data-ic="check"></i><span>Help center and FAQ</span></li></ul><a class="btn ghost-d" data-tg="support" href="/app#/chat">Contact support</a></div>
+</div></section>
+
+<!-- 25. final CTA -->
+<section class="cta-final" id="join"><div class="blob b1"></div><div class="blob b2"></div><div class="wrap center"><h2 class="reveal">Ready to start earning?</h2><p class="reveal d1">Create your account in a minute. It is free.</p><div class="cta reveal d2"><a class="btn lg" href="/app#/register">Create free account</a><a class="btn lg ghost" href="/app#/login">I already have an account</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap foot-grid">
+  <div><a class="brand" href="/"><img src="{{LOGO}}" width="30" height="26" alt="">{{NAME}}</a><p>Sell authorised services, withdraw to UPI, bank or gift card. Website, Mini App and Telegram bots.</p></div>
+  <div><h4>Product</h4><a href="/how-it-works">How it works</a><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/telegram">Telegram bots</a><a href="/app#/login">Login</a><a href="/app#/register">Register</a></div>
+  <div><h4>Company</h4><a href="/security">Security</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/winners">Winners</a></div>
+  <div><h4>Legal</h4><div id="footlegal"><a href="/legal/terms">Terms and Conditions</a><a href="/legal/privacy">Privacy Policy</a><a href="/legal/cookies">Cookie Policy</a><a href="/legal">All policies</a></div></div>
+</div><div class="wrap fine center foot-bottom">&copy; <span id="yr"></span> {{NAME}}. All rights reserved.</div></footer>
+<script src="/js/cookie-consent.js"></script>
+<script src="/js/landing.js"></script>
+</body>
+</html>

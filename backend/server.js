@@ -1,102 +1,95 @@
+'use strict';
+const http = require('http');
 const path = require('path');
 const express = require('express');
-const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
-const cfg = require('../config');
+const cookieParser = require('cookie-parser');
+const config = require('../config');
+const db = require('./db');
+const realtime = require('./services/realtime');
+const { sha256 } = require('./services/crypto');
+const { helmetMw, apiLimiter, csrf, dedupe, errorHandler } = require('./middleware/security');
+const { loadSession } = require('./middleware/auth');
+const jobs = require('./jobs/runner');
 
-cfg.validate();
+function buildApp() {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.use(helmetMw);
+  app.use(express.json({ limit: '200kb' }));
+  app.use(cookieParser());
 
-const { pool, query } = require('./db');
-const { loadUser, csrf } = require('./middleware/auth');
-const { AppError } = require('./errors');
-const attachments = require('./services/attachments');
-const admin = require('./services/admin');
-const broadcast = require('./services/broadcast');
-const notify = require('./services/notify');
-const { createBot } = require('../bot');
+  app.get('/health', async (_req, res) => {
+    try { await db.query('SELECT 1'); res.json({ status: 'ok' }); } catch { res.status(503).json({ status: 'db_down' }); }
+  });
 
-const app = express();
-app.set('trust proxy', 1);
-app.disable('x-powered-by');
-app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", 'https://telegram.org'],
-      frameSrc: ['https://oauth.telegram.org', 'https://www.youtube.com', 'https://player.vimeo.com'],
-      imgSrc: ["'self'", 'data:', 'https:'],
-      styleSrc: ["'self'", "'unsafe-inline'"],
-      connectSrc: ["'self'"],
-      objectSrc: ["'none'"],
-      frameAncestors: ["'none'"],
-    },
-  },
-}));
+  app.use('/api', apiLimiter, loadSession, csrf, dedupe, async (req, res, next) => {
+    if (req.path.startsWith('/admin') || req.path.startsWith('/telegram') || req.path.startsWith('/public')) return next();
+    if (await db.getSetting('maintenance_mode', false) === true) return res.status(503).json({ error: 'Maintenance in progress' });
+    next();
+  });
+  app.use('/api/public', require('./routes/public'));
+  app.use('/api/auth', require('./routes/auth2'));
+  app.use('/api/auth', require('./routes/auth'));
+  app.use('/api/admin', require('./routes/admin4'));
+  app.use('/api/admin', require('./routes/admin3'));
+  app.use('/api/admin', require('./routes/admin2')); // before admin.js: overrides banners, paid-with-proof
+  app.use('/api/admin', require('./routes/admin'));
+  app.use('/api/telegram', require('./routes/telegram'));
+  app.use('/api', require('./routes/user4'));
+  app.use('/api', require('./routes/user3'));
+  app.use('/api', require('./routes/user2')); // before user.js: overrides sell, withdrawals
+  app.use('/api', require('./routes/user'));
 
-let bot = null;
-// Telegram webhook (only mounted in webhook mode). Verified with the secret token header.
-if (cfg.botMode === 'webhook') {
-  bot = createBot();
-  app.use(bot.webhookCallback('/telegram/webhook', { secretToken: cfg.webhookSecret }));
+  app.use(require('./routes/pages')); // landing (/), app shell (/app), legal pages (/legal/*)
+  app.use('/media', express.static(require('./services/media').mediaDir(), { index: false, dotfiles: 'deny', setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff') }));
+  app.use(express.static(path.join(__dirname, '..', 'frontend', 'public')));
+  app.use('/admin', express.static(path.join(__dirname, '..', 'frontend', 'admin')));
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
+  app.use(errorHandler);
+  return app;
 }
-
-app.use(express.json({ limit: '300kb' }));
-app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 600, standardHeaders: true, legacyHeaders: false, message: { error: 'Too many requests. Please slow down.' } }));
-app.use('/api', loadUser, csrf);
-app.use('/api/auth', require('./routes/auth'));
-app.use('/api/admin', require('./routes/admin'));
-app.use('/api', require('./routes/user'));
-
-app.get('/health', async (req, res) => {
-  try { await query('SELECT 1'); res.json({ status: 'ok', bot: cfg.botMode, time: new Date().toISOString() }); }
-  catch { res.status(503).json({ status: 'db_unavailable' }); }
-});
-
-app.use(express.static(path.join(__dirname, '..', 'frontend'), { extensions: ['html'], maxAge: cfg.prod ? '1h' : 0 }));
-app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
-app.use((req, res) => res.status(404).sendFile(path.join(__dirname, '..', 'frontend', 'index.html')));
-
-app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
-  if (err instanceof AppError) return res.status(err.status).json({ error: err.message, code: err.code });
-  if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'File is too large (max 5 MB)' });
-  if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid request body' });
-  console.error('[error]', req.method, req.originalUrl, err);
-  res.status(500).json({ error: 'Something went wrong. Please try again.' });
-});
 
 async function main() {
-  if (cfg.autoMigrate) await require('../database/migrate').migrate();
-  await admin.seedAdmin();
-  await broadcast.markInterrupted();
-  if (!bot) bot = createBot();
-  notify.setTelegram(bot.telegram);
-  const server = app.listen(cfg.port, () => console.log(`[server] listening on :${cfg.port} (${cfg.prod ? 'production' : 'development'}, bot mode: ${cfg.botMode})`));
+  if (config.isProd && config.sessionSecret === 'dev-only-change-me') throw new Error('Set SESSION_SECRET in production');
+  const app = buildApp();
+  const server = http.createServer(app);
+  const io = realtime.init(server);
+  io.use(async (socket, next) => { // authenticate sockets with the same session cookie
+    try {
+      const m = /finzo_sid=([a-f0-9]+)/.exec(socket.handshake.headers.cookie || '');
+      if (!m) return next(new Error('unauthorized'));
+      const s = (await db.query('SELECT user_id, admin_id FROM user_sessions WHERE token_hash=$1 AND expires_at>now()', [sha256(m[1])])).rows[0];
+      if (!s) return next(new Error('unauthorized'));
+      socket.data = s; next();
+    } catch (e) { next(e); }
+  });
+  io.on('connection', (socket) => {
+    if (socket.data.user_id) socket.join(`user:${socket.data.user_id}`);
+    if (socket.data.admin_id) socket.join('admins');
+  });
 
-  // Exactly one update mechanism is active at a time.
-  if (cfg.botMode === 'webhook') {
-    await bot.telegram.setWebhook(`${cfg.websiteUrl}/telegram/webhook`, { secret_token: cfg.webhookSecret, allowed_updates: ['message', 'callback_query'] });
-    console.log('[bot] webhook set');
-  } else {
-    await bot.telegram.deleteWebhook({ drop_pending_updates: false });
-    bot.launch({ allowedUpdates: ['message', 'callback_query'] }).catch((e) => { console.error('[bot] polling stopped', e); process.exit(1); });
-    console.log('[bot] polling started');
+  await require('./services/filestore').restoreMissing().then((n) => n && console.log(`restored ${n} uploaded file(s) from the database`)).catch((e) => console.error('file restore failed:', e.message));
+  await require('./services/legalPages').ensureLegalPages().catch((e) => console.error('legal pages seed failed:', e.message));
+  const stopJobs = process.env.RUN_JOBS_IN_WEB === 'false' ? () => {} : jobs.start();
+  const bots = [];
+  if (config.runBotsInWeb) {
+    for (const name of ['seller', 'support']) {
+      try { bots.push(require(`../bot/${name}`).start(app)); } catch (e) { console.error(`[${name}] failed to start:`, e.message); }
+    }
   }
+  setInterval(() => { require('./services/giftWithdrawals').pollAllPending().catch((e) => console.error('provider poll failed:', e.message)); }, 120000).unref();
+  server.listen(config.port, () => console.log(`FINZO CLOUD listening on ${config.port}`));
 
-  const tick = () => attachments.cleanupExpired().catch((e) => console.error('[cleanup]', e.message));
-  tick();
-  const timer = setInterval(tick, 60 * 60 * 1000);
-
-  const stop = async (sig) => {
-    console.log(`[server] ${sig} received, shutting down`);
-    clearInterval(timer);
-    if (cfg.botMode === 'polling') bot.stop(sig);
-    server.close(() => pool.end().then(() => process.exit(0)));
-    setTimeout(() => process.exit(0), 8000).unref();
+  const shutdown = async (sig) => {
+    console.log(`${sig} received, shutting down`);
+    stopJobs();
+    await Promise.all(bots.map((b) => b && b.stop && b.stop(sig).catch(() => {})));
+    server.close(async () => { await db.pool.end(); process.exit(0); });
+    setTimeout(() => process.exit(1), 10000).unref();
   };
-  process.once('SIGINT', () => stop('SIGINT'));
-  process.once('SIGTERM', () => stop('SIGTERM'));
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
-process.on('unhandledRejection', (e) => console.error('[unhandledRejection]', e));
-if (require.main === module) main().catch((e) => { console.error('[fatal]', e); process.exit(1); });
-module.exports = { app, main };
+if (require.main === module) main().catch((e) => { console.error(e); process.exit(1); });
+module.exports = { buildApp };

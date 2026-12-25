@@ -1,23 +1,33 @@
 {
-  "name": "google-cloud-sell",
-  "version": "1.0.0",
+  "name": "finzo-cloud",
+  "version": "1.1.0",
   "private": true,
-  "description": "Google Cloud Sell - Telegram bot + website + admin dashboard sharing one PostgreSQL backend",
-  "engines": { "node": ">=18" },
+  "description": "FINZO CLOUD marketplace: website, Telegram Mini App, seller bot, support bot, admin dashboard",
+  "main": "backend/server.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node backend/server.js",
     "dev": "node --watch backend/server.js",
-    "migrate": "node database/migrate.js",
-    "test": "node --test"
+    "migrate": "node scripts/migrate.js",
+    "migrate:seed": "node scripts/migrate.js --seed",
+    "create-admin": "node scripts/create-super-admin.js",
+    "test": "node --test \"tests/*.test.js\"",
+    "check": "node scripts/check-syntax.js"
   },
   "dependencies": {
-    "csv-parse": "^5.5.6",
+    "argon2": "^0.41.1",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.5",
-    "express": "^4.19.2",
-    "express-rate-limit": "^7.4.0",
-    "helmet": "^7.1.0",
-    "multer": "^2.0.0",
-    "pg": "^8.12.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "firebase-admin": "^12.7.0",
+    "helmet": "^8.0.0",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.1",
+    "socket.io": "^4.8.1",
     "telegraf": "^4.16.3"
   }
 }

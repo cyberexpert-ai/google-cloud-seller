@@ -1,216 +1,165 @@
+'use strict';
+// Single submission pipeline used by website, Seller Bot and bulk upload. No credentials are collected.
+const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
-const { parse } = require('csv-parse/sync');
-const { query, tx } = require('../db');
-const { AppError } = require('../errors');
-const settings = require('./settings');
-const pricing = require('./pricing');
+const db = require('../db');
+const config = require('../../config');
+const { computePrice } = require('./pricing');
+const { fingerprint, validateIdentity } = require('./bulk');
 const wallet = require('./wallet');
-const notify = require('./notify');
+const { notify } = require('./notify');
 const referrals = require('./referrals');
-const audit = require('./audit');
-const users = require('./users');
-const { LISTING } = require('./labels');
-const { money, r2 } = require('./util');
-const v = require('../validators');
+const realtime = require('./realtime');
 
-const GROUPS = { pending: ['pending_review', 'under_review'], approved: ['approved'], rejected: ['rejected'], paid: ['paid'] };
+const { AppError } = wallet;
+const MIME = { 'image/png': ['89504e47'], 'image/jpeg': ['ffd8ff'], 'image/webp': ['52494646'] };
+const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
-async function clean(raw) {
-  const st = await settings.getAll();
-  const o = {
-    project_name: v.text(raw.project_name), category: v.text(raw.category),
-    description: v.text(raw.description), details: v.text(raw.details || ''),
-  };
-  if (o.project_name.length < 3 || o.project_name.length > 120) throw new AppError('Project name must be 3-120 characters');
-  if (o.description.length < 10 || o.description.length > 1000) throw new AppError('Description must be 10-1000 characters');
-  if (o.details.length > 2000) throw new AppError('Service details are too long (max 2000 characters)');
-  if (v.containsSecret(o.project_name, o.description, o.details)) {
-    throw new AppError('Please remove any passwords, OTP/2FA codes, recovery codes, API keys or private keys. We never ask for these.', 400, 'SECRET');
-  }
-  const cats = await pricing.categories();
-  const cat = cats.find((c) => c.toLowerCase() === o.category.toLowerCase());
-  if (!cat) throw new AppError('Unknown service type. Choose one of: ' + cats.join(', '));
-  o.category = cat;
-  const d = v.parseDate(raw.creation_date);
-  if (!d) throw new AppError('Creation date must be a valid date like 2026-01-31');
-  const age = v.ageInDays(d);
-  if (age < 0) throw new AppError('Creation date cannot be in the future');
-  const max = Number(st.max_listing_age_days);
-  if (age > max) throw new AppError(`Services older than ${max} day(s) are not eligible. Yours is ${age} day(s) old.`, 422, 'INELIGIBLE');
-  o.creation_date = d.toISOString().slice(0, 10);
-  o.age_days = age;
-  return o;
+async function activeRules(q = db.pool) { return (await q.query('SELECT * FROM pricing_rules WHERE active')).rows; }
+
+function validateScreenshot(buffer, mime, maxMb = 5) {
+  if (!MIME[mime]) throw new AppError('Screenshot must be PNG, JPEG or WebP');
+  if (!buffer || !buffer.length) throw new AppError('Screenshot is required');
+  if (buffer.length > maxMb * 1024 * 1024) throw new AppError(`Screenshot must be under ${maxMb} MB`);
+  const magic = buffer.subarray(0, 4).toString('hex');
+  if (!MIME[mime].some((m) => magic.startsWith(m))) throw new AppError('File content does not match its type');
 }
 
-async function quote(input) {
-  const c = await clean({ description: 'quote only placeholder', project_name: 'quote', details: '', ...input });
-  return { age_days: c.age_days, category: c.category, ...(await pricing.calculate(c.category, c.age_days)) };
+function saveScreenshot(buffer, mime) {
+  const dir = path.join(config.storageDir, 'screenshots');
+  fs.mkdirSync(dir, { recursive: true });
+  const name = `${crypto.randomUUID()}.${EXT[mime]}`;
+  fs.writeFileSync(path.join(dir, name), buffer);
+  require('./filestore').persist(path.join(dir, name));
+  return `screenshots/${name}`;
 }
 
-async function create({ userId, source, type = 'single', input, attachmentId = null, batchId = null, silent = false }) {
-  const st = await settings.getAll();
-  if (!st.submissions_open) throw new AppError('Submissions are temporarily closed. Please try again later.', 503, 'CLOSED');
-  const { rows: [u] } = await query('SELECT status FROM users WHERE id=$1', [userId]);
-  if (!u || u.status !== 'active') throw new AppError('Your account cannot submit listings', 403);
-  const { rows: [{ n }] } = await query("SELECT count(*)::int AS n FROM listings WHERE user_id=$1 AND created_at > now() - interval '1 day'", [userId]);
-  if (n >= Number(st.max_daily_listings_per_user)) throw new AppError('Daily submission limit reached. Try again tomorrow.', 429, 'LIMIT');
-  if (type === 'single' && !attachmentId) throw new AppError('A screenshot is required for single listings');
-  const c = await clean(input);
-  const price = await pricing.calculate(c.category, c.age_days);
-  const dedupe = crypto.createHash('sha256').update([c.project_name.toLowerCase(), c.category.toLowerCase(), c.creation_date].join('|')).digest('hex');
-  let listing;
-  try {
-    listing = await tx(async (cl) => {
-      if (attachmentId) {
-        const r = await cl.query('UPDATE listing_attachments SET is_temporary=false, expires_at=NULL WHERE id=$1 AND user_id=$2 AND listing_id IS NULL RETURNING id', [attachmentId, userId]);
-        if (!r.rowCount) throw new AppError('Screenshot not found or already used. Please upload it again.');
-      }
-      const { rows: [l] } = await cl.query(
-        `INSERT INTO listings(user_id, listing_type, source, project_name, category, description, details, creation_date, age_days, price_quote, dedupe_key, bulk_batch_id)
-         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-        [userId, type, source, c.project_name, c.category, c.description, c.details, c.creation_date, c.age_days, price.amount, dedupe, batchId]);
-      if (attachmentId) await cl.query('UPDATE listing_attachments SET listing_id=$1 WHERE id=$2', [l.id, attachmentId]);
-      await cl.query("INSERT INTO listing_status_history(listing_id, to_status, changed_by, reason) VALUES($1,'pending_review',$2,'Submitted')", [l.id, 'user:' + source]);
-      return l;
-    });
-  } catch (e) {
-    if (e.code === '23505') throw new AppError('This listing has already been submitted', 409, 'DUPLICATE');
-    throw e;
-  }
-  users.logActivity(userId, 'listing_submitted', { code: listing.listing_code, source });
-  if (!silent) {
-    await notify.toUser(userId, { type: 'listing_submitted', title: 'Your listing was submitted', lines: [`Listing ID: ${listing.listing_code}`, `Status: ${LISTING.pending_review}`, 'We will notify you about every update.'] });
-    await notify.admin('New listing submitted', [`${listing.listing_code} - ${listing.project_name}`, `Type: ${listing.category} (${source})`]);
-  }
-  return listing;
+async function quote(categoryCode, serviceDate) {
+  return computePrice(await activeRules(), categoryCode, serviceDate || null);
 }
 
-function parseBulk(text, maxRows) {
-  const src = String(text || '').replace(/^\uFEFF/, '');
-  if (!src.trim()) throw new AppError('No data found');
-  if (src.length > 200000) throw new AppError('Bulk data is too large');
-  let rows;
-  try {
-    rows = parse(src, { relax_column_count: true, skip_empty_lines: true, trim: true, relax_quotes: true });
-  } catch (e) { throw new AppError('Could not read the data. Use: Project Name, Service Type, Creation Date, Description'); }
-  if (rows.length && /project/i.test(rows[0][0] || '') && /service|type|category/i.test(rows[0][1] || '')) rows.shift();
-  if (!rows.length) throw new AppError('No rows found');
-  if (rows.length > maxRows) throw new AppError(`Too many rows (${rows.length}). The maximum per upload is ${maxRows}.`);
-  return rows.map((r, i) => ({ line: i + 1, project_name: r[0], category: r[1], creation_date: r[2], description: r.slice(3).join(', ') }));
+async function addHistory(client, listingId, from, to, note, actor) {
+  await client.query('INSERT INTO listing_status_history(listing_id,from_status,to_status,note,actor) VALUES ($1,$2,$3,$4,$5)', [listingId, from, to, note || null, actor || 'system']);
 }
 
-async function createBulk({ userId, source, text }) {
-  const maxRows = Number((await settings.getAll()).max_bulk_rows);
-  const rows = parseBulk(text, maxRows);
-  const batchId = crypto.randomUUID();
-  const out = { total: rows.length, valid: 0, invalid: 0, duplicates: 0, created: [], errors: [] };
-  for (const r of rows) {
-    try {
-      const l = await create({ userId, source, type: 'bulk', input: r, batchId, silent: true });
-      out.valid++;
-      out.created.push(l.listing_code);
-    } catch (e) {
-      if (!(e instanceof AppError)) throw e;
-      if (e.code === 'DUPLICATE') out.duplicates++;
-      else out.invalid++;
-      out.errors.push({ line: r.line, project_name: r.project_name || '', reason: e.message });
-      if (['CLOSED', 'LIMIT'].includes(e.code) || e.status === 403) { out.errors.push({ line: r.line + 1, reason: 'Stopped: ' + e.message }); break; }
-    }
-  }
-  if (out.valid) {
-    await notify.toUser(userId, { type: 'bulk_submitted', title: 'Your bulk submission was received', lines: [`Submitted: ${out.total}`, `Accepted: ${out.valid}`, `Invalid: ${out.invalid}`, `Duplicates: ${out.duplicates}`, `Listing IDs: ${out.created.slice(0, 20).join(', ')}${out.created.length > 20 ? ' ...' : ''}`] });
-    await notify.admin('New bulk submission', [`${out.valid} listing(s) accepted via ${source}`]);
+async function activeFields(q = db.pool) { return Object.fromEntries((await q.query('SELECT * FROM listing_fields WHERE enabled ORDER BY sort_order')).rows.map((f) => [f.field_key, f])); }
+
+/** Validates admin-defined custom fields and returns the cleaned {key: value} object stored in listings.extra. */
+function checkExtra(defs, extra) {
+  const out = {};
+  for (const f of Object.values(defs)) {
+    if (f.system) continue;
+    let v = extra && extra[f.field_key] != null ? String(extra[f.field_key]).trim() : '';
+    if (!v) { if (f.required) throw new AppError(`${f.label} is required`); continue; }
+    if (v.length > 1000) throw new AppError(`${f.label} is too long`);
+    if (f.field_type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) throw new AppError(`${f.label} must be a valid email`);
+    if (f.field_type === 'number' && !Number.isFinite(Number(v))) throw new AppError(`${f.label} must be a number`);
+    if (f.field_type === 'date' && Number.isNaN(Date.parse(v))) throw new AppError(`${f.label} must be a date`);
+    if (f.field_type === 'select' && !(f.options || []).includes(v)) throw new AppError(`${f.label}: choose one of the listed options`);
+    out[f.field_key] = v;
   }
   return out;
 }
 
-const present = (l, extra = {}) => ({
-  id: l.id, code: l.listing_code, project_name: l.project_name, category: l.category, description: l.description,
-  details: l.details, creation_date: l.creation_date, age_days: l.age_days, type: l.listing_type, source: l.source,
-  status: l.status, status_label: LISTING[l.status], decision: l.admin_decision, rejection_reason: l.rejection_reason,
-  info_request: l.status === 'under_review' ? l.admin_note : null,
-  expected_amount: Number(l.price_quote), payment_amount: l.payment_amount == null ? null : Number(l.payment_amount),
-  paid_at: l.paid_at, created_at: l.created_at, ...extra,
-});
+async function createListing(userId, { extra = null, categoryCode, email, firstName, surname, serviceName, description, serviceDate, screenshot, source = 'web', fingerprintOverride, batchId = null, priceInfo = null }) {
+  if (await db.getSetting('submissions_open', true) === false) throw new AppError('Submissions are currently closed');
+  const rules = await activeRules();
+  const p = priceInfo || computePrice(rules, categoryCode, serviceDate || null);
+  if (!p.eligible) throw new AppError(p.reason || 'Not eligible');
+  const defs = await activeFields();
+  const need = (k) => Boolean(defs[k]) && (defs[k].required || Boolean(k === 'first_name' ? firstName : surname));
+  const idErrors = validateIdentity({ email, first_name: need('first_name') ? firstName : 'Aa', surname: need('surname') ? surname : 'Aa' });
+  if (idErrors.length) throw new AppError(`Invalid details: ${idErrors.join(', ')}`);
+  email = String(email).trim().toLowerCase(); firstName = String(firstName || '').trim() || null; surname = String(surname || '').trim() || null;
+  const cleanExtra = batchId ? {} : checkExtra(defs, extra);
+  const rule = rules.find((r) => r.category_code === categoryCode);
+  const name = serviceName || rule.category_name;
+  const fp = fingerprintOverride || fingerprint({ category_code: categoryCode, email });
+  let attachment = null;
+  if (screenshot) {
+    validateScreenshot(screenshot.buffer, screenshot.mime, Number(await db.getSetting('max_screenshot_mb', 5)));
+    attachment = { path: saveScreenshot(screenshot.buffer, screenshot.mime), mime: screenshot.mime, size: screenshot.buffer.length };
+  } else if (!batchId && (!defs.screenshot || defs.screenshot.required)) throw new AppError('One screenshot is required');
 
-async function search({ userId, status = 'all', q = '', type, source, page = 1, pageSize = 10, exactStatus }) {
-  const where = [];
-  const p = [];
-  const add = (sql, val) => { p.push(val); where.push(sql.replace('?', '$' + p.length)); };
-  if (userId) add('l.user_id = ?', userId);
-  if (exactStatus) add('l.status = ?', exactStatus);
-  else if (GROUPS[status]) add('l.status = ANY(?)', GROUPS[status]);
-  if (type) add('l.listing_type = ?', type);
-  if (source) add('l.source = ?', source);
-  if (q) {
-    p.push('%' + String(q).replace(/[%_\\]/g, '\\$&') + '%');
-    where.push(`(l.project_name ILIKE $${p.length} OR l.listing_code ILIKE $${p.length})`);
+  const dup = (await db.query(`SELECT 1 FROM listings WHERE fingerprint=$1 AND status<>'rejected'`, [fp])).rowCount;
+  if (dup) throw new AppError('A listing for this email and category already exists', 409);
+
+  return db.tx(async (c) => {
+    const code = require('./ids').mixedId(10);
+    const l = (await c.query(
+      `INSERT INTO listings(listing_code,user_id,category_code,service_name,description,contact_email,first_name,surname,service_created_at,price,pricing_snapshot,fingerprint,source,bulk_batch_id,extra)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15) RETURNING *`,
+      [code, userId, categoryCode, name, description || null, email, firstName, surname, serviceDate || null, p.price, JSON.stringify(p.snapshot), fp, source, batchId, JSON.stringify(cleanExtra)])).rows[0];
+    if (attachment) await c.query('INSERT INTO listing_attachments(listing_id,file_path,mime_type,size_bytes) VALUES ($1,$2,$3,$4)', [l.id, attachment.path, attachment.mime, attachment.size]);
+    await addHistory(c, l.id, null, 'pending', `Submitted via ${source}`, 'user');
+    await notify(userId, 'listing_submitted', 'Listing submitted', `${code} (${name}) is pending review. Quoted price: ${p.price}.`, { dedupeKey: `lst-new:${l.id}`, q: c });
+    return l;
+  }).then((l) => { realtime.toAdmins('listing:new', { id: l.id, code: l.listing_code }); realtime.toUser(userId, 'listing:update', { id: l.id }); return l; });
+}
+
+async function bulkCreate(userId, validRows, batchId) {
+  const out = { created: [], failed: [] };
+  for (const r of validRows) {
+    try {
+      out.created.push(await createListing(userId, {
+        categoryCode: r.category_code, email: r.email, firstName: r.first_name, surname: r.surname, description: r.description, serviceDate: r.service_date,
+        source: 'bulk', fingerprintOverride: r.fingerprint, batchId, priceInfo: { eligible: true, price: r.price, snapshot: r.snapshot },
+      }));
+    } catch (e) { out.failed.push({ row: r.row, error: e.message }); }
   }
-  const w = where.join(' AND ') || 'true';
-  const base = `FROM listings l JOIN users u ON u.id = l.user_id WHERE ${w}`;
-  const { rows: [{ n }] } = await query(`SELECT count(*)::int AS n ${base}`, p);
-  const { rows } = await query(`SELECT l.*, u.telegram_id, u.username ${base} ORDER BY l.created_at DESC LIMIT ${Number(pageSize)} OFFSET ${(page - 1) * pageSize}`, p);
-  return { items: rows, total: n, page, pageSize };
+  return out;
 }
 
-async function getOne(idOrCode, { userId } = {}) {
-  const col = v.isUuid(idOrCode) ? 'l.id' : 'l.listing_code';
-  const p = [idOrCode];
-  let sql = `SELECT l.*, u.telegram_id, u.username, u.first_name FROM listings l JOIN users u ON u.id=l.user_id WHERE ${col}=$1`;
-  if (userId) { p.push(userId); sql += ' AND l.user_id=$2'; }
-  const { rows: [l] } = await query(sql, p);
-  if (!l) throw new AppError('Listing not found', 404);
-  const { rows: attachments } = await query('SELECT id, mime_type, size_bytes FROM listing_attachments WHERE listing_id=$1', [l.id]);
-  const { rows: history } = await query('SELECT from_status, to_status, reason, created_at FROM listing_status_history WHERE listing_id=$1 ORDER BY created_at', [l.id]);
-  return { row: l, attachments, history };
-}
-
-const TRANSITIONS = {
-  review: ['pending_review'], approve: ['pending_review', 'under_review'], reject: ['pending_review', 'under_review'],
-  pay: ['approved'], request_info: ['pending_review', 'under_review'],
-};
-
-async function adminAction(id, action, { amount, reason, note, adminTg }) {
-  if (!TRANSITIONS[action]) throw new AppError('Unknown action');
-  if (action === 'reject' && v.text(reason).length < 3) throw new AppError('A rejection reason is required');
-  if (action === 'request_info' && v.text(note).length < 3) throw new AppError('Describe what information is needed');
-  const l = await tx(async (c) => {
-    const { rows: [l0] } = await c.query('SELECT * FROM listings WHERE id=$1 FOR UPDATE', [id]);
-    if (!l0) throw new AppError('Listing not found', 404);
-    if (!TRANSITIONS[action].includes(l0.status)) throw new AppError(`Cannot ${action.replace('_', ' ')} a listing that is ${LISTING[l0.status]}`, 409, 'BAD_STATE');
-    let to = l0.status;
-    const set = { reviewed_by: String(adminTg) };
-    if (action === 'review') to = 'under_review';
-    if (action === 'request_info') { to = 'under_review'; set.admin_note = v.text(note); }
-    if (action === 'reject') { to = 'rejected'; set.admin_decision = 'Rejected'; set.rejection_reason = v.text(reason); }
-    if (action === 'approve') {
-      const amt = amount != null && amount !== '' ? v.money(amount) : Number(l0.price_quote);
-      if (!amt || amt <= 0) throw new AppError('Set a payment amount greater than zero (configure pricing or enter an amount)');
-      await wallet.holdEarning(c, l0, amt);
-      to = 'approved'; set.admin_decision = 'Approved'; set.payment_amount = r2(amt);
+async function setStatus(listingId, status, { adminId = null, reason = null, amount = null } = {}) {
+  const l = await db.tx(async (c) => {
+    const cur = (await c.query('SELECT * FROM listings WHERE id=$1 FOR UPDATE', [listingId])).rows[0];
+    if (!cur) throw new AppError('Listing not found', 404);
+    const allowed = { pending: ['under_review', 'approved', 'rejected'], under_review: ['approved', 'rejected'], approved: ['paid', 'rejected'], rejected: ['under_review'], paid: [] };
+    if (!allowed[cur.status].includes(status)) throw new AppError(`Cannot move ${cur.status} -> ${status}`, 409);
+    if (status === 'rejected' && !reason) throw new AppError('Rejection reason required');
+    const price = amount != null ? Number(amount) : Number(cur.price);
+    if (!(price >= 0)) throw new AppError('Invalid amount');
+    await c.query(`UPDATE listings SET status=$2, rejection_reason=$3, price=$4, paid_at=CASE WHEN $2='paid' THEN now() ELSE paid_at END, updated_at=now() WHERE id=$1`,
+      [listingId, status, status === 'rejected' ? reason : null, price]);
+    await addHistory(c, listingId, cur.status, status, reason, adminId ? `admin:${adminId}` : 'system');
+    const titles = { under_review: ['Listing under review', `${cur.listing_code} is now under review.`], approved: ['Listing approved', `${cur.listing_code} approved. Payment amount: ${price}.`], rejected: ['Listing rejected', `${cur.listing_code} rejected. Reason: ${reason}`], paid: ['Payment completed', `${cur.listing_code}: ${price} added to your wallet.`] };
+    await notify(cur.user_id, `listing_${status}`, titles[status][0], titles[status][1], { dedupeKey: `lst-${status}:${listingId}`, q: c });
+    if (status === 'paid') {
+      const t = await wallet.credit(c, cur.user_id, price, 'listing_payment', { listingId, idempotencyKey: `lstpay:${listingId}` });
+      if (t) await notify(cur.user_id, 'payment_completed', 'Payment completed', `Transaction ${t.txn_code} for ${cur.listing_code}, amount ${price}.`, { dedupeKey: `pay:${listingId}`, q: c });
+      await referrals.checkQualification(c, cur.user_id);
     }
-    if (action === 'pay') {
-      await wallet.releaseEarning(c, l0);
-      to = 'paid'; set.paid_at = new Date();
-    }
-    const keys = Object.keys(set);
-    const { rows: [l1] } = await c.query(
-      `UPDATE listings SET status=$2, ${keys.map((k, i) => `${k}=$${i + 3}`).join(', ')} WHERE id=$1 RETURNING *`,
-      [id, to, ...keys.map((k) => set[k])]);
-    await c.query('INSERT INTO listing_status_history(listing_id, from_status, to_status, reason, changed_by) VALUES($1,$2,$3,$4,$5)', [id, l0.status, to, reason || note || null, 'admin:' + adminTg]);
-    await audit.log(c, { adminTg, action: `listing_${action}`, targetType: 'listing', targetId: id, details: { code: l0.listing_code, amount, reason, note } });
-    return l1;
-  });
-  const T = {
-    review: ['Your listing is under review', [`Listing ID: ${l.listing_code}`, `Status: ${LISTING.under_review}`]],
-    approve: ['Your listing was approved', [`Listing ID: ${l.listing_code}`, `Status: ${LISTING.approved}`, `Payment amount: ${money(l.payment_amount)}`, 'The amount will be added to your available balance once payment is completed.']],
-    reject: ['Your listing has been reviewed', [`Listing ID: ${l.listing_code}`, `Status: ${LISTING.rejected}`, `Reason: ${l.rejection_reason}`, 'Please review the reason and submit a corrected listing if eligible.']],
-    pay: ['Payment completed', [`Listing ID: ${l.listing_code}`, `Status: ${LISTING.paid}`, `${money(l.payment_amount)} has been added to your available balance.`]],
-    request_info: ['More information needed', [`Listing ID: ${l.listing_code}`, `Status: ${LISTING.under_review}`, `Request: ${l.admin_note}`, 'Please contact support or submit a corrected listing.']],
-  }[action];
-  await notify.toUser(l.user_id, { type: `listing_${action}`, title: T[0], lines: T[1] });
-  if (action === 'approve') await referrals.checkQualification(l.user_id).catch((e) => console.error('[referral]', e.message));
+    return (await c.query('SELECT * FROM listings WHERE id=$1', [listingId])).rows[0];
+  }).catch((e) => { if (e.code === '23505') throw new AppError('Another active listing already exists for this email and category', 409); throw e; });
+  realtime.toUser(l.user_id, 'listing:update', { id: l.id, status: l.status });
   return l;
 }
 
-module.exports = { clean, quote, create, parseBulk, createBulk, present, search, getOne, adminAction, GROUPS };
+const SORTS = { created_at: 'l.created_at', price: 'l.price', status: 'l.status' };
+async function listForUser(userId, { status, q, sort = 'created_at', dir = 'desc', page = 1, pageSize = 10, category, from, to } = {}) {
+  const where = ['l.user_id=$1']; const p = [userId];
+  if (status && status !== 'all') { p.push(status); where.push(`l.status=$${p.length}`); }
+  if (category) { p.push(category); where.push(`l.category_code=$${p.length}`); }
+  if (from) { p.push(from); where.push(`l.created_at>=$${p.length}`); }
+  if (to) { p.push(to); where.push(`l.created_at<=$${p.length}`); }
+  if (q) { p.push(`%${q}%`); where.push(`(l.listing_code ILIKE $${p.length} OR l.service_name ILIKE $${p.length})`); }
+  const order = `${SORTS[sort] || SORTS.created_at} ${dir === 'asc' ? 'ASC' : 'DESC'}`;
+  const total = (await db.query(`SELECT count(*) FROM listings l WHERE ${where.join(' AND ')}`, p)).rows[0].count;
+  p.push(Math.min(Number(pageSize) || 10, 50), (Math.max(Number(page) || 1, 1) - 1) * (Math.min(Number(pageSize) || 10, 50)));
+  const rows = (await db.query(
+    `SELECT l.id,l.listing_code,l.service_name,l.category_code,l.contact_email,l.first_name,l.surname,l.status,l.price,l.rejection_reason,l.paid_at,l.created_at,
+            (SELECT file_path FROM listing_attachments a WHERE a.listing_id=l.id AND is_primary) screenshot
+       FROM listings l WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT $${p.length - 1} OFFSET $${p.length}`, p)).rows;
+  return { total: Number(total), rows };
+}
+
+async function getForUser(userId, id) {
+  const l = (await db.query(`SELECT l.*, (SELECT file_path FROM listing_attachments a WHERE a.listing_id=l.id AND is_primary) screenshot FROM listings l WHERE l.user_id=$1 AND (l.id::text=$2 OR l.listing_code=$2)`, [userId, id])).rows[0];
+  if (!l) return null;
+  l.history = (await db.query('SELECT from_status,to_status,note,created_at FROM listing_status_history WHERE listing_id=$1 ORDER BY created_at', [l.id])).rows;
+  delete l.fingerprint;
+  return l;
+}
+
+module.exports = { quote, createListing, bulkCreate, setStatus, listForUser, getForUser, validateScreenshot, activeRules, activeFields, checkExtra };

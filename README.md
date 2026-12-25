@@ -1,82 +1,85 @@
-# Google Cloud Sell
+# FINZO CLOUD
 
-Telegram bot (Telegraf) + responsive website + admin dashboard, all on **one Express backend and one PostgreSQL database**.
-A listing submitted on the website is immediately visible in the bot and vice versa, because both read the same tables.
-Wallet, listing and notification logic lives only in `backend/services/` and is used by the website API and the bot.
+Cloud selling platform: responsive website + Telegram Mini App + Seller Bot + Support Bot + Admin dashboard, all on **one** Node/Express backend and **one** PostgreSQL database.
 
-> সংক্ষেপে (Bengali): ১) Supabase-এ PostgreSQL বানান, ২) BotFather থেকে টোকেন নিন, ৩) `.env` পূরণ করুন, ৪) `npm install && npm start`।
-> Render-এ ডিপ্লয় করতে নিচের "Deploy on Render" অংশ দেখুন।
+```
+Website / Mini App / Admin ──► Express API ──► PostgreSQL
+Seller Bot (Telegraf) ───────►  services  ──►  (listings, wallet, tickets, notifications, jobs)
+Support Bot (Telegraf) ──────►
+Worker ─► job queue (PostgreSQL) ─► Telegram push + email;  Socket.IO ─► live website/admin updates
+```
 
-## What is included
+## Read this first: honest status
 
-Bot menu (all 8 buttons), single + bulk listings, My Accounts with filters, wallet (6 balances, history, bank/UPI payouts),
-fixed + age-based pricing, referrals, tutorials, mandatory channel check (`getChatMember`), notifications, support tickets,
-broadcasts (text/photo/video/document + inline buttons, confirmation step), `/superadmin` in the bot and a full web admin,
-audit log, CSV exports, daily/monthly reports, maintenance mode, sync monitor. 22 required tables + 6 supporting tables.
+**Verified in the build sandbox**
+- `node --check` on all 40 JS files: 0 errors.
+- 28 unit tests pass (pricing incl. promotions/expiry, Telegram `initData` verification, bulk CSV validation, AES-GCM payout encryption, media file-signature validation, admin role permissions).
+- `database/migrations/001_init.sql` and `database/seeds/seed.sql` run on a real PostgreSQL 16 (38 tables; seed is re-runnable). All new admin/user SQL (reconciliation, timelines, analytics, duplicates, referral history, tutorial progress) executed without error. DB constraints verified: unique email, one active listing per category+email, non-negative wallets, no self-referral.
+
+**NOT verified (could not be done offline)**
+- `npm install` was impossible in the sandbox, so the **server, both bots and the website were never run end-to-end**, and nothing was tested against the real Telegram API or an SMTP server.
+- The DB-backed integration test (`tests/integration.test.js`) is written but was **not executed** (needs the `pg` package). It covers: duplicate email, login, password reset, listing identity validation, one-active-listing rule, wallet credit, referral reward, bulk-less sync of web/bot listings, concurrent-withdrawal overspend, withdrawal reject/paid, support isolation, notification dedupe, ledger reconciliation.
+- Run before going live: `npm install && TEST_DATABASE_URL=postgres://… npm test` (use a throw-away DB: the test drops the `public` schema). Expect to fix small integration bugs.
+- No bot is "operational" until you add real tokens and deploy. No payment is processed (see below). Email is logged as `skipped` (never "sent") without SMTP settings.
+
+**Deliberate deviations from the brief**
+| Brief | Delivered | Why |
+|---|---|---|
+| Prisma ORM | `pg` + plain SQL migrations | Prisma needs `prisma generate` against a live DB and could not be verified here; the SQL is tested and uses `SELECT … FOR UPDATE` directly |
+| Redis + BullMQ | PostgreSQL job queue (`background_jobs`, `FOR UPDATE SKIP LOCKED`, retries, admin retry) | no extra service; `REDIS_URL` reserved |
+| Cloud storage + signed upload URLs | local disk (`STORAGE_DIR`, Render persistent disk); uploads go through authenticated API routes; listing screenshots only readable by owner/admin | S3 needs your credentials |
+| Payment provider | manual payouts: admin sends money, then enters the verified reference and marks **Paid** | no gateway credentials supplied; nothing is faked |
+| SMS | env placeholders only | no SMS feature specified |
+
+**What the submission form collects:** screenshot, email address, first name, surname, creation date, category, optional description. It never collects passwords, OTPs or authentication keys — there is no field, API parameter, bot step, CSV column or DB column for them. First name/surname are typed by the user; nothing is auto-extracted. Please make sure your use of this marketplace complies with the terms of the services being sold and local law; the admin-editable instruction text tells sellers never to include credentials.
 
 ## Quick start (local)
 
 ```bash
 npm install
-cp .env.example .env     # fill BOT_TOKEN, DATABASE_URL, SESSION_SECRET (32+ chars), ENCRYPTION_KEY
-# local dev: BOT_MODE=polling, NODE_ENV=development, DATABASE_SSL=false for a local Postgres
-npm start                # runs migrations automatically (AUTO_MIGRATE=true), then starts the bot + site
+cp .env.example .env               # fill values (see Credentials)
+npm run migrate:seed               # applies database/migrations + sample categories/settings
+ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='at-least-12-chars' npm run create-admin
+BOT_MODE=polling npm run dev       # website http://localhost:3000   admin http://localhost:3000/admin/
 ```
-Open http://localhost:3000. Sign in with the bot: send `/start`, tap **Website**, open the one-time link.
-(The Telegram Login Widget needs a public HTTPS domain registered with BotFather, so locally use the bot link.)
+Scripts: `npm run check` (syntax), `npm test` (unit; integration auto-skips without `TEST_DATABASE_URL`).
 
-## Database
-
-Default: **Supabase PostgreSQL** (Project settings > Database > connection string, use the *pooler* URL on Render).
-Firebase Data Connect + Cloud SQL also works: it is plain PostgreSQL, just set `DATABASE_URL`.
-Never use Firebase Realtime Database. Migrations: `database/migrations/*.sql`, run with `npm run migrate` (also on start).
-`database/schema.sql` is the full schema + seed in one file.
+## Credentials — where to get each
+- `DATABASE_URL`: managed PostgreSQL (Render Postgres via `render.yaml`, Supabase, Neon). `DATABASE_SSL=true` for managed DBs.
+- `BOT_TOKEN`, `SUPPORT_BOT_TOKEN`: Telegram → @BotFather → `/newbot` (once per bot). Put the usernames you choose in `TELEGRAM_SELLER_USERNAME` / `TELEGRAM_SUPPORT_USERNAME` (without `@`). Revoke (`/revoke`) any token that was ever shared publicly.
+- Mini App: @BotFather → `/newapp` (or `/setmenubutton`) → URL = `WEBSITE_URL` (must be https).
+- `ADMIN_TELEGRAM_ID`: your numeric Telegram ID (e.g. via @userinfobot). It skips channel-membership gating in the Seller Bot. Web admin login uses the email/password from `create-admin`.
+- `TELEGRAM_WEBHOOK_SECRET`: random string `[A-Za-z0-9_-]` (auto-generated on Render).
+- `SESSION_SECRET`: `openssl rand -hex 32`. `DATA_ENCRYPTION_KEY`: `openssl rand -hex 32` (exactly 64 hex chars). **Back up the encryption key** — payout details cannot be decrypted without it.
+- `EMAIL_*`: any SMTP provider (Brevo, Mailgun SMTP, Amazon SES SMTP, Gmail app password).
+- Mandatory channels: make the Seller Bot an **administrator** of each channel, then add it in Admin → Mandatory Channels (`@username` or `-100…` id).
 
 ## Deploy on Render
+1. `git init && git add . && git commit -m "FINZO CLOUD" && git branch -M main && git remote add origin <your-repo> && git push -u origin main` (`.env` is git-ignored).
+2. Render → New → **Blueprint** → pick the repo. `render.yaml` creates: PostgreSQL (`finzo-cloud-db`), the **web** service (website, API, admin, both bots in webhook mode, 10 GB disk at `/var/data`, `/health` check) and the **worker** (job queue).
+3. Fill the `sync: false` variables on both services (tokens, `WEBSITE_URL` = your `https://….onrender.com`, `API_BASE_URL`, `DATA_ENCRYPTION_KEY`, email vars).
+4. Deploy. The container runs migrations + seed, then starts; webhooks are registered automatically with your secret. Run `npm run create-admin` once in the Render shell, then log in at `/admin/`.
+5. Rules: never run polling and webhook for the same bot (`BOT_MODE`); with polling run exactly one instance; bot conversation state is in memory, so keep **one web instance** (or move state to Redis first). Graceful shutdown (SIGTERM) is implemented for web and worker.
+6. Backups: enable automated backups/PITR on the database plan. The admin health page states that backup status is provider-managed rather than faking it.
 
-1. Push this folder to GitHub (`.env` is git-ignored).
-2. Render > New > Blueprint > pick the repo (uses `render.yaml`), or create a Web Service: build `npm ci`, start `npm start`, health check `/health`.
-3. Set env vars: `BOT_TOKEN`, `DATABASE_URL`, `WEBSITE_URL` (your https Render URL, no trailing slash). `SESSION_SECRET`, `ENCRYPTION_KEY`, `WEBHOOK_SECRET` can be generated by Render. Keep `ADMIN_CHAT_ID=8004114088`.
-4. `BOT_MODE=webhook` on Render: the app registers `WEBSITE_URL/telegram/webhook` with a secret token on boot. Use `polling` only locally. The app never runs both.
-5. BotFather: `/setdomain` -> your website domain (enables the Telegram Login Widget). Make the bot an **administrator** of every mandatory channel.
-6. Uploads: screenshots are stored on disk (`UPLOAD_DIR`). Attach a Render persistent disk (in `render.yaml`) or you lose them on restart.
-   Files are never public: they are served only through `/api/attachments/:id` to the owner or an admin (this replaces signed URLs).
+## Features
+- **Auth**: Argon2id, unique lower-case email (DB unique index), email verification, forgot/reset (revokes all sessions), HTTP-only cookie sessions, CSRF token, suspension/ban, deletion request, session & device list with sign-out, login/security activity. Mini App: HMAC-verified `initData`; Telegram ID only comes from verified payload or a one-time website-generated link code; one Telegram ↔ one account.
+- **Selling (website + bot, same service)**: 7 steps — screenshot (with admin example images + instructions) → email → first name → surname (**"How to Find Your Surname?"** button, modal video player, dismissible auto-prompt when the field is focused, also a button inside the bot that sends the video) → creation date & category → automatic price → preview (screenshot, email, names, date, category, price, eligibility rules) with Confirm / Edit / Cancel. One screenshot per listing (DB-enforced), magic-byte + MIME + size validation.
+- **Surname Tutorial Video**: Admin → Content → *Surname Tutorial Video*: upload/replace/delete MP4/WebM (limit `max_video_mb`), optional thumbnail, written explanation, preview. Nothing hardcoded. Same data feeds website and Seller Bot (bot falls back to a link if Telegram rejects the file size).
+- **Bulk**: CSV/pipe-text, downloadable template, row validation (email, names, category, date, duplicates), error report download, summary, same service for website and bot.
+- **Duplicates**: one active (non-rejected) listing per category + email, enforced by a partial unique index.
+- **Pricing**: categories, base price, age bounds, age bonus, eligibility notes, promotional price with start/end, rule activation window; pricing snapshot stored on each listing.
+- **Wallet**: single DB transaction + row locks, `CHECK(available >= 0)`, idempotency keys, AES-256-GCM encrypted payout details with masking, admin reveal is permission-gated and audited, supported methods/min/max/fee/processing-time configurable, CSV wallet statement, printable receipts, admin **financial reconciliation** (ledger vs stored balances).
+- **Referrals**: unique code, self-referral blocked by `CHECK`, one reward per referral (`UNIQUE`), campaign dates/cap/eligibility window/qualification threshold configurable, referral history.
+- **Support**: one ticket store for website, Support Bot and admin; messages keep their source; rejected listings, payments and withdrawals shown automatically for the authenticated user; internal notes never reach users; assignment, priority, status, search.
+- **Admin** (`/admin/`): dashboard stats, analytics, daily/monthly reports, users (search, suspend/ban/unban, balance, timeline, notes), listings (incl. seller details, duplicate flags), bulk submissions, withdrawals, wallets, transactions, payment history, reconciliation, CSV exports (formula-injection safe), referrals, tickets, notification & failed-delivery monitor with retry, email logs, broadcast/announcements, tutorials/help/examples/Surname video, FAQs, banners, pricing, channels, grouped system settings, admins & roles, audit logs, system event logs, health. Roles: Super Admin, Finance Admin, Listing Moderator, Support Agent, Read-only; system-wide settings, pricing, channels, broadcast and admin management are Super-Admin-only.
+- **User extras**: dashboard (stats, quick actions, wallet overview, recent listings, announcements, banners, profile completion), global search, listing export, tutorial progress, FAQ, light/dark theme, Telegram Mini App integration (BackButton, MainButton on the sell wizard, theme, safe-area).
 
-## First-time admin setup (important)
-
-* Prices start at **0**: set them in Admin > Pricing (or `/setprice Category | 0-30 | 250 | 10 | 0`). With no price an admin must type the amount when approving.
-* Admin > Settings: max listing age (default 3 days), withdrawal min/max/fee, referral reward (default 0), website URL, maintenance, etc.
-* Admin > Channels: add mandatory channels (`@username` or numeric ID).
-* Admin > Tutorials: add your video URL and screenshots.
-* The Admin chat ID is seeded from `ADMIN_CHAT_ID`. Admin rights are checked server-side on every request and every bot update.
-
-## How money works
-
-Approve listing -> amount goes to **Hold**. Mark payment completed -> Hold moves to **Available**. Withdrawal request moves Available to **Pending withdrawals**;
-Paid moves it to **Withdrawn**; Reject returns it to Available. Every movement is a ledger row with an idempotency key, row-locked inside a DB transaction,
-so double clicks, retries and parallel requests cannot pay twice. Nothing is ever marked paid except by an admin action (with a payment reference).
-Payout details are AES-256-GCM encrypted at rest and only shown masked to users; admin views of full details are audit-logged.
+## API summary
+JSON under `/api`; state-changing calls need `X-CSRF-Token` (from login or `/auth/me`).
+- `auth`: `POST /auth/register|login|logout|forgot|reset|change-password|request-deletion|telegram|telegram/link|telegram/link-code`, `GET /auth/verify|me`
+- user: `GET /dashboard|categories|quote|examples|surname-video|listings|listings/:id|listings-export|wallet|wallet-statement|transactions|receipts/:code|withdrawals|referrals|referral-history|leaderboard|tickets|tickets/:id|notifications|tutorials|faqs|banners|announcements|sessions|security-activity|search|profile-completion|support-context`; `POST /listings` (multipart `screenshot`, `email`, `firstName`, `surname`, `category`, `serviceDate`), `/bulk/preview|submit|error-report`, `GET /bulk/template`, `/payout-accounts`, `/withdrawals` (`Idempotency-Key`), `/tickets`, `/tickets/:id/reply`, `/tutorials/:id/progress`
+- admin `/api/admin/*`: login, stats, analytics, reports, users(+status/balance/timeline/notes), listings(+status), withdrawals(+action), wallets, transactions, payments, reconciliation, export/:what, pricing, settings, channels, content(+upload, clear-media), faqs, banners, tickets, broadcast, admins, audit-logs, events, health, jobs/retry, notifications-monitor, email-logs, bulk-submissions, duplicates, referrals.
 
 ## Security notes
-
-Server-side admin checks, Helmet + CSP, rate limits (global, auth, uploads, withdrawals), CSRF header + Origin check with SameSite cookies, parameterised SQL,
-HTML escaping everywhere, upload type decided by file bytes (PNG/JPEG/WEBP, 5 MB), CSV formula-injection guard, no secrets in the frontend,
-secret-looking text (passwords, OTP, 2FA, recovery codes, API/private keys) is rejected from listings and tickets. The platform stores no passwords: login is Telegram-only.
-
-## Backups
-
-Supabase: enable daily backups (Pro) or schedule `pg_dump "$DATABASE_URL" -Fc -f gcs-$(date +%F).dump` (e.g. a Render cron job) and store it off-site.
-Back up the uploads disk too. Test a restore with `pg_restore` into a scratch database at least once. Keep `ENCRYPTION_KEY` safe: without it stored payout details cannot be decrypted.
-
-## Tests
-
-`npm test` runs unit tests. For the PostgreSQL integration test (money flow, duplicates, concurrency, referrals, bulk):
-`TEST_DATABASE_URL=postgres://user:pass@localhost:5432/testdb npm test` (**it truncates tables, use a scratch database**).
-
-## Known limits (be aware)
-
-* **SMS is not implemented**: the platform collects no phone numbers. `SMS_API_KEY` is reserved; broadcasts are Telegram messages only.
-* `UPLOAD_STORAGE_URL` (external object storage) is not implemented; local/Render-disk storage is used.
-* Payments are paid out manually by the admin (bank/UPI); there is no payment-provider API integration.
-* Legal pages are templates and must be reviewed by a professional. Make sure listings comply with Google Cloud's Terms of Service.
-* Bot admin panel covers daily work; some settings use commands (`/set`, `/addchannel`, `/setprice`, `/reply`). The web admin has forms for everything.
+Helmet + CSP, global and auth rate limits, duplicate-request guard, CSRF, parameterised SQL only, escaped output in the SPA, upload validation (MIME + magic bytes + size, random file names), owner-only screenshot access, secrets only from env, audit log on admin writes, webhook secret check, Argon2id. Known gaps: no 2FA for admins, uploads on local disk, in-memory bot state and duplicate-request cache (single instance), no malware scanning of uploads.

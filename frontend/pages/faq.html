@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FAQ - {{NAME}}</title>
+<meta name="description" content="Answers to common questions.">
+<meta property="og:title" content="FAQ - {{NAME}}"><meta property="og:description" content="Submit, get priced instantly, withdraw to UPI or bank, and buy gift cards."><meta property="og:image" content="{{OG}}">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="{{FAVICON}}"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/css/landing.css">
+<link rel="stylesheet" href="/css/anim.css">
+<link rel="canonical" href="{{SITEURL}}/faq">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="nav" id="nav">
+  <a class="brand" href="/"><img src="{{LOGO}}" width="34" height="30" alt="">{{NAME}}</a>
+  <nav class="nav-links" id="navlinks" aria-label="Main">
+    <a href="/how-it-works">How it works</a><a href="/pricing">Pricing</a><a href="/features">Features</a>
+    <div class="more on"><button type="button" class="more-btn" aria-haspopup="true">More <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="more-menu"><a href="/telegram">Telegram bots</a><a href="/security">Security</a><a href="/faq" class="on">FAQ</a><a href="/contact">Contact</a></div></div>
+  </nav>
+  <div class="nav-cta"><a class="btn ghost" href="/app#/login">Login</a><a class="btn" href="/app#/register">Register</a></div>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<main>
+<section class="page-hero"><div class="wrap center"><span class="eyebrow reveal">FAQ</span><h1 class="reveal d1">Questions, answered</h1><p class="lead reveal d2">Can not find your answer? Open live chat or the Support Bot.</p></div></section>
+
+<!-- 22. FAQ -->
+<section class="sec" id="faq"><div class="wrap narrow">
+  <div class="sec-head reveal"><span class="eyebrow">FAQ</span><h2>Questions, answered</h2></div>
+  <div class="faq" id="faqlist">
+    <details class="reveal"><summary>Do I need to share any passwords?</summary><p>No. We never ask for passwords, OTPs or private keys, and you should never share them with anyone.</p></details>
+    <details class="reveal"><summary>How long does review take?</summary><p>It depends on volume. You can follow the status of every listing in your dashboard and you get a notification when it changes.</p></details>
+    <details class="reveal"><summary>How do I get paid?</summary><p>Withdraw to UPI or bank transfer from the Payout page. The admin enables the methods, and the fee and GST are shown before you confirm.</p></details>
+    <details class="reveal"><summary>Can I use Telegram only?</summary><p>Yes. Create your account from the Seller Bot link and it is connected automatically. You can sell, withdraw and chat with support from Telegram.</p></details>
+    <details class="reveal"><summary>What if support is offline?</summary><p>Your message is saved and you get a notification as soon as an admin replies.</p></details>
+  </div>
+</div></section>
+
+<!-- 25. final CTA -->
+<section class="cta-final" id="join"><div class="blob b1"></div><div class="blob b2"></div><div class="wrap center"><h2 class="reveal">Ready to start earning?</h2><p class="reveal d1">Create your account in a minute. It is free.</p><div class="cta reveal d2"><a class="btn lg" href="/app#/register">Create free account</a><a class="btn lg ghost" href="/app#/login">I already have an account</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap foot-grid">
+  <div><a class="brand" href="/"><img src="{{LOGO}}" width="30" height="26" alt="">{{NAME}}</a><p>Sell authorised services, withdraw to UPI, bank or gift card. Website, Mini App and Telegram bots.</p></div>
+  <div><h4>Product</h4><a href="/how-it-works">How it works</a><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/telegram">Telegram bots</a><a href="/app#/login">Login</a><a href="/app#/register">Register</a></div>
+  <div><h4>Company</h4><a href="/security">Security</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/winners">Winners</a></div>
+  <div><h4>Legal</h4><div id="footlegal"><a href="/legal/terms">Terms and Conditions</a><a href="/legal/privacy">Privacy Policy</a><a href="/legal/cookies">Cookie Policy</a><a href="/legal">All policies</a></div></div>
+</div><div class="wrap fine center foot-bottom">&copy; <span id="yr"></span> {{NAME}}. All rights reserved.</div></footer>
+<script src="/js/cookie-consent.js"></script>
+<script src="/js/landing.js"></script>
+</body>
+</html>

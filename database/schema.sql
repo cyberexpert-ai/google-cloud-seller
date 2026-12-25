@@ -1,363 +1,661 @@
+-- FINZO CLOUD schema (PostgreSQL 14+)
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
-CREATE OR REPLACE FUNCTION set_updated_at() RETURNS trigger AS $$
-BEGIN NEW.updated_at = now(); RETURN NEW; END; $$ LANGUAGE plpgsql;
-
-CREATE SEQUENCE IF NOT EXISTS listing_number_seq START 10001;
-CREATE SEQUENCE IF NOT EXISTS ticket_number_seq START 1001;
-
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  telegram_id bigint NOT NULL UNIQUE,
-  username text, first_name text, last_name text, language_code text,
-  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','banned')),
-  status_reason text,
-  bot_state jsonb NOT NULL DEFAULT '{}'::jsonb,
-  notify_prefs jsonb NOT NULL DEFAULT '{"status":true,"referrals":true,"announcements":true}'::jsonb,
-  channels_verified boolean NOT NULL DEFAULT false,
-  channels_checked_at timestamptz,
-  bot_blocked boolean NOT NULL DEFAULT false,
-  last_active_at timestamptz,
+  full_name text NOT NULL,
+  email text NOT NULL,
+  password_hash text NOT NULL,
+  email_verified boolean NOT NULL DEFAULT false,
+  status text NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended','banned','deletion_requested')),
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users (lower(email));
 
-CREATE TABLE user_sessions (
+CREATE TABLE IF NOT EXISTS user_sessions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  user_id uuid REFERENCES users(id) ON DELETE CASCADE,
+  admin_id uuid,
   token_hash text NOT NULL UNIQUE,
+  csrf_token text NOT NULL,
   ip text, user_agent text,
   expires_at timestamptz NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_sessions_user ON user_sessions(user_id);
-CREATE INDEX idx_sessions_expires ON user_sessions(expires_at);
+CREATE INDEX IF NOT EXISTS user_sessions_user_idx ON user_sessions(user_id);
 
-CREATE TABLE login_codes (
+-- purpose: verify_email | telegram_link
+CREATE TABLE IF NOT EXISTS email_verifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  code_hash text NOT NULL,
+  purpose text NOT NULL DEFAULT 'verify_email',
+  token_hash text NOT NULL UNIQUE,
   expires_at timestamptz NOT NULL,
   used_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_login_codes_hash ON login_codes(code_hash);
 
-CREATE TABLE admin_users (
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  telegram_id bigint NOT NULL UNIQUE,
-  role text NOT NULL DEFAULT 'superadmin',
-  active boolean NOT NULL DEFAULT true,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash text NOT NULL UNIQUE,
+  expires_at timestamptz NOT NULL,
+  used_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE wallets (
+CREATE TABLE IF NOT EXISTS telegram_accounts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+  telegram_id bigint NOT NULL UNIQUE,
+  username text,
+  first_name text,
+  linked_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS wallets (
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   available numeric(14,2) NOT NULL DEFAULT 0 CHECK (available >= 0),
   hold numeric(14,2) NOT NULL DEFAULT 0 CHECK (hold >= 0),
   withdrawn numeric(14,2) NOT NULL DEFAULT 0 CHECK (withdrawn >= 0),
-  pending_withdrawal numeric(14,2) NOT NULL DEFAULT 0 CHECK (pending_withdrawal >= 0),
-  total_earned numeric(14,2) NOT NULL DEFAULT 0 CHECK (total_earned >= 0),
-  created_at timestamptz NOT NULL DEFAULT now(),
+  lifetime_earnings numeric(14,2) NOT NULL DEFAULT 0,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE listings (
+CREATE TABLE IF NOT EXISTS pricing_rules (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  listing_code text NOT NULL UNIQUE DEFAULT ('GCS-' || nextval('listing_number_seq')),
+  category_code text NOT NULL,
+  category_name text NOT NULL,
+  base_price numeric(12,2) NOT NULL CHECK (base_price >= 0),
+  min_age_days int NOT NULL DEFAULT 0,
+  max_age_days int,
+  age_bonus numeric(12,2) NOT NULL DEFAULT 0,
+  eligibility_notes text,
+  promo_price numeric(12,2),
+  promo_starts_at timestamptz,
+  promo_ends_at timestamptz,
+  active_from timestamptz,
+  active_until timestamptz,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS pricing_rules_cat_idx ON pricing_rules(category_code) WHERE active;
+
+CREATE SEQUENCE IF NOT EXISTS listing_seq START 100000;
+CREATE TABLE IF NOT EXISTS listings (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  listing_code text NOT NULL UNIQUE,
   user_id uuid NOT NULL REFERENCES users(id),
-  listing_type text NOT NULL DEFAULT 'single' CHECK (listing_type IN ('single','bulk')),
-  source text NOT NULL DEFAULT 'bot' CHECK (source IN ('bot','website')),
-  project_name text NOT NULL,
-  category text NOT NULL,
-  description text NOT NULL,
-  details text NOT NULL DEFAULT '',
-  creation_date date NOT NULL,
-  age_days integer NOT NULL,
-  status text NOT NULL DEFAULT 'pending_review' CHECK (status IN ('pending_review','under_review','approved','rejected','paid')),
-  price_quote numeric(14,2) NOT NULL DEFAULT 0,
-  payment_amount numeric(14,2),
-  admin_decision text,
+  category_code text NOT NULL,
+  service_name text NOT NULL,
+  description text,
+  contact_email text,
+  first_name text,
+  surname text,
+  service_created_at date,
+  price numeric(12,2) NOT NULL DEFAULT 0,
+  pricing_snapshot jsonb,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','under_review','approved','rejected','paid')),
   rejection_reason text,
-  admin_note text,
-  dedupe_key text NOT NULL,
+  fingerprint text,
+  source text NOT NULL DEFAULT 'web',
   bulk_batch_id uuid,
-  reviewed_by text,
   paid_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE UNIQUE INDEX uq_listings_dedupe ON listings(dedupe_key) WHERE status <> 'rejected';
-CREATE INDEX idx_listings_user ON listings(user_id, created_at DESC);
-CREATE INDEX idx_listings_status ON listings(status, created_at);
-CREATE INDEX idx_listings_batch ON listings(bulk_batch_id);
+CREATE INDEX IF NOT EXISTS listings_user_idx ON listings(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS listings_status_idx ON listings(status);
+CREATE INDEX IF NOT EXISTS listings_fp_idx ON listings(fingerprint);
+-- one active (non-rejected) listing per category+email, enforced race-safe by the database
+CREATE UNIQUE INDEX IF NOT EXISTS listings_fp_active ON listings(fingerprint) WHERE status <> 'rejected';
+CREATE INDEX IF NOT EXISTS listings_batch_idx ON listings(bulk_batch_id) WHERE bulk_batch_id IS NOT NULL;
 
-CREATE TABLE listing_attachments (
+CREATE TABLE IF NOT EXISTS listing_attachments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  listing_id uuid REFERENCES listings(id) ON DELETE CASCADE,
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  listing_id uuid NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
   file_path text NOT NULL,
   mime_type text NOT NULL,
-  size_bytes integer NOT NULL,
-  is_temporary boolean NOT NULL DEFAULT true,
-  expires_at timestamptz,
+  size_bytes int NOT NULL,
+  is_primary boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_attach_listing ON listing_attachments(listing_id);
-CREATE INDEX idx_attach_temp ON listing_attachments(is_temporary, expires_at);
+-- exactly one primary screenshot per listing
+CREATE UNIQUE INDEX IF NOT EXISTS listing_one_primary ON listing_attachments(listing_id) WHERE is_primary;
 
-CREATE TABLE listing_status_history (
+CREATE TABLE IF NOT EXISTS listing_status_history (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   listing_id uuid NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
   from_status text, to_status text NOT NULL,
-  reason text, changed_by text NOT NULL DEFAULT 'system',
+  note text, actor text,
   created_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_lsh_listing ON listing_status_history(listing_id, created_at);
 
-CREATE TABLE bank_accounts (
+CREATE SEQUENCE IF NOT EXISTS txn_seq START 500000;
+CREATE TABLE IF NOT EXISTS transactions (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  txn_code text NOT NULL UNIQUE,
+  user_id uuid NOT NULL REFERENCES users(id),
+  type text NOT NULL CHECK (type IN ('listing_payment','referral_reward','withdrawal_hold','withdrawal_release','withdrawal_paid','admin_credit','admin_debit','fee')),
+  amount numeric(14,2) NOT NULL,
+  listing_id uuid REFERENCES listings(id),
+  withdrawal_id uuid,
+  status text NOT NULL DEFAULT 'completed',
+  reference text,
+  idempotency_key text UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS txn_user_idx ON transactions(user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS bank_accounts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   method text NOT NULL CHECK (method IN ('bank','upi')),
   holder_name text NOT NULL,
-  bank_name text,
-  ifsc text,
-  account_number_enc text,
-  upi_id_enc text,
-  mask text NOT NULL,
-  fingerprint text NOT NULL,
-  active boolean NOT NULL DEFAULT true,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (user_id, fingerprint)
+  encrypted_details text NOT NULL,   -- AES-256-GCM JSON
+  masked text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE withdrawals (
+CREATE TABLE IF NOT EXISTS withdrawals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  withdrawal_code text NOT NULL UNIQUE,
   user_id uuid NOT NULL REFERENCES users(id),
+  bank_account_id uuid NOT NULL REFERENCES bank_accounts(id),
   amount numeric(14,2) NOT NULL CHECK (amount > 0),
-  fee numeric(14,2) NOT NULL DEFAULT 0 CHECK (fee >= 0),
-  net_amount numeric(14,2) NOT NULL CHECK (net_amount > 0),
-  method text NOT NULL CHECK (method IN ('bank','upi')),
-  bank_account_id uuid REFERENCES bank_accounts(id),
-  details_enc text NOT NULL,
-  details_mask text NOT NULL,
+  fee numeric(14,2) NOT NULL DEFAULT 0,
   status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','processing','approved','rejected','paid')),
   rejection_reason text,
   payment_reference text,
-  processed_by text,
-  paid_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX idx_wd_user ON withdrawals(user_id, created_at DESC);
-CREATE INDEX idx_wd_status ON withdrawals(status, created_at);
-
-CREATE TABLE transactions (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  txn_number bigint GENERATED ALWAYS AS IDENTITY UNIQUE,
-  user_id uuid NOT NULL REFERENCES users(id),
-  type text NOT NULL CHECK (type IN ('listing_earning','referral_reward','withdrawal','withdrawal_refund','admin_credit','admin_debit')),
-  direction text NOT NULL CHECK (direction IN ('credit','debit')),
-  amount numeric(14,2) NOT NULL CHECK (amount >= 0),
-  status text NOT NULL DEFAULT 'completed' CHECK (status IN ('pending','completed','failed','reversed')),
-  description text NOT NULL,
-  ref_type text, ref_id uuid,
   idempotency_key text UNIQUE,
+  processed_by uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  paid_at timestamptz
 );
-CREATE INDEX idx_txn_user ON transactions(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS withdrawals_user_idx ON withdrawals(user_id);
 
-CREATE TABLE referral_codes (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+CREATE TABLE IF NOT EXISTS referral_codes (
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   code text NOT NULL UNIQUE,
   created_at timestamptz NOT NULL DEFAULT now()
 );
-
-CREATE TABLE referrals (
+CREATE TABLE IF NOT EXISTS referrals (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  referrer_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  referred_id uuid NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
-  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','qualified','expired','rejected')),
+  referrer_id uuid NOT NULL REFERENCES users(id),
+  referred_id uuid NOT NULL UNIQUE REFERENCES users(id),
+  qualified boolean NOT NULL DEFAULT false,
   qualified_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
   CHECK (referrer_id <> referred_id)
 );
-CREATE INDEX idx_referrals_referrer ON referrals(referrer_id);
-
-CREATE TABLE referral_rewards (
+CREATE TABLE IF NOT EXISTS referral_rewards (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  referral_id uuid NOT NULL UNIQUE REFERENCES referrals(id) ON DELETE CASCADE,
-  user_id uuid NOT NULL REFERENCES users(id),
-  amount numeric(14,2) NOT NULL CHECK (amount >= 0),
-  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','credited','cancelled')),
-  credited_at timestamptz,
+  referral_id uuid NOT NULL UNIQUE REFERENCES referrals(id),
+  referrer_id uuid NOT NULL REFERENCES users(id),
+  amount numeric(12,2) NOT NULL,
+  status text NOT NULL DEFAULT 'paid',
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE mandatory_channels (
+CREATE TABLE IF NOT EXISTS mandatory_channels (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   title text NOT NULL,
-  chat_ref text NOT NULL UNIQUE,
+  chat_id text NOT NULL UNIQUE,
   url text NOT NULL,
-  position integer NOT NULL DEFAULT 0,
-  active boolean NOT NULL DEFAULT true,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  enabled boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE tutorials (
+CREATE TABLE IF NOT EXISTS tutorial_categories (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  slug text NOT NULL UNIQUE,
+  name text NOT NULL UNIQUE,
+  sort_order int NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS tutorials (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  category_id uuid REFERENCES tutorial_categories(id) ON DELETE SET NULL,
   title text NOT NULL,
-  description text NOT NULL DEFAULT '',
-  video_url text,
-  image_urls text[] NOT NULL DEFAULT '{}',
-  instructions text NOT NULL DEFAULT '',
-  position integer NOT NULL DEFAULT 0,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  body text,
+  media_url text,
+  media_path text,
+  thumbnail_path text,
+  media_type text CHECK (media_type IN ('image','video','link')),
+  kind text NOT NULL DEFAULT 'tutorial' CHECK (kind IN ('tutorial','help','example','surname_video')),
+  published boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE support_tickets (
+CREATE SEQUENCE IF NOT EXISTS ticket_seq START 1000;
+CREATE TABLE IF NOT EXISTS support_tickets (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  ticket_no bigint NOT NULL UNIQUE DEFAULT nextval('ticket_number_seq'),
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  ticket_code text NOT NULL UNIQUE,
+  user_id uuid NOT NULL REFERENCES users(id),
+  category text NOT NULL CHECK (category IN ('listing','payment','withdrawal','account','technical','other')),
   subject text NOT NULL,
-  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','answered','closed')),
+  status text NOT NULL DEFAULT 'open' CHECK (status IN ('open','in_progress','waiting_user','resolved','closed')),
+  priority text NOT NULL DEFAULT 'normal' CHECK (priority IN ('low','normal','high','urgent')),
+  listing_id uuid REFERENCES listings(id),
+  withdrawal_id uuid REFERENCES withdrawals(id),
+  assigned_to uuid,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_tickets_user ON support_tickets(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS tickets_user_idx ON support_tickets(user_id);
+CREATE INDEX IF NOT EXISTS tickets_status_idx ON support_tickets(status);
 
-CREATE TABLE support_messages (
+CREATE TABLE IF NOT EXISTS support_messages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   ticket_id uuid NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
   sender text NOT NULL CHECK (sender IN ('user','admin')),
+  sender_admin_id uuid,
   body text NOT NULL,
+  attachment_path text,
+  internal boolean NOT NULL DEFAULT false,
+  read_by_user boolean NOT NULL DEFAULT false,
+  read_by_admin boolean NOT NULL DEFAULT false,
+  source text NOT NULL DEFAULT 'web',
   created_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_support_msgs ON support_messages(ticket_id, created_at);
+CREATE INDEX IF NOT EXISTS msgs_ticket_idx ON support_messages(ticket_id, created_at);
 
-CREATE TABLE broadcasts (
+CREATE TABLE IF NOT EXISTS support_assignments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  created_by text NOT NULL,
-  kind text NOT NULL CHECK (kind IN ('all','individual')),
-  target_user_id uuid REFERENCES users(id),
-  content_type text NOT NULL DEFAULT 'text' CHECK (content_type IN ('text','photo','video','document')),
-  text text, media_ref text,
-  buttons jsonb NOT NULL DEFAULT '[]'::jsonb,
-  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','sending','completed','interrupted','cancelled')),
-  total integer NOT NULL DEFAULT 0, sent integer NOT NULL DEFAULT 0,
-  failed integer NOT NULL DEFAULT 0, blocked integer NOT NULL DEFAULT 0, skipped integer NOT NULL DEFAULT 0,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
+  ticket_id uuid NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+  admin_id uuid NOT NULL,
+  assigned_by uuid,
+  created_at timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE TABLE notifications (
+CREATE TABLE IF NOT EXISTS notifications (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  type text NOT NULL, title text NOT NULL, body text NOT NULL DEFAULT '',
-  delivery_status text NOT NULL DEFAULT 'pending' CHECK (delivery_status IN ('pending','sent','failed','blocked','skipped')),
-  read_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now()
+  type text NOT NULL,
+  title text NOT NULL,
+  body text,
+  channel_bot text NOT NULL DEFAULT 'seller',
+  dedupe_key text,
+  read boolean NOT NULL DEFAULT false,
+  telegram_sent boolean NOT NULL DEFAULT false,
+  web_pushed boolean NOT NULL DEFAULT false,
+  email_queued boolean NOT NULL DEFAULT false,
+  telegram_error text,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (user_id, dedupe_key)
 );
-CREATE INDEX idx_notif_user ON notifications(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS notif_user_idx ON notifications(user_id, created_at DESC);
 
-CREATE TABLE admin_audit_logs (
+CREATE TABLE IF NOT EXISTS notification_preferences (
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  website boolean NOT NULL DEFAULT true,
+  telegram boolean NOT NULL DEFAULT true,
+  email boolean NOT NULL DEFAULT true
+);
+
+CREATE TABLE IF NOT EXISTS broadcasts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  admin_telegram_id text NOT NULL,
-  action text NOT NULL,
-  target_type text, target_id text,
-  details jsonb NOT NULL DEFAULT '{}'::jsonb,
+  title text NOT NULL, body text NOT NULL,
+  created_by uuid, sent_count int NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_audit_created ON admin_audit_logs(created_at DESC);
 
-CREATE TABLE system_settings (
+CREATE TABLE IF NOT EXISTS admin_roles (
+  id serial PRIMARY KEY,
+  name text NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS admin_permissions (
+  role_id int NOT NULL REFERENCES admin_roles(id) ON DELETE CASCADE,
+  permission text NOT NULL,
+  PRIMARY KEY (role_id, permission)
+);
+CREATE TABLE IF NOT EXISTS admin_users (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  email text NOT NULL UNIQUE,
+  name text NOT NULL,
+  password_hash text NOT NULL,
+  role_id int NOT NULL REFERENCES admin_roles(id),
+  telegram_id bigint,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS admin_audit_logs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  admin_id uuid, action text NOT NULL, target_type text, target_id text,
+  details jsonb, ip text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS audit_created_idx ON admin_audit_logs(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS system_settings (
   key text PRIMARY KEY,
   value jsonb NOT NULL,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
-
-CREATE TABLE pricing_rules (
+CREATE TABLE IF NOT EXISTS user_activity_logs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  category text NOT NULL,
-  base_price numeric(14,2) NOT NULL DEFAULT 0 CHECK (base_price >= 0),
-  min_age_days integer NOT NULL DEFAULT 0 CHECK (min_age_days >= 0),
-  max_age_days integer NOT NULL DEFAULT 30 CHECK (max_age_days >= min_age_days),
-  reduction_percent numeric(5,2) NOT NULL DEFAULT 0 CHECK (reduction_percent >= 0 AND reduction_percent <= 100),
-  bonus numeric(14,2) NOT NULL DEFAULT 0 CHECK (bonus >= 0),
+  user_id uuid REFERENCES users(id) ON DELETE CASCADE,
+  action text NOT NULL, ip text, details jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS email_logs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id uuid, to_email text NOT NULL, subject text NOT NULL,
+  status text NOT NULL DEFAULT 'queued', error text,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS background_jobs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  type text NOT NULL, payload jsonb NOT NULL,
+  status text NOT NULL DEFAULT 'queued' CHECK (status IN ('queued','running','done','failed')),
+  attempts int NOT NULL DEFAULT 0, last_error text,
+  run_at timestamptz NOT NULL DEFAULT now(),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS jobs_run_idx ON background_jobs(status, run_at);
+
+CREATE TABLE IF NOT EXISTS banners (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  title text NOT NULL, body text, link_url text,
   active boolean NOT NULL DEFAULT true,
+  starts_at timestamptz, ends_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS faqs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  question text NOT NULL, answer text NOT NULL,
+  sort_order int NOT NULL DEFAULT 0, published boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS tutorial_progress (
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  tutorial_id uuid NOT NULL REFERENCES tutorials(id) ON DELETE CASCADE,
+  completed_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, tutorial_id)
+);
+CREATE TABLE IF NOT EXISTS admin_notes (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  admin_id uuid NOT NULL, user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  note text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
+-- FINZO CLOUD 002: Firebase auth, dynamic listing fields, gift cards, GST, live chat, banners v2, sounds, branding, legal pages.
+-- Safe to run on top of 001. Every statement is idempotent except the two constraint swaps, which drop-then-add.
+
+-- ---------- users: Firebase / Google sign-in ----------
+ALTER TABLE users ALTER COLUMN password_hash DROP NOT NULL;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS firebase_uid text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider text NOT NULL DEFAULT 'password';
+CREATE UNIQUE INDEX IF NOT EXISTS users_firebase_uid_unique ON users (firebase_uid) WHERE firebase_uid IS NOT NULL;
+
+-- one-time tokens created by the Seller Bot so a website sign-up is linked to Telegram automatically
+CREATE TABLE IF NOT EXISTS telegram_signup_tokens (
+  token_hash text PRIMARY KEY,
+  telegram_id bigint NOT NULL,
+  username text, first_name text,
+  expires_at timestamptz NOT NULL,
+  used_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- ---------- admin-editable sell form ----------
+CREATE TABLE IF NOT EXISTS listing_fields (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  field_key text NOT NULL UNIQUE,
+  label text NOT NULL,
+  field_type text NOT NULL DEFAULT 'text' CHECK (field_type IN ('text','textarea','email','date','number','select','image')),
+  required boolean NOT NULL DEFAULT true,
+  enabled boolean NOT NULL DEFAULT true,
+  placeholder text, help_text text,
+  options jsonb NOT NULL DEFAULT '[]',
+  sort_order int NOT NULL DEFAULT 100,
+  system boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS extra jsonb NOT NULL DEFAULT '{}';
+INSERT INTO listing_fields(field_key,label,field_type,required,placeholder,help_text,sort_order,system) VALUES
+ ('screenshot','Screenshot','image',true,NULL,'Upload ONE clear screenshot like the example shown.',10,true),
+ ('email','Email address','email',true,'you@example.com','Your own email address.',20,true),
+ ('first_name','First name','text',true,NULL,'Your own first name.',30,true),
+ ('surname','Surname','text',true,NULL,'Your own surname. Tap "How to find your surname?" if you are unsure.',40,true),
+ ('service_date','Account creation date','date',false,NULL,'The date the account/service was created (if applicable).',50,true)
+ON CONFLICT (field_key) DO NOTHING;
+
+-- ---------- support: live chat + 10-char ticket ids ----------
+ALTER TABLE support_tickets DROP CONSTRAINT IF EXISTS support_tickets_category_check;
+ALTER TABLE support_tickets ADD CONSTRAINT support_tickets_category_check CHECK (category IN ('listing','payment','withdrawal','account','technical','other','chat','giftcard'));
+ALTER TABLE admin_users ADD COLUMN IF NOT EXISTS last_seen_at timestamptz;
+
+-- ---------- money: GST, order ids, payment proof, gift cards ----------
+ALTER TABLE transactions DROP CONSTRAINT IF EXISTS transactions_type_check;
+ALTER TABLE transactions ADD CONSTRAINT transactions_type_check CHECK (type IN ('listing_payment','referral_reward','withdrawal_hold','withdrawal_release','withdrawal_paid','admin_credit','admin_debit','fee','giftcard_purchase','giftcard_refund'));
+
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS order_id text;
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS gst_amount numeric(14,2) NOT NULL DEFAULT 0;
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS net_amount numeric(14,2);
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS proof_path text;
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS channel_posted boolean NOT NULL DEFAULT false;
+CREATE UNIQUE INDEX IF NOT EXISTS withdrawals_order_id_unique ON withdrawals (order_id) WHERE order_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS gift_cards (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  brand text NOT NULL,
+  name text NOT NULL,
+  description text,
+  price numeric(12,2) NOT NULL CHECK (price > 0),
+  image_path text,
+  stock int CHECK (stock IS NULL OR stock >= 0),   -- NULL = unlimited (provider/manual fulfilment)
+  max_per_order int NOT NULL DEFAULT 10 CHECK (max_per_order > 0),
+  provider_sku text,
+  active boolean NOT NULL DEFAULT true,
+  sort_order int NOT NULL DEFAULT 100,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS gift_card_orders (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  order_code text NOT NULL UNIQUE,
+  user_id uuid NOT NULL REFERENCES users(id),
+  gift_card_id uuid NOT NULL REFERENCES gift_cards(id),
+  card_name text NOT NULL,
+  quantity int NOT NULL CHECK (quantity > 0),
+  unit_price numeric(12,2) NOT NULL,
+  subtotal numeric(14,2) NOT NULL,
+  gst_percent numeric(6,2) NOT NULL DEFAULT 0,
+  gst_amount numeric(14,2) NOT NULL DEFAULT 0,
+  total numeric(14,2) NOT NULL,
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','fulfilled','failed','refunded')),
+  codes_encrypted text,
+  provider text NOT NULL DEFAULT 'manual',
+  provider_ref text, error text,
+  idempotency_key text UNIQUE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  fulfilled_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS gift_orders_user_idx ON gift_card_orders (user_id, created_at DESC);
+
+-- ---------- announcement banners v2 ----------
+ALTER TABLE banners ADD COLUMN IF NOT EXISTS image_path text;
+ALTER TABLE banners ADD COLUMN IF NOT EXISTS audio_path text;
+ALTER TABLE banners ADD COLUMN IF NOT EXISTS button_text text;
+ALTER TABLE banners ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'published';
+ALTER TABLE banners ADD COLUMN IF NOT EXISTS popup_seconds int NOT NULL DEFAULT 60;
+ALTER TABLE banners ADD COLUMN IF NOT EXISTS skippable boolean NOT NULL DEFAULT true;
+ALTER TABLE banners ADD COLUMN IF NOT EXISTS sort_order int NOT NULL DEFAULT 100;
+
+-- ---------- sounds, branding assets, legal pages ----------
+CREATE TABLE IF NOT EXISTS sound_assets (
+  event_key text PRIMARY KEY, file_path text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS site_assets (
+  key text PRIMARY KEY, file_path text NOT NULL, updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS legal_pages (
+  slug text PRIMARY KEY, title text NOT NULL, summary text, body text NOT NULL,
+  sort_order int NOT NULL DEFAULT 100, published boolean NOT NULL DEFAULT true, updated_at timestamptz NOT NULL DEFAULT now()
+);
+-- Release 1.2: fees, profile photo, payout verification, provider configs, giveaways, CMS (blog + SEO pages).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS admin_note text;
+
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS platform_fee numeric(14,2) NOT NULL DEFAULT 0;
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS rbi_fee numeric(14,2) NOT NULL DEFAULT 0;
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS payout_mode text NOT NULL DEFAULT 'manual';
+ALTER TABLE withdrawals ADD COLUMN IF NOT EXISTS payout_provider_ref text;
+ALTER TABLE gift_card_orders ADD COLUMN IF NOT EXISTS provider_fee numeric(14,2) NOT NULL DEFAULT 0;
+
+ALTER TABLE bank_accounts ADD COLUMN IF NOT EXISTS verified_name text;
+ALTER TABLE bank_accounts ADD COLUMN IF NOT EXISTS verify_status text NOT NULL DEFAULT 'unchecked';
+
+-- External provider settings (gift card supplier, payout, UPI name lookup). The API key is stored encrypted.
+CREATE TABLE IF NOT EXISTS provider_configs (
+  kind text PRIMARY KEY CHECK (kind IN ('giftcard','payout','upi_verify')),
+  name text NOT NULL DEFAULT 'custom',
+  base_url text NOT NULL DEFAULT '',
+  encrypted_key text,
+  config jsonb NOT NULL DEFAULT '{}'::jsonb,
+  enabled boolean NOT NULL DEFAULT false,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS giveaways (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code text NOT NULL UNIQUE,
+  title text NOT NULL,
+  description text,
+  period text NOT NULL DEFAULT 'custom' CHECK (period IN ('daily','weekly','monthly','custom')),
+  criteria text NOT NULL DEFAULT 'sell_count' CHECK (criteria IN ('sell_count','sell_amount','referrals','leaderboard','lottery')),
+  target numeric(14,2) NOT NULL DEFAULT 1,
+  winners_count integer NOT NULL DEFAULT 1 CHECK (winners_count BETWEEN 1 AND 1000),
+  starts_at timestamptz NOT NULL,
+  ends_at timestamptz NOT NULL,
+  prize_title text NOT NULL,
+  prize_description text,
+  image_path text,
+  winner_fields jsonb NOT NULL DEFAULT '[]'::jsonb,   -- what a winner must provide: [{key,label,type}]
+  require_photo boolean NOT NULL DEFAULT false,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','active','ended','cancelled')),
+  sort_order integer NOT NULL DEFAULT 100,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS giveaways_status_idx ON giveaways(status, ends_at);
+
+CREATE TABLE IF NOT EXISTS giveaway_winners (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  code text NOT NULL UNIQUE,
+  giveaway_id uuid NOT NULL REFERENCES giveaways(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES users(id),
+  position integer NOT NULL DEFAULT 1,
+  score numeric(14,2) NOT NULL DEFAULT 0,
+  status text NOT NULL DEFAULT 'awaiting_details' CHECK (status IN ('awaiting_details','details_submitted','accepted','rejected','shipped','received')),
+  details jsonb NOT NULL DEFAULT '{}'::jsonb,
+  photo_path text,
+  reject_reason text,
+  admin_note text,
+  show_public boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (category, min_age_days)
+  UNIQUE (giveaway_id, user_id)
 );
+CREATE INDEX IF NOT EXISTS gw_user_idx ON giveaway_winners(user_id);
 
--- Supporting tables for the additional features
-CREATE TABLE user_activity (
+-- Blog posts and SEO landing pages (admin editable, rendered server-side for search engines).
+CREATE TABLE IF NOT EXISTS cms_pages (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  action text NOT NULL, meta jsonb NOT NULL DEFAULT '{}'::jsonb,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX idx_activity_user ON user_activity(user_id, created_at DESC);
-
-CREATE TABLE user_status_history (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  from_status text, to_status text NOT NULL, reason text, changed_by text NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-CREATE TABLE feedback (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  rating integer CHECK (rating BETWEEN 1 AND 5),
-  message text NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
+  kind text NOT NULL CHECK (kind IN ('blog','seo')),
+  slug text NOT NULL,
+  title text NOT NULL,
+  excerpt text,
+  body text NOT NULL DEFAULT '',
+  cover_path text,
+  meta_title text,
+  meta_description text,
+  keywords text,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published')),
+  published_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (kind, slug)
 );
 
-CREATE TABLE admin_notes (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  target_type text NOT NULL CHECK (target_type IN ('user','listing')),
-  target_id uuid NOT NULL,
-  note text NOT NULL,
-  admin_telegram_id text NOT NULL,
-  created_at timestamptz NOT NULL DEFAULT now()
+-- Durable copy of uploaded files so they survive restarts on hosts without a persistent disk (e.g. Render free plan).
+CREATE TABLE IF NOT EXISTS file_store (
+  path       TEXT PRIMARY KEY,
+  mime       TEXT,
+  data       BYTEA NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_notes_target ON admin_notes(target_type, target_id);
 
-DO $$
-DECLARE t text;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['users','wallets','listings','withdrawals','bank_accounts','transactions','referrals',
-    'mandatory_channels','tutorials','support_tickets','broadcasts','pricing_rules','system_settings','admin_users']
-  LOOP
-    EXECUTE format('CREATE TRIGGER trg_%1$s_updated BEFORE UPDATE ON %1$s FOR EACH ROW EXECUTE FUNCTION set_updated_at()', t);
-  END LOOP;
-END $$;
--- Categories start with a price of 0: the admin must configure real prices
--- (admin panel > Pricing, or /setprice in the bot) before any payout can be approved.
-INSERT INTO pricing_rules (category, base_price, min_age_days, max_age_days) VALUES
-  ('Compute Engine', 0, 0, 30),
-  ('Cloud Storage', 0, 0, 30),
-  ('BigQuery', 0, 0, 30),
-  ('Other', 0, 0, 30)
-ON CONFLICT DO NOTHING;
+-- Release 1.4: gift card as a withdrawal method, multiple gift card providers, provider call log.
 
-INSERT INTO tutorials (slug, title, description, instructions, position) VALUES
-('how-to-sell', 'How to Sell',
- 'Step-by-step guide to submitting a Google Cloud service listing.',
- E'1. Open "Sell Google Cloud Services" and choose Single Listing or Bulk Listing.\n2. Upload a clear screenshot of your Google Cloud console showing the project name, the service and its creation date.\n3. Enter the project name, a short description, the service type and the creation date (YYYY-MM-DD). The date must be within the allowed age limit.\n4. Add any extra service details that help reviewers verify the listing.\n5. Review the preview and price, then confirm. You receive a Listing ID such as GCS-10021.\n6. Track the status under My Accounts. Approved earnings are held until payment is confirmed, then move to your available balance.\n\nExample submission:\nProject name: demo-analytics-01\nService type: BigQuery\nCreation date: 2026-01-10\nDescription: New project with a BigQuery dataset, created this week.\n\nCommon mistakes:\n- Screenshot is blurry, cropped, or hides the project name or date.\n- Creation date does not match the screenshot.\n- The service is older than the allowed age limit.\n- Submitting the same project twice.\n- Including passwords, OTP codes, recovery codes or API keys. We NEVER ask for these. Do not send them to anyone.\n\nFAQ:\nQ: Do you need my Google password? A: No. Never share it.\nQ: How long does review take? A: Reviews are done manually; you are notified of every status change.\nQ: When can I withdraw? A: Once your available balance reaches the minimum withdrawal amount.',
- 1),
-('how-google-cloud-works', 'How Google Cloud Services Work',
- 'Basics of Google Cloud projects, billing and secure ownership.',
- E'Projects: a Google Cloud project is the container for your resources (VMs, storage buckets, datasets). Every resource belongs to exactly one project, identified by a project name, ID and number.\n\nBilling: usage is charged to a billing account linked to the project. Free-tier and trial credits are subject to Google\'s own terms.\n\nCloud services: Compute Engine (virtual machines), Cloud Storage (object storage), BigQuery (analytics data warehouse) and many more.\n\nProject management: use IAM to control who can do what. Grant the minimum role needed and review members regularly.\n\nSecure ownership: never share your Google password, OTP, 2FA keys, recovery codes, API keys or service-account keys with anyone. Access should only ever be granted through Google\'s official IAM and billing tools.\n\nTransfers and authorization: where Google supports it, ownership and billing changes are performed by the owner inside the Google Cloud console following Google\'s official procedures. Make sure any activity complies with Google\'s Terms of Service.',
- 2)
-ON CONFLICT (slug) DO NOTHING;
+CREATE TABLE IF NOT EXISTS gift_card_providers (
+  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name          text NOT NULL,
+  base_url      text NOT NULL DEFAULT '',
+  encrypted_key text,
+  config        jsonb NOT NULL DEFAULT '{}'::jsonb,
+  enabled       boolean NOT NULL DEFAULT false,
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  updated_at    timestamptz NOT NULL DEFAULT now()
+);
+
+-- Products reuse the existing gift_cards table (brand + denomination = price).
+ALTER TABLE gift_cards ADD COLUMN IF NOT EXISTS provider_id    uuid REFERENCES gift_card_providers(id) ON DELETE SET NULL;
+ALTER TABLE gift_cards ADD COLUMN IF NOT EXISTS for_withdrawal boolean NOT NULL DEFAULT true;
+
+CREATE TABLE IF NOT EXISTS gift_withdrawals (
+  id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  withdrawal_code  text NOT NULL UNIQUE,
+  user_id          uuid NOT NULL REFERENCES users(id),
+  gift_card_id     uuid REFERENCES gift_cards(id) ON DELETE SET NULL,
+  provider_id      uuid REFERENCES gift_card_providers(id) ON DELETE SET NULL,
+  card_name        text NOT NULL,
+  quantity         integer NOT NULL CHECK (quantity > 0),
+  unit_value       numeric(12,2) NOT NULL CHECK (unit_value > 0),
+  value            numeric(14,2) NOT NULL CHECK (value > 0),   -- card value requested
+  fee              numeric(14,2) NOT NULL DEFAULT 0 CHECK (fee >= 0),
+  total            numeric(14,2) NOT NULL CHECK (total > 0),   -- value + fee, reserved from the wallet
+  mode             text NOT NULL DEFAULT 'manual' CHECK (mode IN ('manual','automatic')),
+  status           text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','processing','completed','rejected','refunded')),
+  provider_state   text CHECK (provider_state IN ('inflight','failed','unknown','ok')),
+  attempts         integer NOT NULL DEFAULT 0,
+  provider_ref     text,
+  codes_encrypted  text,
+  error            text,
+  rejection_reason text,
+  idempotency_key  text,
+  processed_by     uuid,
+  created_at       timestamptz NOT NULL DEFAULT now(),
+  updated_at       timestamptz NOT NULL DEFAULT now(),
+  completed_at     timestamptz
+);
+CREATE UNIQUE INDEX IF NOT EXISTS gift_withdrawals_idem ON gift_withdrawals(user_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS gift_withdrawals_user ON gift_withdrawals(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS gift_withdrawals_status ON gift_withdrawals(status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS provider_transactions (
+  id            bigserial PRIMARY KEY,
+  provider_kind text NOT NULL,
+  provider_id   uuid,
+  op            text NOT NULL,
+  reference     text,
+  outcome       text NOT NULL CHECK (outcome IN ('ok','error','timeout')),
+  http_status   integer,
+  duration_ms   integer,
+  error         text,
+  withdrawal_id uuid,
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS provider_transactions_created ON provider_transactions(created_at DESC);
+
+ALTER TABLE transactions DROP CONSTRAINT IF EXISTS transactions_type_check;
+ALTER TABLE transactions ADD CONSTRAINT transactions_type_check CHECK (type IN ('listing_payment','referral_reward','withdrawal_hold','withdrawal_release','withdrawal_paid','admin_credit','admin_debit','fee','giftcard_purchase','giftcard_refund','giftwd_hold','giftwd_release','giftwd_paid'));
+
+-- Release 1.5: asynchronous provider orders (PROCESSING -> poll) and a new reference after a terminal provider failure.
+ALTER TABLE gift_withdrawals ADD COLUMN IF NOT EXISTS ref_seq integer NOT NULL DEFAULT 0;
+ALTER TABLE gift_withdrawals DROP CONSTRAINT IF EXISTS gift_withdrawals_provider_state_check;
+ALTER TABLE gift_withdrawals ADD CONSTRAINT gift_withdrawals_provider_state_check CHECK (provider_state IN ('inflight','failed','unknown','ok','pending_provider'));

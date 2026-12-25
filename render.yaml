@@ -1,26 +1,59 @@
+databases:
+  - name: finzo-cloud-db
+    plan: basic-256mb
+    databaseName: finzo_cloud
+    user: finzo_cloud
+
 services:
+  # Web: website, Mini App, admin, API, Seller Bot + Support Bot (webhook mode)
   - type: web
-    name: google-cloud-sell
-    runtime: node
-    plan: starter            # a persistent disk needs a paid plan; free plans lose uploads on restart
-    buildCommand: npm ci
-    startCommand: npm start
+    name: finzo-cloud
+    runtime: docker
+    plan: starter
     healthCheckPath: /health
     disk:
-      name: uploads
+      name: finzo-cloud-storage
       mountPath: /var/data
-      sizeGB: 1
+      sizeGB: 10
     envVars:
       - { key: NODE_ENV, value: production }
       - { key: BOT_MODE, value: webhook }
-      - { key: UPLOAD_DIR, value: /var/data/uploads }
-      - { key: ADMIN_CHAT_ID, value: "8004114088" }
-      - { key: BOT_USERNAME, value: GoogleCloudSellRobot }
-      - { key: TELEGRAM_SUPPORT_USERNAME, value: GoogleCloudSellerSupportRobot }
+      - { key: RUN_BOTS_IN_WEB, value: "true" }
+      - { key: RUN_JOBS_IN_WEB, value: "false" }   # the worker below processes jobs
+      - { key: STORAGE_DIR, value: /var/data }
       - { key: DATABASE_SSL, value: "true" }
+      - { key: DATABASE_URL, fromDatabase: { name: finzo-cloud-db, property: connectionString } }
       - { key: BOT_TOKEN, sync: false }
-      - { key: DATABASE_URL, sync: false }
+      - { key: SUPPORT_BOT_TOKEN, sync: false }
+      - { key: TELEGRAM_SELLER_USERNAME, sync: false }
+      - { key: TELEGRAM_SUPPORT_USERNAME, sync: false }
+      - { key: ADMIN_TELEGRAM_ID, sync: false }
       - { key: WEBSITE_URL, sync: false }
+      - { key: API_BASE_URL, sync: false }
+      - { key: TELEGRAM_WEBHOOK_SECRET, generateValue: true }
       - { key: SESSION_SECRET, generateValue: true }
-      - { key: ENCRYPTION_KEY, generateValue: true }
-      - { key: WEBHOOK_SECRET, generateValue: true }
+      - { key: DATA_ENCRYPTION_KEY, sync: false }
+      - { key: EMAIL_HOST, sync: false }
+      - { key: EMAIL_PORT, value: "587" }
+      - { key: EMAIL_USER, sync: false }
+      - { key: EMAIL_PASSWORD, sync: false }
+      - { key: EMAIL_FROM, sync: false }
+
+  # Worker: background jobs (notification delivery to Telegram/email, retries)
+  - type: worker
+    name: finzo-cloud-worker
+    runtime: docker
+    plan: starter
+    dockerCommand: node backend/worker.js
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: DATABASE_SSL, value: "true" }
+      - { key: DATABASE_URL, fromDatabase: { name: finzo-cloud-db, property: connectionString } }
+      - { key: BOT_TOKEN, sync: false }
+      - { key: SUPPORT_BOT_TOKEN, sync: false }
+      - { key: WEBSITE_URL, sync: false }
+      - { key: EMAIL_HOST, sync: false }
+      - { key: EMAIL_PORT, value: "587" }
+      - { key: EMAIL_USER, sync: false }
+      - { key: EMAIL_PASSWORD, sync: false }
+      - { key: EMAIL_FROM, sync: false }

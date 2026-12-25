@@ -1,23 +1,26 @@
+'use strict';
 const crypto = require('crypto');
-const cfg = require('../../config');
+const config = require('../../config');
 
-const key = () => crypto.createHash('sha256').update(String(cfg.encryptionKey || 'dev-only-insecure-key')).digest();
-
-function encrypt(plain) {
+function key() {
+  const k = config.dataEncryptionKey;
+  if (!/^[0-9a-fA-F]{64}$/.test(k)) throw new Error('DATA_ENCRYPTION_KEY must be 64 hex chars (openssl rand -hex 32)');
+  return Buffer.from(k, 'hex');
+}
+function encrypt(obj, k = key()) {
   const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', key(), iv);
-  const enc = Buffer.concat([c.update(String(plain), 'utf8'), c.final()]);
-  return [iv, c.getAuthTag(), enc].map((b) => b.toString('base64')).join('.');
+  const c = crypto.createCipheriv('aes-256-gcm', k, iv);
+  const enc = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64');
 }
-function decrypt(s) {
-  const [iv, tag, enc] = s.split('.').map((x) => Buffer.from(x, 'base64'));
-  const d = crypto.createDecipheriv('aes-256-gcm', key(), iv);
-  d.setAuthTag(tag);
-  return Buffer.concat([d.update(enc), d.final()]).toString('utf8');
+function decrypt(b64, k = key()) {
+  const buf = Buffer.from(b64, 'base64');
+  const d = crypto.createDecipheriv('aes-256-gcm', k, buf.subarray(0, 12));
+  d.setAuthTag(buf.subarray(12, 28));
+  return JSON.parse(Buffer.concat([d.update(buf.subarray(28)), d.final()]).toString('utf8'));
 }
-const maskAccount = (s) => '••••' + String(s).slice(-4);
-const maskUpi = (s) => String(s).replace(/^(.{2}).*(@.*)$/, '$1•••$2');
-const sha256 = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
-const token = (n = 32) => crypto.randomBytes(n).toString('base64url');
+const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const randomToken = (n = 32) => crypto.randomBytes(n).toString('hex');
+function maskAccount(n) { const s = String(n); return s.length <= 4 ? '****' : '*'.repeat(s.length - 4) + s.slice(-4); }
 
-module.exports = { encrypt, decrypt, maskAccount, maskUpi, sha256, token };
+module.exports = { encrypt, decrypt, sha256, randomToken, maskAccount };

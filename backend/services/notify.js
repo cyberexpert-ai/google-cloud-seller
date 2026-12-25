@@ -1,44 +1,50 @@
-const { query } = require('../db');
-const cfg = require('../../config');
-const settings = require('./settings');
-const { esc } = require('./util');
+'use strict';
+const db = require('../db');
+const tg = require('./telegram');
+const realtime = require('./realtime');
 
-let tg = null; // Telegraf telegram client, injected by the bot at startup
-const setTelegram = (t) => { tg = t; };
-const getTelegram = () => tg;
+/**
+ * Create a notification once (dedupeKey) and queue its delivery job.
+ * Never reports a Telegram send as successful unless Telegram accepted it.
+ */
+async function notify(userId, type, title, body, { bot = 'seller', dedupeKey = null, q = db.pool } = {}) {
+  const ins = await q.query(
+    `INSERT INTO notifications(user_id,type,title,body,channel_bot,dedupe_key)
+     VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (user_id, dedupe_key) DO NOTHING RETURNING id`,
+    [userId, type, title, body, bot, dedupeKey]);
+  if (!ins.rowCount) return null; // duplicate
+  const id = ins.rows[0].id;
+  await q.query(`INSERT INTO background_jobs(type,payload) VALUES ('deliver_notification',$1)`, [JSON.stringify({ id })]);
+  return id;
+}
 
-async function raw(chatId, text, extra = {}) {
-  if (!tg) return { ok: false, error: 'bot_not_ready' };
-  try {
-    await tg.sendMessage(chatId, text, { parse_mode: 'HTML', disable_web_page_preview: true, ...extra });
-    return { ok: true };
-  } catch (e) {
-    return { ok: false, blocked: e.response?.error_code === 403, error: e.message };
+// Idempotent per channel: retries after a Telegram failure do not re-push to the website or re-queue the email.
+async function deliver(id) {
+  const n = (await db.query(
+    `SELECT n.*, u.email, t.telegram_id,
+            COALESCE(p.website,true) pw, COALESCE(p.telegram,true) pt, COALESCE(p.email,true) pe
+       FROM notifications n JOIN users u ON u.id=n.user_id
+       LEFT JOIN telegram_accounts t ON t.user_id=n.user_id
+       LEFT JOIN notification_preferences p ON p.user_id=n.user_id WHERE n.id=$1`, [id])).rows[0];
+  if (!n) return;
+  if (n.pw && !n.web_pushed) {
+    realtime.toUser(n.user_id, 'notification', { id: n.id, type: n.type, title: n.title, body: n.body });
+    await db.query('UPDATE notifications SET web_pushed=true WHERE id=$1', [id]);
+  }
+  if (n.pe && !n.email_queued) {
+    await db.query(`INSERT INTO background_jobs(type,payload) VALUES ('send_email',$1)`,
+      [JSON.stringify({ userId: n.user_id, to: n.email, subject: n.title, text: n.body || n.title })]);
+    await db.query('UPDATE notifications SET email_queued=true WHERE id=$1', [id]);
+  }
+  if (n.pt && n.telegram_id && !n.telegram_sent) {
+    try {
+      await tg.sendMessage(n.channel_bot, n.telegram_id, `<b>${tg.esc(n.title)}</b>\n${tg.esc(n.body || '')}`);
+      await db.query('UPDATE notifications SET telegram_sent=true, telegram_error=NULL WHERE id=$1', [id]);
+    } catch (e) {
+      await db.query('UPDATE notifications SET telegram_error=$2 WHERE id=$1', [id, e.message]);
+      throw e; // job runner retries with backoff, then marks the job failed
+    }
   }
 }
 
-// Saves the notification, then delivers it over Telegram unless the user opted out.
-async function toUser(userId, { type, pref = 'status', title, lines = [], buttons }) {
-  const { rows: [u] } = await query('SELECT telegram_id, notify_prefs FROM users WHERE id=$1', [userId]);
-  if (!u) return;
-  const { rows: [n] } = await query(
-    'INSERT INTO notifications(user_id, type, title, body) VALUES($1,$2,$3,$4) RETURNING id',
-    [userId, type, title, lines.join('\n')]
-  );
-  const st = await settings.getAll();
-  if (st.notifications_enabled === false || (u.notify_prefs && u.notify_prefs[pref] === false)) {
-    await query("UPDATE notifications SET delivery_status='skipped' WHERE id=$1", [n.id]);
-    return;
-  }
-  const text = `<b>${esc(title)}</b>\n\n${lines.map(esc).join('\n')}`;
-  const res = await raw(u.telegram_id, text, buttons ? { reply_markup: { inline_keyboard: buttons } } : {});
-  await query('UPDATE notifications SET delivery_status=$2 WHERE id=$1', [n.id, res.ok ? 'sent' : res.blocked ? 'blocked' : 'failed']);
-  if (res.blocked) await query('UPDATE users SET bot_blocked=true WHERE id=$1', [userId]);
-}
-
-async function admin(title, lines = []) {
-  if (!cfg.adminChatId) return;
-  await raw(cfg.adminChatId, `<b>${esc(title)}</b>\n\n${lines.map(esc).join('\n')}`);
-}
-
-module.exports = { setTelegram, getTelegram, raw, toUser, admin };
+module.exports = { notify, deliver };

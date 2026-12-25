@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Features - {{NAME}}</title>
+<meta name="description" content="Payouts, gift cards, referrals, giveaways, Mini App and more.">
+<meta property="og:title" content="Features - {{NAME}}"><meta property="og:description" content="Submit, get priced instantly, withdraw to UPI or bank, and buy gift cards."><meta property="og:image" content="{{OG}}">
+<meta name="theme-color" content="#0b1220">
+<link rel="icon" href="{{FAVICON}}"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="/css/landing.css">
+<link rel="stylesheet" href="/css/anim.css">
+<link rel="canonical" href="{{SITEURL}}/features">
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="nav" id="nav">
+  <a class="brand" href="/"><img src="{{LOGO}}" width="34" height="30" alt="">{{NAME}}</a>
+  <nav class="nav-links" id="navlinks" aria-label="Main">
+    <a href="/how-it-works">How it works</a><a href="/pricing">Pricing</a><a href="/features" class="on">Features</a>
+    <div class="more"><button type="button" class="more-btn" aria-haspopup="true">More <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="more-menu"><a href="/telegram">Telegram bots</a><a href="/security">Security</a><a href="/faq">FAQ</a><a href="/contact">Contact</a></div></div>
+  </nav>
+  <div class="nav-cta"><a class="btn ghost" href="/app#/login">Login</a><a class="btn" href="/app#/register">Register</a></div>
+  <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<main>
+<section class="page-hero"><div class="wrap center"><span class="eyebrow reveal">Features</span><h1 class="reveal d1">Everything you need in one account</h1><p class="lead reveal d2">Wallet, payouts, gift cards, referrals, giveaways and a Telegram Mini App.</p></div></section>
+
+<!-- 8. features -->
+<section class="sec alt" id="features"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Features</span><h2>Everything a seller needs</h2><p>Built for speed on a phone and clarity on a desktop.</p></div>
+  <div class="cards">
+    <article class="card3 reveal"><i data-ic="bolt"></i><h3>Instant price quote</h3><p>Choose a category and date and see the price at once, including any running promotion.</p></article>
+    <article class="card3 reveal d1"><i data-ic="upload"></i><h3>Single or bulk</h3><p>Submit one listing, or upload a CSV and fix errors with a downloadable error report.</p></article>
+    <article class="card3 reveal d2"><i data-ic="wallet"></i><h3>Clear wallet</h3><p>Available, on hold, withdrawn and lifetime totals with a full transaction history and receipts.</p></article>
+    <article class="card3 reveal"><i data-ic="receipt"></i><h3>Transparent deductions</h3><p>Fee and GST are shown before you confirm, so you always know what you will receive.</p></article>
+    <article class="card3 reveal d1"><i data-ic="gift"></i><h3>Gift cards</h3><p>Spend your balance on gift cards. You can only buy what your balance covers.</p></article>
+    <article class="card3 reveal d2"><i data-ic="users"></i><h3>Referral rewards</h3><p>Share your link, track every referral and get rewarded when they qualify.</p></article>
+    <article class="card3 reveal"><i data-ic="bot"></i><h3>Two Telegram bots</h3><p>Sell, check balance and withdraw in the Seller Bot. Get help in the Support Bot.</p></article>
+    <article class="card3 reveal d1"><i data-ic="chat"></i><h3>Live chat and tickets</h3><p>Chat with support anytime. If nobody is online, your message is saved and answered later.</p></article>
+    <article class="card3 reveal d2"><i data-ic="bell"></i><h3>Notifications</h3><p>Website, Telegram and email alerts for approvals, payouts and replies, with your own preferences.</p></article>
+  </div>
+</div></section>
+
+<!-- 11. wallet -->
+<section class="sec" id="wallet"><div class="wrap split rev">
+  <div class="reveal"><img class="illus" loading="lazy" src="/assets/illus-wallet.svg" width="480" height="360" alt="Wallet illustration"></div>
+  <div class="reveal d1"><span class="eyebrow">Wallet and payouts</span><h2>See exactly what you will receive</h2><p>Request a withdrawal and the breakdown is shown first. Here is an example with a 10% GST setting.</p>
+    <div class="breakdown"><div><span>Withdrawal amount</span><b>₹1,000</b></div><div><span>Fee</span><b>- ₹10</b></div><div><span>GST (10%)</span><b>- ₹100</b></div><div class="tot"><span>You receive</span><b>₹890</b></div></div><p class="fine">Example only. The real fee and GST rate are set by the admin and shown in your app.</p></div>
+</div></section>
+
+<!-- 12. withdrawal methods -->
+<section class="sec dark" id="methods"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">Withdrawals</span><h2>Paid your way</h2><p>Available methods are controlled by the admin and shown on your Payout page.</p></div>
+  <div class="cards two">
+    <article class="card3 inv reveal"><i data-ic="phone"></i><h3>UPI</h3><p>Add your UPI ID once and request payouts in seconds.</p></article>
+    <article class="card3 inv reveal d1"><i data-ic="bank"></i><h3>Bank transfer</h3><p>Use your bank account and IFSC. Details are stored encrypted.</p></article>
+  </div>
+  <div class="note reveal"><i data-ic="receipt"></i><p>Every completed payout gets a unique 16-character Order ID. When the team attaches a payment screenshot, only you can view it in your withdrawal history.</p></div>
+</div></section>
+
+<!-- 13. gift cards -->
+<section class="sec" id="giftcards"><div class="wrap split">
+  <div class="reveal"><span class="eyebrow">Gift cards</span><h2>Spend your earnings on gift cards</h2><p>Pick a card, choose a quantity up to what your balance allows, see the total with GST, and buy. Your code appears in your account.</p>
+    <ul class="list"><li><i data-ic="check"></i><span>Quantity limited by your wallet balance</span></li><li><i data-ic="check"></i><span>Total with GST shown before you buy</span></li><li><i data-ic="check"></i><span>Automatic refund if a card cannot be delivered</span></li></ul><a class="btn" href="/app#/giftcards">Browse gift cards</a></div>
+  <div class="reveal d1"><img class="illus" loading="lazy" src="/assets/illus-gift.svg" width="480" height="360" alt="Gift cards illustration"></div>
+</div></section>
+
+<!-- 14. referrals -->
+<section class="sec alt" id="referrals"><div class="wrap split rev">
+  <div class="reveal"><img class="illus" loading="lazy" src="/assets/illus-referral.svg" width="480" height="360" alt="Referral illustration"></div>
+  <div class="reveal d1"><span class="eyebrow">Referrals</span><h2>Bring a friend, earn a reward</h2><p>Share your personal link on the website or in Telegram. When your referral qualifies, your reward is added to your wallet automatically, once, with a full history.</p>
+    <ul class="list"><li><i data-ic="check"></i><span>Track total, pending and qualified referrals</span></li><li><i data-ic="check"></i><span>Leaderboard of top referrers</span></li><li><i data-ic="check"></i><span>Fraud checks keep rewards fair</span></li></ul></div>
+</div></section>
+
+<!-- 19. mini app / mobile -->
+<section class="sec dark" id="mobile"><div class="wrap split rev">
+  <div class="reveal"><img class="phone-img tilt" loading="lazy" src="/assets/dashboard-mobile.png" width="390" height="800" alt="Mobile app preview"></div>
+  <div class="reveal d1"><span class="eyebrow">Mobile first</span><h2>Fast on any phone</h2><p>The website is designed for thumbs. Open it as a Telegram Mini App for one-tap sign-in, native back button and a confirm button that appears when you need it.</p>
+    <ul class="list inv"><li><i data-ic="check"></i><span>Light and dark themes</span></li><li><i data-ic="check"></i><span>Bottom navigation on mobile</span></li><li><i data-ic="check"></i><span>Works in any modern browser</span></li></ul></div>
+</div></section>
+
+<!-- 25. final CTA -->
+<section class="cta-final" id="join"><div class="blob b1"></div><div class="blob b2"></div><div class="wrap center"><h2 class="reveal">Ready to start earning?</h2><p class="reveal d1">Create your account in a minute. It is free.</p><div class="cta reveal d2"><a class="btn lg" href="/app#/register">Create free account</a><a class="btn lg ghost" href="/app#/login">I already have an account</a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap foot-grid">
+  <div><a class="brand" href="/"><img src="{{LOGO}}" width="30" height="26" alt="">{{NAME}}</a><p>Sell authorised services, withdraw to UPI, bank or gift card. Website, Mini App and Telegram bots.</p></div>
+  <div><h4>Product</h4><a href="/how-it-works">How it works</a><a href="/features">Features</a><a href="/pricing">Pricing</a><a href="/telegram">Telegram bots</a><a href="/app#/login">Login</a><a href="/app#/register">Register</a></div>
+  <div><h4>Company</h4><a href="/security">Security</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="/blog">Blog</a><a href="/winners">Winners</a></div>
+  <div><h4>Legal</h4><div id="footlegal"><a href="/legal/terms">Terms and Conditions</a><a href="/legal/privacy">Privacy Policy</a><a href="/legal/cookies">Cookie Policy</a><a href="/legal">All policies</a></div></div>
+</div><div class="wrap fine center foot-bottom">&copy; <span id="yr"></span> {{NAME}}. All rights reserved.</div></footer>
+<script src="/js/cookie-consent.js"></script>
+<script src="/js/landing.js"></script>
+</body>
+</html>

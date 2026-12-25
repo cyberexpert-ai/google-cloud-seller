@@ -1,88 +1,70 @@
-const { query, tx } = require('../db');
-const settings = require('./settings');
-const wallet = require('./wallet');
-const notify = require('./notify');
-const audit = require('./audit');
-const { AppError } = require('../errors');
-const { money } = require('./util');
+'use strict';
+const crypto = require('crypto');
+const db = require('../db');
+const { notify } = require('./notify');
 
-async function checkQualification(referredId) {
-  const st = await settings.getAll();
-  const { rows: [ref] } = await query("SELECT * FROM referrals WHERE referred_id=$1 AND status='pending'", [referredId]);
-  if (!ref) return null;
-  const ageMs = Date.now() - new Date(ref.created_at).getTime();
-  if (ageMs > Number(st.referral_eligibility_days) * 86400000) {
-    await query("UPDATE referrals SET status='expired' WHERE id=$1 AND status='pending'", [ref.id]);
-    return null;
+async function ensureCode(userId, q = db.pool) {
+  const ex = (await q.query('SELECT code FROM referral_codes WHERE user_id=$1', [userId])).rows[0];
+  if (ex) return ex.code;
+  for (let i = 0; i < 5; i++) {
+    const code = crypto.randomBytes(4).toString('hex').toUpperCase();
+    const r = await q.query('INSERT INTO referral_codes(user_id,code) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING code', [userId, code]);
+    if (r.rowCount) return code;
+    const again = (await q.query('SELECT code FROM referral_codes WHERE user_id=$1', [userId])).rows[0];
+    if (again) return again.code;
   }
-  const today = new Date().toISOString().slice(0, 10);
-  if ((st.referral_campaign_start && today < st.referral_campaign_start) || (st.referral_campaign_end && today > st.referral_campaign_end)) return null;
-  const statuses = st.referral_require_approved ? ['approved', 'paid'] : ['pending_review', 'under_review', 'approved', 'paid'];
-  const { rows: [{ n }] } = await query('SELECT count(*)::int AS n FROM listings WHERE user_id=$1 AND status = ANY($2)', [referredId, statuses]);
-  if (n < Number(st.referral_required_listings)) return null;
-  const cap = Number(st.referral_max_rewards_per_user);
-  if (cap > 0) {
-    const { rows: [{ c }] } = await query('SELECT count(*)::int AS c FROM referral_rewards WHERE user_id=$1 AND status <> $2', [ref.referrer_id, 'cancelled']);
-    if (c >= cap) return null;
-  }
-  const reward = Number(st.referral_reward);
-  const reward_row = await tx(async (c) => {
-    const r = await c.query("UPDATE referrals SET status='qualified', qualified_at=now() WHERE id=$1 AND status='pending' RETURNING id", [ref.id]);
-    if (!r.rowCount) return null;
-    if (reward <= 0) return { none: true };
-    const { rows: [rw] } = await c.query("INSERT INTO referral_rewards(referral_id, user_id, amount) VALUES($1,$2,$3) RETURNING *", [ref.id, ref.referrer_id, reward]);
-    if (st.referral_auto_credit) {
-      await wallet.creditReferral(c, ref.referrer_id, reward, rw.id);
-      await c.query("UPDATE referral_rewards SET status='credited', credited_at=now() WHERE id=$1", [rw.id]);
-      rw.status = 'credited';
-    }
-    return rw;
-  });
-  if (!reward_row) return null;
-  await notify.toUser(ref.referrer_id, { type: 'referral_qualified', pref: 'referrals', title: 'Your referral qualified', lines: ['A user you invited completed the qualifying action.', reward_row.status === 'credited' ? `${money(reward)} was added to your available balance.` : 'Your reward is pending review.'] });
-  return reward_row;
+  throw new Error('could not allocate referral code');
 }
 
-async function adminCreditReward(rewardId, adminTg) {
-  const rw = await tx(async (c) => {
-    const { rows: [r] } = await c.query('SELECT * FROM referral_rewards WHERE id=$1 FOR UPDATE', [rewardId]);
-    if (!r) throw new AppError('Reward not found', 404);
-    if (r.status !== 'pending') throw new AppError('Reward is not pending', 409);
-    await wallet.creditReferral(c, r.user_id, Number(r.amount), r.id);
-    await c.query("UPDATE referral_rewards SET status='credited', credited_at=now() WHERE id=$1", [r.id]);
-    await audit.log(c, { adminTg, action: 'referral_credit', targetType: 'referral_reward', targetId: r.id, details: { amount: r.amount } });
-    return r;
-  });
-  await notify.toUser(rw.user_id, { type: 'referral_credited', pref: 'referrals', title: 'Referral reward credited', lines: [`${money(rw.amount)} was added to your available balance.`] });
+// Called at registration. Self-referral is impossible (new user) and also blocked by CHECK constraint.
+async function attach(newUserId, code, q = db.pool) {
+  if (!code) return;
+  const owner = (await q.query('SELECT user_id FROM referral_codes WHERE code=$1', [String(code).toUpperCase()])).rows[0];
+  if (!owner || owner.user_id === newUserId) return;
+  await q.query('INSERT INTO referrals(referrer_id,referred_id) VALUES ($1,$2) ON CONFLICT (referred_id) DO NOTHING', [owner.user_id, newUserId]);
+}
+
+// Qualifies when the referred user has N paid listings (setting), inside campaign limits. UNIQUE(referral_id) blocks duplicates.
+async function checkQualification(c, referredId) {
+  const ref = (await c.query('SELECT * FROM referrals WHERE referred_id=$1 AND NOT qualified FOR UPDATE', [referredId])).rows[0];
+  if (!ref) return;
+  if ((await db.getSetting('referral_enabled', true, c)) === false) return;
+  const start = await db.getSetting('referral_campaign_start', null, c);
+  const end = await db.getSetting('referral_campaign_end', null, c);
+  const now = new Date();
+  if ((start && now < new Date(start)) || (end && now > new Date(end))) return;
+  const windowDays = await db.getSetting('referral_eligibility_days', null, c);
+  if (windowDays && now - new Date(ref.created_at) > windowDays * 86400000) return;
+  const need = Number(await db.getSetting('referral_min_listings', 1, c));
+  const paid = Number((await c.query(`SELECT count(*) FROM listings WHERE user_id=$1 AND status='paid'`, [referredId])).rows[0].count);
+  if (paid < need) return;
+  const cap = Number(await db.getSetting('referral_max_rewards_per_user', 100, c));
+  const given = Number((await c.query('SELECT count(*) FROM referral_rewards WHERE referrer_id=$1', [ref.referrer_id])).rows[0].count);
+  await c.query('UPDATE referrals SET qualified=true, qualified_at=now() WHERE id=$1', [ref.id]);
+  await notify(ref.referrer_id, 'referral_qualified', 'Referral qualified', 'One of your referrals just qualified.', { dedupeKey: `ref-q:${ref.id}`, q: c });
+  if (given >= cap) return;
+  const amount = Number(await db.getSetting('referral_reward', 10, c));
+  const rw = await c.query('INSERT INTO referral_rewards(referral_id,referrer_id,amount) VALUES ($1,$2,$3) ON CONFLICT (referral_id) DO NOTHING RETURNING id', [ref.id, ref.referrer_id, amount]);
+  if (rw.rowCount) {
+    const wallet = require('./wallet');
+    await wallet.credit(c, ref.referrer_id, amount, 'referral_reward', { idempotencyKey: `refrw:${ref.id}` });
+    await notify(ref.referrer_id, 'referral_reward', 'Referral reward', `You earned ${amount} from a qualified referral.`, { dedupeKey: `ref-rw:${ref.id}`, q: c });
+  }
 }
 
 async function stats(userId) {
-  const { rows: [code] } = await query('SELECT code FROM referral_codes WHERE user_id=$1', [userId]);
-  const { rows: [s] } = await query(
-    `SELECT count(*)::int AS total, count(*) FILTER (WHERE status='qualified')::int AS qualified FROM referrals WHERE referrer_id=$1`, [userId]);
-  const { rows: [r] } = await query(
-    `SELECT COALESCE(sum(amount) FILTER (WHERE status='pending'),0) AS pending, COALESCE(sum(amount) FILTER (WHERE status='credited'),0) AS paid
-     FROM referral_rewards WHERE user_id=$1`, [userId]);
-  const st = await settings.getAll();
-  const web = st.website_url;
-  return {
-    code: code?.code, total_referrals: s.total, qualified_referrals: s.qualified,
-    pending_rewards: Number(r.pending), paid_rewards: Number(r.paid),
-    bot_link: `https://t.me/${st.bot_username}?start=ref_${code?.code}`,
-    web_link: web ? `${web}/register.html?ref=${code?.code}` : null,
-    reward_per_referral: Number(st.referral_reward), required_listings: Number(st.referral_required_listings),
-  };
+  const code = await ensureCode(userId);
+  const s = (await db.query(
+    `SELECT count(*) total, count(*) FILTER (WHERE qualified) qualified FROM referrals WHERE referrer_id=$1`, [userId])).rows[0];
+  const rewards = (await db.query('SELECT COALESCE(SUM(amount),0) paid FROM referral_rewards WHERE referrer_id=$1', [userId])).rows[0];
+  const pendingCount = Number(s.total) - Number(s.qualified);
+  return { code, total: Number(s.total), qualified: Number(s.qualified), pending_referrals: pendingCount, paid_rewards: Number(rewards.paid) };
 }
 
 async function leaderboard(limit = 10) {
-  const { rows } = await query(
-    `SELECT u.first_name, u.username, count(*)::int AS qualified
-     FROM referrals r JOIN users u ON u.id = r.referrer_id WHERE r.status='qualified'
-     GROUP BY u.id ORDER BY qualified DESC, min(r.qualified_at) LIMIT $1`, [limit]);
-  return rows.map((r, i) => {
-    const n = r.first_name || r.username || 'User';
-    return { rank: i + 1, name: n.slice(0, 1) + '•••', qualified: r.qualified };
-  });
+  return (await db.query(
+    `SELECT split_part(u.full_name,' ',1) AS name, count(*) FILTER (WHERE r.qualified) qualified, count(*) total
+       FROM referrals r JOIN users u ON u.id=r.referrer_id GROUP BY u.id, u.full_name ORDER BY qualified DESC, total DESC LIMIT $1`, [limit])).rows;
 }
 
-module.exports = { checkQualification, adminCreditReward, stats, leaderboard };
+module.exports = { ensureCode, attach, checkQualification, stats, leaderboard };

@@ -1,56 +1,46 @@
-const auth = require('../services/auth');
-const admin = require('../services/admin');
-const channels = require('../services/channels');
-const settings = require('../services/settings');
-const { AppError } = require('../errors');
+'use strict';
+// lazy so permission middleware can be unit-tested without a database driver
+const db = { query: (...args) => require('../db').query(...args) };
+const { sha256 } = require('../services/crypto');
 
-const COOKIE = 'gcs_sid';
-function parseCookies(h = '') {
-  const out = {};
-  h.split(';').forEach((p) => { const i = p.indexOf('='); if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); });
-  return out;
-}
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+const ROLE_PERMS_CACHE = new Map();
+const lastSeenWrite = new Map(); // adminId -> ms; throttles presence updates to once a minute
 
-const loadUser = wrap(async (req, res, next) => {
-  const sid = parseCookies(req.headers.cookie)[COOKIE];
-  req.sid = sid;
-  req.user = sid ? await auth.sessionUser(sid) : null;
-  next();
-});
-
-// CSRF: cookies are SameSite=Lax, and every state-changing request must carry a custom header
-// (browsers cannot add it cross-site without a CORS preflight, which we never allow) and a same-origin Origin.
-function csrf(req, res, next) {
-  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
-  if (req.get('x-requested-with') !== 'gcs') return res.status(403).json({ error: 'CSRF check failed' });
-  const o = req.get('origin');
-  if (o) { try { if (new URL(o).host !== req.get('host')) return res.status(403).json({ error: 'CSRF check failed' }); } catch { return res.status(403).json({ error: 'CSRF check failed' }); } }
-  next();
-}
-
-function requireUser(req, res, next) {
-  if (!req.user) return res.status(401).json({ error: 'Please log in', code: 'AUTH' });
-  if (req.user.status === 'banned') return res.status(403).json({ error: 'Your account has been banned', code: 'BANNED' });
-  if (req.user.status === 'suspended' && req.method !== 'GET') return res.status(403).json({ error: 'Your account is suspended. Contact support.', code: 'SUSPENDED' });
-  next();
+async function loadSession(req, _res, next) {
+  try {
+    const token = req.cookies && req.cookies.finzo_sid;
+    if (token) {
+      const s = (await db.query(`SELECT s.*, u.status, u.full_name, u.email, u.email_verified FROM user_sessions s LEFT JOIN users u ON u.id=s.user_id WHERE s.token_hash=$1 AND s.expires_at>now()`, [sha256(token)])).rows[0];
+      if (s) {
+        req.session = s;
+        if (s.user_id && s.status === 'active') req.user = { id: s.user_id, full_name: s.full_name, email: s.email, email_verified: s.email_verified };
+        if (s.admin_id) {
+          const a = (await db.query(`SELECT a.id,a.name,a.email,r.name role, a.active FROM admin_users a JOIN admin_roles r ON r.id=a.role_id WHERE a.id=$1`, [s.admin_id])).rows[0];
+          if (a && a.active) {
+            if (!ROLE_PERMS_CACHE.has(a.role)) {
+              ROLE_PERMS_CACHE.set(a.role, (await db.query(`SELECT permission FROM admin_permissions p JOIN admin_roles r ON r.id=p.role_id WHERE r.name=$1`, [a.role])).rows.map((x) => x.permission));
+            }
+            req.admin = { ...a, permissions: ROLE_PERMS_CACHE.get(a.role) };
+            if (Date.now() - (lastSeenWrite.get(a.id) || 0) > 60000) { lastSeenWrite.set(a.id, Date.now()); db.query('UPDATE admin_users SET last_seen_at=now() WHERE id=$1', [a.id]).catch(() => {}); }
+          }
+        }
+      }
+    }
+    next();
+  } catch (e) { next(e); }
 }
 
-const requireAdmin = wrap(async (req, res, next) => {
-  if (!req.user || !(await admin.isAdmin(req.user.telegram_id))) return res.status(403).json({ error: 'Forbidden' });
-  req.adminTg = req.user.telegram_id;
+const requireUser = (req, res, next) => (req.user ? next() : res.status(401).json({ error: 'Login required' }));
+const requireAdmin = (perm) => (req, res, next) => {
+  if (!req.admin) return res.status(401).json({ error: 'Admin login required' });
+  const p = req.admin.permissions;
+  if (perm && !p.includes('*') && !p.includes(perm)) return res.status(403).json({ error: 'Forbidden' });
   next();
-});
+};
 
-// Server-side maintenance + channel gate for protected features.
-const protectedGate = wrap(async (req, res, next) => {
-  const isAdm = await admin.isAdmin(req.user.telegram_id);
-  if (!isAdm && (await settings.get('maintenance_mode'))) return res.status(503).json({ error: 'The platform is under maintenance. Please try again later.', code: 'MAINTENANCE' });
-  if (!isAdm) {
-    const s = await channels.check(req.user);
-    if (!s.ok) return res.status(403).json({ error: 'Join the required channels to continue', code: 'CHANNELS' });
-  }
-  next();
-});
+async function audit(req, action, targetType, targetId, details) {
+  await db.query('INSERT INTO admin_audit_logs(admin_id,action,target_type,target_id,details,ip) VALUES ($1,$2,$3,$4,$5,$6)',
+    [req.admin && req.admin.id, action, targetType, targetId ? String(targetId) : null, details ? JSON.stringify(details) : null, req.ip]);
+}
 
-module.exports = { COOKIE, wrap, loadUser, csrf, requireUser, requireAdmin, protectedGate, parseCookies };
+module.exports = { loadSession, requireUser, requireAdmin, audit };

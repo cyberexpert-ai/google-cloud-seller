@@ -1,26 +1,36 @@
+'use strict';
 const { Pool } = require('pg');
-const cfg = require('../config');
+const config = require('../config');
 
 const pool = new Pool({
-  connectionString: cfg.databaseUrl,
-  ssl: cfg.dbSsl ? { rejectUnauthorized: false } : false,
+  connectionString: config.databaseUrl,
+  ssl: config.databaseSsl ? { rejectUnauthorized: false } : false,
   max: 10,
 });
-pool.on('error', (e) => console.error('[pg] pool error:', e.message));
+
+const query = (text, params) => pool.query(text, params);
 
 async function tx(fn) {
-  const c = await pool.connect();
+  const client = await pool.connect();
   try {
-    await c.query('BEGIN');
-    const out = await fn(c);
-    await c.query('COMMIT');
-    return out;
+    await client.query('BEGIN');
+    const r = await fn(client);
+    await client.query('COMMIT');
+    return r;
   } catch (e) {
-    await c.query('ROLLBACK').catch(() => {});
+    await client.query('ROLLBACK');
     throw e;
-  } finally {
-    c.release();
-  }
+  } finally { client.release(); }
 }
 
-module.exports = { pool, query: (t, p) => pool.query(t, p), tx };
+async function getSetting(key, fallback = null, q = pool) {
+  const r = await q.query('SELECT value FROM system_settings WHERE key=$1', [key]);
+  return r.rowCount ? r.rows[0].value : fallback;
+}
+async function setSetting(key, value) {
+  await pool.query(
+    `INSERT INTO system_settings(key,value) VALUES ($1,$2::jsonb)
+     ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`, [key, JSON.stringify(value)]);
+}
+
+module.exports = { pool, query, tx, getSetting, setSetting };

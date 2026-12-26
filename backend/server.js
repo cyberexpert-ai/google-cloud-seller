@@ -15,6 +15,7 @@ function buildApp() {
   const app = express();
   app.set('trust proxy', 1);
   app.use(helmetMw);
+  app.use('/webhooks/whatsapp', require('./routes/whatsappHook')); // raw body needed for the signature check
   app.use(express.json({ limit: '200kb' }));
   app.use(cookieParser());
 
@@ -30,11 +31,13 @@ function buildApp() {
   app.use('/api/public', require('./routes/public'));
   app.use('/api/auth', require('./routes/auth2'));
   app.use('/api/auth', require('./routes/auth'));
+  app.use('/api/admin', require('./routes/admin5'));
   app.use('/api/admin', require('./routes/admin4'));
   app.use('/api/admin', require('./routes/admin3'));
   app.use('/api/admin', require('./routes/admin2')); // before admin.js: overrides banners, paid-with-proof
   app.use('/api/admin', require('./routes/admin'));
   app.use('/api/telegram', require('./routes/telegram'));
+  app.use('/api', require('./routes/user5'));
   app.use('/api', require('./routes/user4'));
   app.use('/api', require('./routes/user3'));
   app.use('/api', require('./routes/user2')); // before user.js: overrides sell, withdrawals

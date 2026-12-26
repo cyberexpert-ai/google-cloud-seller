@@ -30,27 +30,46 @@ const feeOf = (value, s) => r2(s.fee_flat + (value * s.fee_percent) / 100);
 async function options(userId) {
   const s = await getSettings();
   const bal = Number((await db.query('SELECT available FROM wallets WHERE user_id=$1', [userId])).rows[0]?.available || 0);
-  const rows = (await db.query(`SELECT id,brand,name,description,price,stock,max_per_order,image_path,image_url FROM gift_cards WHERE active AND for_withdrawal AND price>=$1 AND price<=$2 AND (stock IS NULL OR stock>0) ORDER BY sort_order, brand, price`, [s.min, s.max])).rows;
-  return { enabled: s.enabled, min: s.min, max: s.max, mode: s.mode, fee_flat: s.fee_flat, fee_percent: s.fee_percent, balance: bal,
-    products: rows.map((c) => ({ id: c.id, brand: c.brand, name: c.name, description: c.description, value: Number(c.price), max_per_order: c.max_per_order, image_url: c.image_url || (c.image_path ? `/media/${c.image_path}` : null) })) };
+  const rows = (await db.query(`SELECT g.id,g.brand,g.name,g.description,g.price,g.max_per_order,g.image_path,g.image_url,g.is_custom,g.custom_min,g.custom_max,g.brand_id,b.slug,b.category,b.description AS bdesc
+      FROM gift_cards g LEFT JOIN gift_brands b ON b.id=g.brand_id
+     WHERE g.active AND g.for_withdrawal AND (g.stock IS NULL OR g.stock>0) AND ((NOT g.is_custom AND g.price>=$1 AND g.price<=$2) OR (g.is_custom AND g.custom_max>=$1 AND g.custom_min<=$2))
+     ORDER BY g.sort_order, g.brand, g.is_custom, g.price`, [s.min, s.max])).rows;
+  // One entry per brand with a single picture; the variants hang under it.
+  const map = new Map();
+  for (const c of rows) {
+    const key = c.brand_id || c.brand;
+    if (!map.has(key)) map.set(key, { key: String(key), name: c.brand, slug: c.slug || null, category: c.category || null, description: c.bdesc || null, image_url: c.image_url || (c.image_path ? `/media/${c.image_path}` : null), variants: [], custom: null });
+    const e = map.get(key);
+    if (c.is_custom) e.custom = { id: c.id, min: Math.max(Number(c.custom_min), s.min), max: Math.min(Number(c.custom_max), s.max) };
+    else e.variants.push({ id: c.id, value: Number(c.price), max_per_order: c.max_per_order });
+  }
+  const brands = [...map.values()].filter((e) => e.variants.length || e.custom);
+  return { enabled: s.enabled, min: s.min, max: s.max, mode: s.mode, fee_flat: s.fee_flat, fee_percent: s.fee_percent, balance: bal, categories: [...new Set(brands.map((e) => e.category).filter(Boolean))].sort(), brands };
 }
 
-async function quote(productId, qty) {
+async function quote(productId, qty, amount) {
   const s = await getSettings();
   const p = (await db.query('SELECT * FROM gift_cards WHERE id=$1 AND active AND for_withdrawal', [productId])).rows[0];
   if (!p) throw new AppError('This gift card is not available', 404);
   const q = Number(qty);
   if (!Number.isInteger(q) || q < 1) throw new AppError('Quantity must be a whole number of at least 1');
   if (q > p.max_per_order) throw new AppError(`You can request at most ${p.max_per_order} at a time`);
-  const value = r2(Number(p.price) * q);
+  let unit = Number(p.price);
+  if (p.is_custom) {
+    unit = Number(amount);
+    if (!Number.isFinite(unit) || unit <= 0) throw new AppError('Enter a valid amount');
+    if (!Number.isInteger(unit)) throw new AppError('Enter a whole rupee amount');
+    if (unit < Number(p.custom_min) || unit > Number(p.custom_max)) throw new AppError(`Custom amount must be between ${Number(p.custom_min)} and ${Number(p.custom_max)}`);
+  }
+  const value = r2(unit * q);
   if (value < s.min) throw new AppError(`Minimum gift card withdrawal is ${s.min}`);
   if (value > s.max) throw new AppError(`Maximum gift card withdrawal is ${s.max}`);
   const fee = feeOf(value, s);
-  return { settings: s, product: p, quantity: q, unit_value: Number(p.price), value, fee, total: r2(value + fee) };
+  return { settings: s, product: p, quantity: q, unit_value: unit, value, fee, total: r2(value + fee) };
 }
 
-async function request(userId, productId, qty, idempotencyKey) {
-  const q = await quote(productId, qty);
+async function request(userId, productId, qty, idempotencyKey, amount) {
+  const q = await quote(productId, qty, amount);
   if (!q.settings.enabled) throw new AppError('Gift card withdrawal is currently disabled');
   const provider = q.product.provider_id ? await providers.gcGet(q.product.provider_id) : null;
   const auto = q.settings.mode === 'automatic' && provider && provider.enabled;
@@ -69,7 +88,7 @@ async function request(userId, productId, qty, idempotencyKey) {
     const ins = (await c.query(
       `INSERT INTO gift_withdrawals(withdrawal_code,user_id,gift_card_id,provider_id,card_name,quantity,unit_value,value,fee,total,mode,idempotency_key)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-      [code, userId, q.product.id, auto ? provider.id : null, `${q.product.brand} ${q.product.name}`, q.quantity, q.unit_value, q.value, q.fee, q.total, auto ? 'automatic' : 'manual', idempotencyKey || null])).rows[0];
+      [code, userId, q.product.id, auto ? provider.id : null, q.product.is_custom ? `${q.product.brand} \u20B9${q.unit_value.toLocaleString('en-IN')} (custom)` : `${q.product.brand} ${q.product.name}`, q.quantity, q.unit_value, q.value, q.fee, q.total, auto ? 'automatic' : 'manual', idempotencyKey || null])).rows[0];
     await c.query('UPDATE wallets SET available=available-$2, hold=hold+$2, updated_at=now() WHERE user_id=$1', [userId, q.total]);
     await wallet.recordTxn(c, { userId, type: 'giftwd_hold', amount: q.total, reference: code, idempotencyKey: `gwhold:${ins.id}` });
     await notify(userId, 'giftwd_requested', 'Gift card withdrawal requested', `${code}: ${ins.card_name} x${ins.quantity}. ${q.total} was reserved (card value ${q.value}, fee ${q.fee}).`, { dedupeKey: `gw-req:${ins.id}`, q: c });

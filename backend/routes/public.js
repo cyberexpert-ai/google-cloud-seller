@@ -19,6 +19,7 @@ router.get('/config', wrap(async (_req, res) => {
   res.set('Cache-Control', 'no-store');
   res.json({
     brand: { name: b.name, team: b.team, logo: b.logo, favicon: b.favicon },
+    whatsapp: await require('../services/whatsapp').publicInfo(), ai: await require('../services/aiAssistant').publicInfo(),
     firebase: publicConfig(), features: f, withdrawal_methods: methods,
     gst: { percent: gst.percent, withdrawal: gst.onWithdrawal, giftcard: gst.onGiftCard },
     sounds: Object.fromEntries(sounds.rows.map((r) => [r.event_key, media(r.file_path)])),

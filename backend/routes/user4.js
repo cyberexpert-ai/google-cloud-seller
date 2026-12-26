@@ -18,10 +18,10 @@ router.get('/statement.csv', requireUser, wrap(async (req, res) => {
   res.send(require('../services/csv').toCsv(rows.length ? rows : [{ created_at: '', type: '', amount: '', reference: '', status: '' }]));
 }));
 router.get('/giftwd/options', requireUser, wrap(async (req, res) => res.json(await gw.options(req.user.id))));
-router.post('/giftwd/quote', requireUser, wrap(async (req, res) => { const q = await gw.quote(req.body?.productId, req.body?.quantity || 1); res.json({ value: q.value, fee: q.fee, total: q.total, min: q.settings.min, max: q.settings.max }); }));
+router.post('/giftwd/quote', requireUser, wrap(async (req, res) => { const q = await gw.quote(req.body?.productId, req.body?.quantity || 1, req.body?.amount); res.json({ value: q.value, fee: q.fee, total: q.total, min: q.settings.min, max: q.settings.max }); }));
 router.post('/giftwd', requireUser, postLimit, wrap(async (req, res) => {
   const key = String(req.get('Idempotency-Key') || '').slice(0, 80) || null;
-  res.status(201).json(await gw.request(req.user.id, req.body?.productId, req.body?.quantity || 1, key));
+  res.status(201).json(await gw.request(req.user.id, req.body?.productId, req.body?.quantity || 1, key, req.body?.amount));
 }));
 router.get('/giftwd', requireUser, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); res.json(await gw.listForUser(req.user.id)); }));
 

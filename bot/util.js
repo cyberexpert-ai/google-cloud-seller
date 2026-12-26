@@ -50,4 +50,16 @@ function keepCommandsFresh(bot, all) {
   const t = setInterval(() => publishCommands(bot, all).catch(() => {}), 5 * 60 * 1000); t.unref();
 }
 
-module.exports = { logUpdates, DISABLED, wrapBranding, canButtonUrl, appUrl, guard, keepCommandsFresh, COMMAND_FEATURES };
+/** Send the site logo (set by the admin) as a picture. Telegram shows only PNG/JPEG/WEBP, so an SVG logo falls back to /assets/logo-512.png.
+ *  (Telegram does not let a bot's own profile picture be changed through the API: set that once in @BotFather -> /setuserpic.) */
+async function sendLogo(ctx, caption) {
+  try {
+    const b = await brand.get();
+    const file = /\.(png|jpe?g|webp)$/i.test(b.logo) ? b.logo : '/assets/logo-512.png';
+    if (!/^https:\/\//.test(config.websiteUrl)) return false;
+    await ctx.replyWithPhoto(`${config.websiteUrl}${file}`, caption ? { caption } : undefined);
+    return true;
+  } catch { return false; } // the welcome text is still sent
+}
+
+module.exports = { sendLogo, logUpdates, DISABLED, wrapBranding, canButtonUrl, appUrl, guard, keepCommandsFresh, COMMAND_FEATURES };

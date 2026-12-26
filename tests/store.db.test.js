@@ -5,24 +5,39 @@ const assert = require('node:assert');
 const run = process.env.STORE_DB_TEST === '1';
 const d = run ? test : test.skip;
 
-d('gift store: brands x denominations become withdrawable cards', async () => {
-  const db = require('../backend/db'); const s = require('../backend/services/giftStore');
-  await db.query("DELETE FROM system_settings WHERE key='giftcard_denominations'"); await db.query('DELETE FROM gift_cards WHERE managed');
+d('gift store: one photo per brand, fixed variants + custom range, admin edit/delete', async () => {
+  const db = require('../backend/db'); const s = require('../backend/services/giftStore'); const gw = require('../backend/services/giftWithdrawals');
+  await db.query("DELETE FROM system_settings WHERE key IN ('giftcard_denominations','giftcard_catalog_seeded')"); await db.query('DELETE FROM gift_cards WHERE managed');
   await s.bootSync();
-  const n = (await db.query('SELECT count(*) n FROM gift_cards WHERE managed AND active')).rows[0].n;
-  assert.strictEqual(Number(n), 8 * 14);
-  const a = (await db.query(`SELECT name,price,image_url,for_withdrawal FROM gift_cards WHERE managed AND brand='AJIO' AND price=500`)).rows[0];
-  assert.strictEqual(a.image_url, '/gift-card-images/ajio/AJIO-500.png'); assert.strictEqual(a.for_withdrawal, true); assert.match(a.name, /AJIO/);
-  await s.setDenoms('500, 1,000, 5000'); await s.syncProducts();
-  assert.strictEqual(Number((await db.query(`SELECT count(*) n FROM gift_cards WHERE managed AND active AND brand='AJIO'`)).rows[0].n), 3);
-  assert.strictEqual(Number((await db.query(`SELECT count(*) n FROM gift_cards WHERE managed AND brand='AJIO' AND price=50000 AND active`)).rows[0].n), 0); // deactivated, not deleted
-  const b = await s.saveBrand({ name: 'Test Brand', slug: 'Test Brand', active: true, denominations: '100, 200', image_ext: 'jpg' });
+  const brands = Number((await db.query('SELECT count(*) n FROM gift_brands')).rows[0].n);
+  assert.ok(brands >= 300, `brands ${brands}`);
+  const n = Number((await db.query('SELECT count(*) n FROM gift_cards WHERE managed AND active')).rows[0].n);
+  assert.strictEqual(n, brands * 9); // 8 fixed variants + 1 custom per brand
+  const a = (await db.query(`SELECT image_url, is_custom, price FROM gift_cards WHERE managed AND brand='Myntra' ORDER BY is_custom, price`)).rows;
+  assert.strictEqual(a.length, 9); assert.ok(a.every((r) => r.image_url === '/gift-card-images/myntra.png'), 'same picture for every variant');
+  assert.deepStrictEqual(a.filter((r) => !r.is_custom).map((r) => Number(r.price)), [500, 1000, 2000, 5000, 10000, 20000, 25000, 50000]);
+  // edit a brand: own variants + custom range
+  const my = (await s.listBrands()).find((x) => x.slug === 'myntra');
+  await s.saveBrand({ ...my, denominations: '1000, 3000', custom_enabled: true, custom_min: 700, custom_max: 9000 });
+  assert.strictEqual(Number((await db.query(`SELECT count(*) n FROM gift_cards WHERE managed AND active AND brand='Myntra' AND NOT is_custom`)).rows[0].n), 2);
+  const c = (await db.query(`SELECT id,custom_min,custom_max FROM gift_cards WHERE managed AND active AND brand='Myntra' AND is_custom`)).rows[0];
+  assert.deepStrictEqual([Number(c.custom_min), Number(c.custom_max)], [700, 9000]);
+  await assert.rejects(() => s.saveBrand({ ...my, custom_enabled: true, custom_min: 900, custom_max: 100 }), /maximum/);
+  // custom amount rules
+  const q = await gw.quote(c.id, 1, 1234); assert.strictEqual(q.value, 1234);
+  await assert.rejects(() => gw.quote(c.id, 1, 600), /between 700 and 9000/);
+  await assert.rejects(() => gw.quote(c.id, 1, 9001), /between/);
+  await assert.rejects(() => gw.quote(c.id, 1, 1000.5), /whole rupee/);
+  // add, duplicate, delete
+  const b = await s.saveBrand({ name: 'Test Brand', slug: 'Test Brand', active: true, denominations: '100, 200', custom_enabled: false });
   assert.strictEqual(b.slug, 'test-brand');
   assert.strictEqual(Number((await db.query(`SELECT count(*) n FROM gift_cards WHERE managed AND active AND brand='Test Brand'`)).rows[0].n), 2);
   await assert.rejects(() => s.saveBrand({ name: 'Dup', slug: 'test-brand' }), /already exists/);
   await s.deleteBrand(b.id);
   assert.strictEqual(Number((await db.query(`SELECT count(*) n FROM gift_cards WHERE brand='Test Brand' AND active`)).rows[0].n), 0);
-  await s.setDenoms(s.DEFAULT_DENOMS); await s.syncProducts();
+  // restart does not bring deleted brands back and does not duplicate anything
+  await s.bootSync(); assert.strictEqual(Number((await db.query(`SELECT count(*) n FROM gift_brands WHERE slug='test-brand'`)).rows[0].n), 0);
+  await s.saveBrand({ ...(await s.listBrands()).find((x) => x.slug === 'myntra'), denominations: '', custom_min: 500, custom_max: 50000 });
 });
 
 d('SEO templates: built-ins seeded once, custom saved, built-in protected', async () => {

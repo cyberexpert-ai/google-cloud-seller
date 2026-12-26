@@ -45,6 +45,14 @@ async function deliver(id) {
       throw e; // job runner retries with backoff, then marks the job failed
     }
   }
+  // WhatsApp (only when configured and the user linked a number); a failure here never blocks the other channels.
+  try {
+    const wa = require('./whatsapp');
+    if (!n.whatsapp_sent && n.pt !== false && await wa.enabled()) {
+      const l = (await db.query('SELECT wa_id FROM whatsapp_links WHERE user_id=$1', [n.user_id])).rows[0];
+      if (l) { const r = await wa.sendText(l.wa_id, `*${n.title}*\n${n.body || ''}`); if (r.ok) await db.query('UPDATE notifications SET whatsapp_sent=true WHERE id=$1', [id]); }
+    }
+  } catch (e) { console.error('[whatsapp] notification not sent:', e.message); }
 }
 
 module.exports = { notify, deliver };

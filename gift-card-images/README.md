@@ -1,16 +1,10 @@
 # Gift card pictures
 
-Put one picture per brand and value here, then commit and redeploy:
+ONE picture per brand, 1200 x 400 pixels, shared by every value of that brand:
 
-    gift-card-images/<folder>/<FOLDER>-<value>.png
+    gift-card-images/<brand-id>.png        (example: gift-card-images/myntra.png)
 
-Examples:
-
-    gift-card-images/ajio/AJIO-500.png
-    gift-card-images/ajio/AJIO-1000.png
-    gift-card-images/google-play/GOOGLE-PLAY-5000.png
-
-- Folder name: lowercase, the same as the "Folder name" in Admin > Finance > Gift Card Store.
-- File name: the folder name in UPPERCASE, a hyphen, the value (no comma, no rupee sign), then the file type.
-- The card is shown at the picture's own size and shape. A missing picture is replaced by a plain drawn card.
-- You can change the file type per brand in the admin panel (png, jpg, webp or svg).
+- `<brand-id>` is the lowercase id shown in Admin > Finance > Gift Card Store (letters, numbers, hyphens).
+- This folder already holds 325 pictures (304 from your zip + 21 generated "promotional mockup" pictures).
+- To change a picture without touching GitHub: Admin > Gift Card Store > Edit brand > Upload (PNG or JPEG, exactly 1200 x 400).
+- A missing picture is replaced by a plain drawn card.

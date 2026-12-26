@@ -17,7 +17,7 @@ async function get() {
   } catch { /* database not reachable yet: fall back to defaults */ }
   const team = String(company || (name === name.toUpperCase() ? titleCase(name) : name)).trim();
   const u = (p) => (p ? `/media/${p}` : null);
-  cache = { at: Date.now(), v: { name, team: `${team} Team`, logo: u(assets.logo) || '/assets/logo.svg', favicon: u(assets.favicon) || '/assets/favicon.svg', ogImage: u(assets.og_image) || '/assets/og-image.jpg' } };
+  cache = { at: Date.now(), v: { name, team: `${team} Team`, logo: u(assets.logo) || '/assets/logo.svg', favicon: u(assets.favicon) || '/assets/favicon.svg', ogImage: u(assets.og_image) || '/assets/og-image.jpg', botIcon: u(assets.bot_icon) || null } };
   return cache.v;
 }
 const invalidate = () => { cache = { at: 0, v: null }; };

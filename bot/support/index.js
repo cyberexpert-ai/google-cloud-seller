@@ -38,6 +38,7 @@ function createBot() {
   }
 
   bot.start(async (ctx) => {
+    await util.sendLogo(ctx);
     const payload = (ctx.startPayload || '').trim();
     if (payload.startsWith('link_')) {
       const r = await common.linkWithCode(ctx, payload.slice(5));

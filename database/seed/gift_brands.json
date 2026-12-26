@@ -1,0 +1,1952 @@
+[
+{
+"slug": "amazon-pay",
+"name": "Amazon Pay",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "flipkart",
+"name": "Flipkart",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "myntra",
+"name": "Myntra",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "luxe",
+"name": "Luxe",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "tata-cliq-fashion",
+"name": "TATA CLiQ Fashion",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "tata-cliq-luxury",
+"name": "TATA CLiQ Luxury",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "vijay-sales",
+"name": "Vijay Sales",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "easybuy",
+"name": "Easybuy",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "my-jio-store",
+"name": "My Jio Store",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "just-lil-things",
+"name": "Just Lil Things",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "shopy-vision",
+"name": "Shopy Vision",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "walmart",
+"name": "Walmart",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "target",
+"name": "Target",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "best-buy",
+"name": "Best Buy",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "ebay",
+"name": "eBay",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "costco",
+"name": "Costco",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "macys",
+"name": "Macy's",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "nordstrom",
+"name": "Nordstrom",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "kohls",
+"name": "Kohl's",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "jcpenney",
+"name": "JCPenney",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "bloomingdales",
+"name": "Bloomingdale's",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "saks-fifth-avenue",
+"name": "Saks Fifth Avenue",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "daraz",
+"name": "Daraz",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "noon",
+"name": "Noon",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "shein",
+"name": "Shein",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "zalando",
+"name": "Zalando",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "asos",
+"name": "ASOS",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "john-lewis",
+"name": "John Lewis",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "marks-and-spencer",
+"name": "Marks and Spencer",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "argos",
+"name": "Argos",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "selfridges",
+"name": "Selfridges",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "firstcry",
+"name": "FirstCry",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "shopee",
+"name": "Shopee",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "lazada",
+"name": "Lazada",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "rakuten",
+"name": "Rakuten",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "etsy",
+"name": "Etsy",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "wayfair",
+"name": "Wayfair",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "overstock",
+"name": "Overstock",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "sams-club",
+"name": "Sam's Club",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "dollar-general",
+"name": "Dollar General",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "barnes-and-noble",
+"name": "Barnes and Noble",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "lego",
+"name": "LEGO",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "michaels",
+"name": "Michaels",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "staples",
+"name": "Staples",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "office-depot",
+"name": "Office Depot",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "petsmart",
+"name": "PetSmart",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "petco",
+"name": "Petco",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "chewy",
+"name": "Chewy",
+"category": "Shopping",
+"source": "zip"
+},
+{
+"slug": "ajio",
+"name": "AJIO",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "snitch",
+"name": "Snitch",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "westside",
+"name": "Westside",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "pantaloons",
+"name": "Pantaloons",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "lifestyle",
+"name": "Lifestyle",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "max-fashion",
+"name": "Max Fashion",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "shoppers-stop",
+"name": "Shoppers Stop",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "zudio",
+"name": "Zudio",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "arvind-brands",
+"name": "Arvind Brands",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "skechers",
+"name": "Skechers",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "levis",
+"name": "Levi's",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "forever-new",
+"name": "Forever New",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "ray-ban",
+"name": "Ray-Ban",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "simon-carter",
+"name": "Simon Carter",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "allen-solly",
+"name": "Allen Solly",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "fabindia",
+"name": "Fabindia",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "peter-england",
+"name": "Peter England",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "american-eagle",
+"name": "American Eagle",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "aza-fashions",
+"name": "AZA Fashions",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "taneira",
+"name": "Taneira",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "arrow",
+"name": "Arrow",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "flying-machine",
+"name": "Flying Machine",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "u-s-polo-assn",
+"name": "U.S. Polo Assn",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "reliance-trends",
+"name": "Reliance Trends",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "mokobara",
+"name": "Mokobara",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "birkenstock",
+"name": "Birkenstock",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "fastrack",
+"name": "Fastrack",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "titan",
+"name": "Titan",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "puma",
+"name": "Puma",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "planet-fashion",
+"name": "Planet Fashion",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "lawrence-and-mayo",
+"name": "Lawrence and Mayo",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "apple",
+"name": "Apple",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "nike",
+"name": "Nike",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "adidas",
+"name": "Adidas",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "h-and-m",
+"name": "H&M",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "zara",
+"name": "Zara",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "gap",
+"name": "Gap",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "old-navy",
+"name": "Old Navy",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "banana-republic",
+"name": "Banana Republic",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "foot-locker",
+"name": "Foot Locker",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "under-armour",
+"name": "Under Armour",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "new-balance",
+"name": "New Balance",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "reebok",
+"name": "Reebok",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "decathlon",
+"name": "Decathlon",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "uniqlo",
+"name": "Uniqlo",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "american-girl",
+"name": "American Girl",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "victorias-secret",
+"name": "Victoria's Secret",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "hollister",
+"name": "Hollister",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "abercrombie-and-fitch",
+"name": "Abercrombie and Fitch",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "urban-outfitters",
+"name": "Urban Outfitters",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "anthropologie",
+"name": "Anthropologie",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "columbia",
+"name": "Columbia",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "the-north-face",
+"name": "The North Face",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "timberland",
+"name": "Timberland",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "crocs",
+"name": "Crocs",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "vans",
+"name": "Vans",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "converse",
+"name": "Converse",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "lululemon",
+"name": "Lululemon",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "van-heusen",
+"name": "Van Heusen",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "louis-philippe",
+"name": "Louis Philippe",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "raymond",
+"name": "Raymond",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "park-avenue",
+"name": "Park Avenue",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "izod",
+"name": "Izod",
+"category": "Fashion",
+"source": "zip"
+},
+{
+"slug": "nykaa",
+"name": "Nykaa",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "nykaa-fashion",
+"name": "Nykaa Fashion",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "nykaa-man",
+"name": "Nykaa Man",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "lakme-salon",
+"name": "Lakme Salon",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "himalaya",
+"name": "Himalaya",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "bodycraft-salon",
+"name": "Bodycraft Salon",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "the-body-shop",
+"name": "The Body Shop",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "health-and-glow",
+"name": "Health and Glow",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "healthkart",
+"name": "Healthkart",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "the-wellness-co",
+"name": "The Wellness Co",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "tira-beauty",
+"name": "Tira Beauty",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "mamaearth",
+"name": "Mamaearth",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "ylg",
+"name": "YLG",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "vlcc",
+"name": "VLCC",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "four-fountains-spa",
+"name": "Four Fountains Spa",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "sephora",
+"name": "Sephora",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "ulta-beauty",
+"name": "Ulta Beauty",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "bath-and-body-works",
+"name": "Bath and Body Works",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "sally-beauty",
+"name": "Sally Beauty",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "lush",
+"name": "Lush",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "myglamm",
+"name": "MyGlamm",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "kiehls",
+"name": "Kiehl's",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "great-clips",
+"name": "Great Clips",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "cult-fit",
+"name": "Cult.fit",
+"category": "Beauty",
+"source": "zip"
+},
+{
+"slug": "bigbasket",
+"name": "Bigbasket",
+"category": "Grocery",
+"source": "zip"
+},
+{
+"slug": "blinkit",
+"name": "Blinkit",
+"category": "Grocery",
+"source": "zip"
+},
+{
+"slug": "reliance-smart-bazaar",
+"name": "Reliance Smart Bazaar",
+"category": "Grocery",
+"source": "zip"
+},
+{
+"slug": "reliance-smart-super-store",
+"name": "Reliance Smart Super Store",
+"category": "Grocery",
+"source": "zip"
+},
+{
+"slug": "reliance-jio-mart",
+"name": "Reliance Jio Mart",
+"category": "Grocery",
+"source": "zip"
+},
+{
+"slug": "zepto",
+"name": "Zepto",
+"category": "Grocery",
+"source": "zip"
+},
+{
+"slug": "lulu-hypermarket",
+"name": "Lulu Hypermarket",
+"category": "Grocery",
+"source": "zip"
+},
+{
+"slug": "spar-hypermarket",
+"name": "SPAR Hypermarket",
+"category": "Grocery",
+"source": "zip"
+},
+{
+"slug": "tanishq",
+"name": "Tanishq",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "joyalukkas",
+"name": "Joyalukkas",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "kalyan-jewellers",
+"name": "Kalyan Jewellers",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "helios",
+"name": "Helios",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "indriya",
+"name": "INDRIYA",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "mia-by-tanishq",
+"name": "Mia by Tanishq",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "giva",
+"name": "GIVA",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "jos-alukkas",
+"name": "Jos Alukkas",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "grt-jewellers",
+"name": "GRT Jewellers",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "bhima-jewellers",
+"name": "Bhima Jewellers",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "pcj",
+"name": "PCJ",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "surat-diamonds",
+"name": "Surat Diamonds",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "reliance-jewels",
+"name": "Reliance Jewels",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "euphoria",
+"name": "Euphoria",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "bluestone",
+"name": "BlueStone",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "caratlane",
+"name": "CaratLane",
+"category": "Jewellery and Watches",
+"source": "zip"
+},
+{
+"slug": "air-india",
+"name": "Air India",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "makemytrip",
+"name": "MakeMyTrip",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "goibibo",
+"name": "Goibibo",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "yatra",
+"name": "Yatra",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "cleartrip",
+"name": "Cleartrip",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "uber",
+"name": "Uber",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "easemytrip",
+"name": "EaseMyTrip",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "marriott-hotels-india",
+"name": "Marriott Hotels India",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "oberoi-hotels",
+"name": "Oberoi Hotels",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "taj-hotels",
+"name": "Taj Hotels",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "thomas-cook",
+"name": "Thomas Cook",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "airbnb",
+"name": "Airbnb",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "hotels-com",
+"name": "Hotels.com",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "southwest-airlines",
+"name": "Southwest Airlines",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "delta-air-lines",
+"name": "Delta Air Lines",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "american-airlines",
+"name": "American Airlines",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "united-airlines",
+"name": "United Airlines",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "carnival-cruise",
+"name": "Carnival Cruise",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "royal-caribbean",
+"name": "Royal Caribbean",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "hyatt",
+"name": "Hyatt",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "hilton",
+"name": "Hilton",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "lyft",
+"name": "Lyft",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "agoda",
+"name": "Agoda",
+"category": "Travel",
+"source": "zip"
+},
+{
+"slug": "croma",
+"name": "Croma",
+"category": "Electronics",
+"source": "zip"
+},
+{
+"slug": "imagine-apple-premium-reseller",
+"name": "Imagine Apple Premium Reseller",
+"category": "Electronics",
+"source": "zip"
+},
+{
+"slug": "hamleys",
+"name": "Hamleys",
+"category": "Electronics",
+"source": "zip"
+},
+{
+"slug": "unicorn-apple-premium-partner",
+"name": "Unicorn Apple Premium Partner",
+"category": "Electronics",
+"source": "zip"
+},
+{
+"slug": "reliance-digital",
+"name": "Reliance Digital",
+"category": "Electronics",
+"source": "zip"
+},
+{
+"slug": "boat",
+"name": "boAt",
+"category": "Electronics",
+"source": "zip"
+},
+{
+"slug": "resonate-routerups",
+"name": "RESONATE RouterUPS",
+"category": "Electronics",
+"source": "zip"
+},
+{
+"slug": "dominos",
+"name": "Domino's",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "pizza-hut",
+"name": "Pizza Hut",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "zomato",
+"name": "Zomato",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "subway",
+"name": "Subway",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "kfc",
+"name": "KFC",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "barbeque-nation",
+"name": "Barbeque Nation",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "freshmenu",
+"name": "FreshMenu",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "cafe-coffee-day",
+"name": "Cafe Coffee Day",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "polar-bear",
+"name": "Polar Bear",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "starbucks",
+"name": "Starbucks",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "lite-bite-foods",
+"name": "Lite Bite Foods",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "punjab-grill",
+"name": "Punjab Grill",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "asia-seven-express",
+"name": "Asia Seven Express",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "street-foods-by-punjab-grill",
+"name": "Street Foods by Punjab Grill",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "youmee",
+"name": "YouMee",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "zambar",
+"name": "Zambar",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "absolute-barbecues",
+"name": "Absolute Barbecues",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "bikanervala",
+"name": "Bikanervala",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "toscano",
+"name": "Toscano",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "taco-bell",
+"name": "Taco Bell",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "swiggy",
+"name": "Swiggy",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "uber-eats",
+"name": "Uber Eats",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "doordash",
+"name": "DoorDash",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "grubhub",
+"name": "Grubhub",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "instacart",
+"name": "Instacart",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "deliveroo",
+"name": "Deliveroo",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "mcdonalds",
+"name": "McDonald's",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "burger-king",
+"name": "Burger King",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "dunkin",
+"name": "Dunkin'",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "panera-bread",
+"name": "Panera Bread",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "chipotle",
+"name": "Chipotle",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "chilis",
+"name": "Chili's",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "olive-garden",
+"name": "Olive Garden",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "applebees",
+"name": "Applebee's",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "buffalo-wild-wings",
+"name": "Buffalo Wild Wings",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "cheesecake-factory",
+"name": "Cheesecake Factory",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "ihop",
+"name": "IHOP",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "dennys",
+"name": "Denny's",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "outback-steakhouse",
+"name": "Outback Steakhouse",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "red-lobster",
+"name": "Red Lobster",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "krispy-kreme",
+"name": "Krispy Kreme",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "tim-hortons",
+"name": "Tim Hortons",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "costa-coffee",
+"name": "Costa Coffee",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "baskin-robbins",
+"name": "Baskin Robbins",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "cold-stone-creamery",
+"name": "Cold Stone Creamery",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "five-guys",
+"name": "Five Guys",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "wendys",
+"name": "Wendy's",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "panda-express",
+"name": "Panda Express",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "jamba",
+"name": "Jamba",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "texas-roadhouse",
+"name": "Texas Roadhouse",
+"category": "Food",
+"source": "zip"
+},
+{
+"slug": "cinepolis",
+"name": "Cinepolis",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "pvr-inox",
+"name": "PVR INOX",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "district",
+"name": "District",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "bookmyshow",
+"name": "BookMyShow",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "unipin",
+"name": "UniPin",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "google-play",
+"name": "Google Play",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "amazon-prime",
+"name": "Amazon Prime",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "playo",
+"name": "Playo",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "crossword",
+"name": "Crossword",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "epic-on",
+"name": "Epic On",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "steam",
+"name": "Steam",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "zee5",
+"name": "ZEE5",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "bgmi",
+"name": "BGMI",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "netflix",
+"name": "Netflix",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "spotify",
+"name": "Spotify",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "xbox",
+"name": "Xbox",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "playstation",
+"name": "PlayStation",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "nintendo-eshop",
+"name": "Nintendo eShop",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "roblox",
+"name": "Roblox",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "free-fire",
+"name": "Free Fire",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "pubg",
+"name": "PUBG",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "razer-gold",
+"name": "Razer Gold",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "valorant",
+"name": "Valorant",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "league-of-legends",
+"name": "League of Legends",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "blizzard",
+"name": "Blizzard",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "ea-play",
+"name": "EA Play",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "twitch",
+"name": "Twitch",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "hulu",
+"name": "Hulu",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "disney",
+"name": "Disney+",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "paramount",
+"name": "Paramount+",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "crunchyroll",
+"name": "Crunchyroll",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "sony-liv",
+"name": "Sony LIV",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "gaana",
+"name": "Gaana",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "jiosaavn",
+"name": "JioSaavn",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "amc-theatres",
+"name": "AMC Theatres",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "regal-cinemas",
+"name": "Regal Cinemas",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "fandango",
+"name": "Fandango",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "gamestop",
+"name": "GameStop",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "minecraft",
+"name": "Minecraft",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "fortnite",
+"name": "Fortnite",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "audible",
+"name": "Audible",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "kindle",
+"name": "Kindle",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "youtube-premium",
+"name": "YouTube Premium",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "tinder",
+"name": "Tinder",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "deezer",
+"name": "Deezer",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "tidal",
+"name": "Tidal",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "siriusxm",
+"name": "SiriusXM",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "meta-quest",
+"name": "Meta Quest",
+"category": "Entertainment",
+"source": "zip"
+},
+{
+"slug": "pepperfry",
+"name": "Pepperfry",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "urban-ladder",
+"name": "Urban Ladder",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "prestige-smart-kitchen",
+"name": "Prestige Smart Kitchen",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "milton",
+"name": "Milton",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "nilkamal-home",
+"name": "Nilkamal Home",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "danube-buildmart",
+"name": "Danube BuildMart",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "rentomojo",
+"name": "RentoMojo",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "home-centre",
+"name": "Home Centre",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "ikea",
+"name": "IKEA",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "the-home-depot",
+"name": "The Home Depot",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "lowes",
+"name": "Lowe's",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "ace-hardware",
+"name": "Ace Hardware",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "crate-and-barrel",
+"name": "Crate and Barrel",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "pottery-barn",
+"name": "Pottery Barn",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "williams-sonoma",
+"name": "Williams Sonoma",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "bed-bath-and-beyond",
+"name": "Bed Bath and Beyond",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "west-elm",
+"name": "West Elm",
+"category": "Home",
+"source": "zip"
+},
+{
+"slug": "paytm",
+"name": "Paytm",
+"category": "Shopping",
+"source": "generated"
+},
+{
+"slug": "phonepe",
+"name": "PhonePe",
+"category": "Shopping",
+"source": "generated"
+},
+{
+"slug": "lenskart",
+"name": "Lenskart",
+"category": "Shopping",
+"source": "generated"
+},
+{
+"slug": "snapdeal",
+"name": "Snapdeal",
+"category": "Shopping",
+"source": "generated"
+},
+{
+"slug": "meesho",
+"name": "Meesho",
+"category": "Shopping",
+"source": "generated"
+},
+{
+"slug": "dominos-pizza",
+"name": "Domino's Pizza",
+"category": "Food",
+"source": "generated"
+},
+{
+"slug": "haldirams",
+"name": "Haldiram's",
+"category": "Food",
+"source": "generated"
+},
+{
+"slug": "swiggy-instamart",
+"name": "Swiggy Instamart",
+"category": "Food",
+"source": "generated"
+},
+{
+"slug": "eatsure",
+"name": "EatSure",
+"category": "Food",
+"source": "generated"
+},
+{
+"slug": "behrouz-biryani",
+"name": "Behrouz Biryani",
+"category": "Food",
+"source": "generated"
+},
+{
+"slug": "faasos",
+"name": "Faasos",
+"category": "Food",
+"source": "generated"
+},
+{
+"slug": "disney-hotstar",
+"name": "Disney+ Hotstar",
+"category": "Entertainment",
+"source": "generated"
+},
+{
+"slug": "sonyliv",
+"name": "SonyLIV",
+"category": "Entertainment",
+"source": "generated"
+},
+{
+"slug": "jiocinema",
+"name": "JioCinema",
+"category": "Entertainment",
+"source": "generated"
+},
+{
+"slug": "playstation-store",
+"name": "PlayStation Store",
+"category": "Entertainment",
+"source": "generated"
+},
+{
+"slug": "apple-itunes",
+"name": "Apple iTunes",
+"category": "Entertainment",
+"source": "generated"
+},
+{
+"slug": "prime-video",
+"name": "Prime Video",
+"category": "Entertainment",
+"source": "generated"
+},
+{
+"slug": "ola",
+"name": "Ola",
+"category": "Travel",
+"source": "generated"
+},
+{
+"slug": "redbus",
+"name": "redBus",
+"category": "Travel",
+"source": "generated"
+},
+{
+"slug": "irctc",
+"name": "IRCTC",
+"category": "Travel",
+"source": "generated"
+},
+{
+"slug": "oyo",
+"name": "OYO",
+"category": "Travel",
+"source": "generated"
+}
+]

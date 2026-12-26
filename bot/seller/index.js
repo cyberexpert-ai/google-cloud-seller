@@ -68,6 +68,7 @@ function createBot() {
       return ctx.reply(r.ok ? '✅ Your account is linked! Everything is now connected.' : `⚠️ ${r.error}`, r.ok ? await mainMenu() : undefined);
     }
     const u = await common.linkedUser(ctx);
+    await util.sendLogo(ctx);
     if (u) return ctx.reply(`${await db.getSetting('bot_welcome_message', 'Welcome to FINZO CLOUD.')}\n👋 Welcome back, ${u.full_name}!`, await mainMenu());
     return offerRegistration(ctx);
   });

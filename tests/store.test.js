@@ -6,13 +6,15 @@ test('denominations are cleaned, de-duplicated and sorted', () => {
   const s = require('../backend/services/giftStore');
   assert.deepStrictEqual(s.cleanDenoms('1,000, 500 ; 500 ₹2,000 abc -5 0'), [500, 1000, 2000]);
   assert.deepStrictEqual(s.cleanDenoms([2500, '1500', 'x']), [1500, 2500]);
-  assert.strictEqual(s.DEFAULT_DENOMS.length, 14);
-  assert.strictEqual(s.DEFAULT_DENOMS[0], 500); assert.strictEqual(s.DEFAULT_DENOMS[13], 50000);
+  assert.deepStrictEqual(s.DEFAULT_DENOMS, [500, 1000, 2000, 5000, 10000, 20000, 25000, 50000]);
 });
-test('picture path follows <folder>/<FOLDER>-<value>.<ext>', () => {
-  const s = require('../backend/services/giftStore');
-  assert.strictEqual(s.imageUrl({ slug: 'ajio', image_ext: 'png' }, 500), '/gift-card-images/ajio/AJIO-500.png');
-  assert.strictEqual(s.imageUrl({ slug: 'google-play', image_ext: 'webp' }, 50000), '/gift-card-images/google-play/GOOGLE-PLAY-50000.webp');
+test('one picture per brand, shared by every variant; all catalogue images are 1200x400', () => {
+  const s = require('../backend/services/giftStore'); const fs = require('fs'); const path = require('path');
+  assert.strictEqual(s.imageUrl({ slug: 'ajio', image_ext: 'png' }), '/gift-card-images/ajio.png');
+  const cat = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'database', 'seed', 'gift_brands.json'), 'utf8'));
+  assert.ok(cat.length >= 300, `catalogue ${cat.length}`);
+  assert.strictEqual(new Set(cat.map((c) => c.slug)).size, cat.length);
+  for (const c of cat) { assert.match(c.slug, /^[a-z0-9-]{2,40}$/); const f = path.join(__dirname, '..', 'gift-card-images', `${c.slug}.png`); assert.ok(fs.existsSync(f), `missing ${f}`); const z = s.imageSize(f); assert.deepStrictEqual(z, { w: 1200, h: 400 }, c.slug); }
 });
 test('section library holds more than 4000 sections over separate topic pages', () => {
   const l = require('../backend/services/sectionLibrary');
@@ -34,16 +36,18 @@ test('SEO templates: sanitising and rendering', () => {
   assert.strictEqual(t.BUILTIN.length, 10);
 });
 
-test('every public page gets a .php address and links are rewritten', () => {
+test('every public page has a separate clean address (no .php) and old .php addresses map to it', () => {
   const u = require('../backend/services/siteUrls');
-  assert.strictEqual(u.legalHref('privacy'), '/privacy-policy.php');
-  assert.strictEqual(u.legalHref('terms'), '/terms-and-conditions.php');
-  assert.strictEqual(u.legalHref('security'), '/security-policy.php'); // does not clash with /security.php
-  assert.strictEqual(u.legalHref('gst-tax'), '/gst-tax.php');
+  assert.strictEqual(u.legalHref('privacy'), '/privacy-policy');
+  assert.strictEqual(u.legalHref('terms'), '/terms-and-conditions');
+  assert.strictEqual(u.legalHref('security'), '/security-policy'); // does not clash with /security
+  assert.strictEqual(u.legalHref('gst-tax'), '/gst-tax');
   assert.strictEqual(u.legalSlug('privacy-policy'), 'privacy'); assert.strictEqual(u.legalSlug('gst-tax'), 'gst-tax');
-  assert.strictEqual(u.mapPath('/pricing'), '/pricing.php'); assert.strictEqual(u.mapPath('/'), '/');
-  assert.strictEqual(u.mapPath('/explore/selling'), '/explore-selling.php'); assert.strictEqual(u.mapPath('/blog/hello'), '/post-hello.php'); assert.strictEqual(u.mapPath('/p/my-page'), '/my-page.php');
+  assert.strictEqual(u.mapPath('/pricing'), '/pricing'); assert.strictEqual(u.mapPath('/'), '/');
+  assert.strictEqual(u.mapPath('/explore/selling'), '/explore-selling'); assert.strictEqual(u.mapPath('/blog/hello'), '/post-hello'); assert.strictEqual(u.mapPath('/p/my-page'), '/my-page');
   assert.strictEqual(u.mapPath('/app'), null);
-  const out = u.phpify('<a href="/faq">x</a><a href="/legal/privacy#a">y</a><a href="/app#/login">z</a><a href="https://x.com/faq">w</a><a href="/">h</a>');
-  assert.strictEqual(out, '<a href="/faq.php">x</a><a href="/privacy-policy.php#a">y</a><a href="/app#/login">z</a><a href="https://x.com/faq">w</a><a href="/">h</a>');
+  assert.strictEqual(u.stripPhp('/pricing.php'), '/pricing'); assert.strictEqual(u.stripPhp('/index.php'), '/'); assert.strictEqual(u.stripPhp('/privacy-policy'), '/privacy-policy');
+  const out = u.phpify('<a href="/faq.php">x</a><a href="/legal/privacy#a">y</a><a href="/app#/login">z</a><a href="https://x.com/faq">w</a><a href="/">h</a>');
+  assert.ok(!/\.php/.test(out), out);
+  assert.strictEqual(out, '<a href="/faq">x</a><a href="/privacy-policy#a">y</a><a href="/app#/login">z</a><a href="https://x.com/faq">w</a><a href="/">h</a>');
 });

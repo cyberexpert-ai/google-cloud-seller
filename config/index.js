@@ -31,6 +31,15 @@ module.exports = {
     host: env.EMAIL_HOST, port: parseInt(env.EMAIL_PORT || '587', 10),
     user: env.EMAIL_USER, pass: env.EMAIL_PASSWORD, from: env.EMAIL_FROM || 'FINZO CLOUD <no-reply@localhost>',
   },
+  whatsapp: { // optional: the feature stays hidden everywhere unless token + phone number id + verify token are all set
+    token: env.WHATSAPP_TOKEN || '',
+    phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID || '',
+    verifyToken: env.WHATSAPP_VERIFY_TOKEN || '',
+    appSecret: env.WHATSAPP_APP_SECRET || '',
+    number: (env.WHATSAPP_BUSINESS_NUMBER || '').replace(/\D/g, ''), // shown to users as a wa.me link
+    graphVersion: env.WHATSAPP_GRAPH_VERSION || 'v21.0',
+  },
+  gemini: { key: env.GEMINI_API_KEY || '', model: env.GEMINI_MODEL || 'gemini-2.5-flash' },
   storageDir: env.STORAGE_DIR || require('path').join(__dirname, '..', 'storage'),
   runBotsInWeb: env.RUN_BOTS_IN_WEB !== 'false',
 };

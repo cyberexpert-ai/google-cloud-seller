@@ -14,7 +14,12 @@ CREATE TABLE IF NOT EXISTS gift_brands (
 ALTER TABLE gift_cards ADD COLUMN IF NOT EXISTS image_url text;
 ALTER TABLE gift_cards ADD COLUMN IF NOT EXISTS managed   boolean NOT NULL DEFAULT false;
 ALTER TABLE gift_cards ADD COLUMN IF NOT EXISTS brand_id  uuid REFERENCES gift_brands(id) ON DELETE SET NULL;
-CREATE UNIQUE INDEX IF NOT EXISTS gift_cards_managed_uq ON gift_cards (brand_id, price) WHERE managed;
+-- (release 1.8 replaces this index; it is only created while the 1.8 column does not exist yet, so re-running this file stays safe)
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='gift_cards' AND column_name='is_custom') THEN
+    CREATE UNIQUE INDEX IF NOT EXISTS gift_cards_managed_uq ON gift_cards (brand_id, price) WHERE managed;
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS seo_templates (
   id          text PRIMARY KEY CHECK (id ~ '^[a-z0-9-]{2,40}$'),

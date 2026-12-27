@@ -41,7 +41,9 @@ async function inject(html) {
     const m = await brandMarquee(); const cc = await channelCards();
     html = html.replace('{{BRAND_MARQUEE_2}}', m.html[1]).replace('{{BRAND_MARQUEE}}', m.html[0]).replace(/\{\{BRAND_COUNT\}\}/g, m.count ? `${m.count}+` : 'Many').replace('{{CHANNEL_CARDS}}', cc);
   }
-  return U.phpify(brand.apply(html, b.name).replace(/\{\{LOGO\}\}/g, b.logo).replace(/\{\{FAVICON\}\}/g, b.favicon).replace(/\{\{NAME\}\}/g, escHtml(b.name)).replace(/\{\{TOPIC_LINKS\}\}/g, lib.TOPICS.map((t) => `<a href="/explore/${t.slug}">${escHtml(t.name)}</a>`).join('')).replace(/\{\{TOPIC_TOTAL\}\}/g, lib.total().toLocaleString('en-IN')).replace(/\{\{OG\}\}/g, b.ogImage));
+  await require('../services/siteShell').warm();
+  if (html.includes('{{EXPLORE_BLOCKS}}')) { const lb = await require('../services/landingBlocks').get(b.name); html = html.replace('{{EXPLORE_BLOCKS}}', lb.blocks).replace(/\{\{EXPLORE_COUNT\}\}/g, String(lb.count)).replace(/\{\{EXPLORE_CARDS\}\}/g, String(lb.cards)); }
+  return U.phpify(brand.apply(html, b.name).replace(/\{\{FOOT_CREDITS\}\}/g, require('../services/siteShell').credits()).replace(/\{\{LOGO\}\}/g, b.logo).replace(/\{\{FAVICON\}\}/g, b.favicon).replace(/\{\{NAME\}\}/g, escHtml(b.name)).replace(/\{\{TOPIC_LINKS\}\}/g, lib.TOPICS.map((t) => `<a href="/explore/${t.slug}">${escHtml(t.name)}</a>`).join('')).replace(/\{\{TOPIC_TOTAL\}\}/g, lib.total().toLocaleString('en-IN')).replace(/\{\{OG\}\}/g, b.ogImage));
 }
 
 for (const [route, file] of Object.entries(SITE_PAGES)) {
@@ -56,7 +58,7 @@ router.get('/app', wrap(async (_req, res) => { res.set('Cache-Control', 'no-cach
 const shell = (title, inner, b) => U.phpify(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escHtml(title)} · ${escHtml(b.name)}</title><link rel="icon" href="${escHtml(b.favicon)}"><link rel="stylesheet" href="/css/landing.css"><link rel="stylesheet" href="/css/legal.css"><link rel="stylesheet" href="/css/seo.css"><link rel="stylesheet" href="/css/motion.css"></head>
 <body class="legal"><header class="lg-top"><a class="lg-brand" href="/"><img src="${escHtml(b.logo)}" width="28" height="28" alt="">${escHtml(b.name)}</a><nav><a href="/legal">All policies</a><a href="/app#/login" class="lg-btn">Login</a></nav></header>
-<main class="lg-main">${inner}</main><footer class="lg-foot">© ${new Date().getFullYear()} ${escHtml(b.name)} · <a href="/">Home</a> · <a href="/legal">Legal</a></footer><script src="/js/cookie-consent.js"></script><script src="/js/assistant.js" defer></script><script src="/js/motion.js"></script></body></html>`);
+<main class="lg-main">${inner}</main><footer class="lg-foot">© ${new Date().getFullYear()} ${escHtml(b.name)} · <a href="/">Home</a> · <a href="/legal">Legal</a><div class="credits">${require('../services/siteShell').credits()}</div></footer><script src="/js/cookie-consent.js"></script><script src="/js/chatwidget.js" defer></script><script src="/js/motion.js"></script></body></html>`);
 
 router.get('/legal', wrap(async (_req, res) => {
   const b = await brand.get();
@@ -84,7 +86,7 @@ const seoShell0 = (p, inner, b, canonical) => {
 ${canonical ? `<link rel="canonical" href="${escHtml(canonical)}">` : ''}<meta property="og:type" content="article"><meta property="og:title" content="${escHtml(title)}"><meta property="og:description" content="${escHtml(desc)}"><meta property="og:image" content="${escHtml(ogImg)}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${escHtml(b.favicon)}"><link rel="stylesheet" href="/css/landing.css"><link rel="stylesheet" href="/css/legal.css"><link rel="stylesheet" href="/css/seo.css"><link rel="stylesheet" href="/css/motion.css"></head>
 <body class="legal"><header class="lg-top"><a class="lg-brand" href="/"><img src="${escHtml(b.logo)}" width="28" height="28" alt="">${escHtml(b.name)}</a><nav><a href="/blog">Blog</a><a href="/winners">Winners</a><a href="/app#/login" class="lg-btn">Login</a></nav></header>
-<main class="lg-main">${inner}</main><footer class="lg-foot">&copy; ${new Date().getFullYear()} ${escHtml(b.name)} &middot; <a href="/">Home</a> &middot; <a href="/blog">Blog</a> &middot; <a href="/legal">Legal</a></footer><script src="/js/cookie-consent.js"></script><script src="/js/assistant.js" defer></script><script src="/js/motion.js"></script></body></html>`;
+<main class="lg-main">${inner}</main><footer class="lg-foot">&copy; ${new Date().getFullYear()} ${escHtml(b.name)} &middot; <a href="/">Home</a> &middot; <a href="/blog">Blog</a> &middot; <a href="/legal">Legal</a><div class="credits">${require('../services/siteShell').credits()}</div></footer><script src="/js/cookie-consent.js"></script><script src="/js/chatwidget.js" defer></script><script src="/js/motion.js"></script></body></html>`;
 };
 router.get('/blog', wrap(async (_req, res) => {
   const b = await brand.get();
@@ -144,6 +146,7 @@ const exploreHandler = (0, wrap(async (req, res) => {
 router.get('/sitemap.xml', wrap(async (_req, res) => {
   const u = base(); const urls = [['/', 1.0], ['/how-it-works', 0.9], ['/pricing', 0.9], ['/features', 0.9], ['/telegram', 0.7], ['/security', 0.7], ['/faq', 0.7], ['/contact', 0.6], ['/blog', 0.8], ['/winners', 0.5], ['/legal', 0.4], ['/explore', 0.6]];
   lib.TOPICS.forEach((t) => urls.push([U.exploreHref(t.slug), 0.6]));
+  (await require('./pages2').urlsForSitemap().catch(() => [])).forEach((x) => urls.push(x));
   (await db.query(`SELECT slug FROM legal_pages WHERE published`)).rows.forEach((r) => urls.push([U.legalHref(r.slug), 0.3]));
   (await db.query(`SELECT kind,slug,updated_at FROM cms_pages WHERE status='published'`)).rows.forEach((r) => urls.push([r.kind === 'blog' ? U.postHref(r.slug) : U.seoHref(r.slug), 0.7, r.updated_at]));
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(([p, pr, d]) => `<url><loc>${escHtml(u + p)}</loc>${d ? `<lastmod>${new Date(d).toISOString()}</lastmod>` : ''}<priority>${pr}</priority></url>`).join('')}</urlset>`);

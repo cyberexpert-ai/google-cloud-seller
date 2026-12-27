@@ -1,10 +1,7 @@
 # Gift card pictures
 
-ONE picture per brand, 1200 x 400 pixels, shared by every value of that brand:
+One picture per brand: `gift-card-images/<brand-id>.png`, exactly 1200 x 400 px, shared by every amount of that brand.
 
-    gift-card-images/<brand-id>.png        (example: gift-card-images/myntra.png)
-
-- `<brand-id>` is the lowercase id shown in Admin > Finance > Gift Card Store (letters, numbers, hyphens).
-- This folder already holds 325 pictures (304 from your zip + 21 generated "promotional mockup" pictures).
-- To change a picture without touching GitHub: Admin > Gift Card Store > Edit brand > Upload (PNG or JPEG, exactly 1200 x 400).
-- A missing picture is replaced by a plain drawn card.
+Since 1.9 every picture uses the same card style: the brand's colour as the card, a contrasting ribbon with a bow, the brand name and "GIFT CARD".
+Colours are approximations of each brand's public palette. Replace any picture in Admin > Gift Card Store > Edit brand > Photo
+(PNG or JPEG, exactly 1200 x 400 px), or drop a file with the same name here and redeploy.

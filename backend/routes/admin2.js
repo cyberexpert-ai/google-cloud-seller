@@ -31,7 +31,7 @@ router.get('/app-settings', requireAdmin('read'), wrap(async (_req, res) => {
   const sounds = Object.fromEntries((await db.query('SELECT event_key,file_path FROM sound_assets')).rows.map((r) => [r.event_key, `/media/${r.file_path}`]));
   const gst = await features.gstSettings();
   res.json({
-    site_name: await db.getSetting('site_name', 'FINZO CLOUD'), company_name: await db.getSetting('company_name', ''),
+    site_name: await db.getSetting('site_name', 'ZOVO Seller'), company_name: await db.getSetting('company_name', ''),
     gst_percent: gst.percent, gst_on_withdrawal: gst.onWithdrawal, gst_on_giftcard: gst.onGiftCard, fees: await features.feeConfig(),
     features: await features.getFeatures(), feature_labels: features.FEATURE_LABELS,
     supported_payment_methods: await db.getSetting('supported_payment_methods', ['bank', 'upi']),

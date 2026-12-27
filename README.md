@@ -1,4 +1,4 @@
-# FINZO CLOUD
+# ZOVO Seller
 
 Cloud selling platform: responsive website + Telegram Mini App + Seller Bot + Support Bot + Admin dashboard, all on **one** Node/Express backend and **one** PostgreSQL database.
 
@@ -55,7 +55,7 @@ Scripts: `npm run check` (syntax), `npm test` (unit; integration auto-skips with
 - Mandatory channels: make the Seller Bot an **administrator** of each channel, then add it in Admin → Mandatory Channels (`@username` or `-100…` id).
 
 ## Deploy on Render
-1. `git init && git add . && git commit -m "FINZO CLOUD" && git branch -M main && git remote add origin <your-repo> && git push -u origin main` (`.env` is git-ignored).
+1. `git init && git add . && git commit -m "ZOVO Seller" && git branch -M main && git remote add origin <your-repo> && git push -u origin main` (`.env` is git-ignored).
 2. Render → New → **Blueprint** → pick the repo. `render.yaml` creates: PostgreSQL (`finzo-cloud-db`), the **web** service (website, API, admin, both bots in webhook mode, 10 GB disk at `/var/data`, `/health` check) and the **worker** (job queue).
 3. Fill the `sync: false` variables on both services (tokens, `WEBSITE_URL` = your `https://….onrender.com`, `API_BASE_URL`, `DATA_ENCRYPTION_KEY`, email vars).
 4. Deploy. The container runs migrations + seed, then starts; webhooks are registered automatically with your secret. Run `npm run create-admin` once in the Render shell, then log in at `/superadmin/`.

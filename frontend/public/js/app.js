@@ -1,5 +1,5 @@
 'use strict';
-// FINZO CLOUD web app + Telegram Mini App (same code). Hash-router SPA, no secrets in this file.
+// ZOVO Seller web app + Telegram Mini App (same code). Hash-router SPA, no secrets in this file.
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const S = { user: null, csrf: null, telegram: null };
@@ -34,7 +34,7 @@ const PUBLIC = new Set(['home', 'login', 'register', 'forgot', 'reset', 'privacy
 function parseHash() { const h = location.hash.replace(/^#\/?/, ''); const [p, q] = h.split('?'); const [page, ...rest] = (p || 'home').split('/'); return { page: page || 'home', arg: rest.join('/'), q: new URLSearchParams(q || '') }; }
 
 function shell(active, html) {
-  return `<div class="app"><nav class="side" id="side"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">FINZO CLOUD</div>
+  return `<div class="app"><nav class="side" id="side"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">ZOVO Seller</div>
   ${MENU.map(([g, items]) => `<div class="grp">${g}</div>${items.map(([k, l, ic]) => `<a href="#/${k}" class="${k === active ? 'on' : ''}">${icon(IC[ic])}${l}</a>`).join('')}`).join('')}</nav>
   <div class="main"><div class="top"><button class="burger" id="burger" aria-label="Menu">${icon('<path d="M3 6h18M3 12h18M3 18h18"/>')}</button><b>${esc(S.user.full_name)}</b><span style="position:relative;flex:1;max-width:320px;margin:0 12px"><input id="gs" placeholder="Search listings, tickets, transactions" style="margin:0"><div id="gsr" class="card" style="display:none;position:absolute;left:0;right:0;top:46px;z-index:30"></div></span>
   <button class="sec" id="theme">Theme</button></div><div class="content" id="view">${html}</div></div></div>
@@ -46,19 +46,19 @@ function bindShell() {
   const gs = $('#gs'); if (gs) gs.onkeydown = async (e) => { if (e.key !== 'Enter') return; const q = gs.value.trim(); const box = $('#gsr'); if (q.length < 2) { box.style.display = 'none'; return; } try { const r = await api('/search?q=' + encodeURIComponent(q)); box.innerHTML = [...r.listings.map((x) => `<div><a href="#/listing/${x.id}">${esc(x.listing_code)}</a> ${esc(x.service_name)} ${badge(x.status)}</div>`), ...r.tickets.map((x) => `<div><a href="#/ticket/${esc(x.ticket_code)}">${esc(x.ticket_code)}</a> ${esc(x.subject)}</div>`), ...r.transactions.map((x) => `<div>${esc(x.txn_code)} ${esc(x.type)} ${money(x.amount)}</div>`)].join('') || 'No results'; box.style.display = 'block'; box.onclick = () => { box.style.display = 'none'; }; } catch (err) { /* ignore */ } };
   const t = $('#theme'); if (t) t.onclick = () => { const d = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = d; try { localStorage.setItem('theme', d); } catch {} };
 }
-function authPage(title, body) { return `<div class="auth"><div class="card"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">FINZO CLOUD</div><h1>${title}</h1>${body}</div></div>`; }
+function authPage(title, body) { return `<div class="auth"><div class="card"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">ZOVO Seller</div><h1>${title}</h1>${body}</div></div>`; }
 const field = (id, label, type = 'text', extra = '') => `<label for="${id}">${label}</label><input id="${id}" name="${id}" type="${type}" ${extra}>`;
 const val = (id) => $('#' + id).value;
 function showErr(e) { const el = $('#err'); if (el) el.textContent = e.message; else alert(e.message); }
 
 const R = {};
-R.home = () => `<div class="auth" style="max-width:640px"><div class="card"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">FINZO CLOUD</div><h1>Sell authorised cloud services, get paid.</h1><p>Submit a screenshot and your details for services you are authorised to offer, see your price instantly, and withdraw to bank or UPI.</p><div class="row"><a class="btn" href="#/register">Create account</a><a class="btn sec" style="background:var(--bg);color:var(--tx)" href="#/login">Login</a></div><p><a href="#/privacy">Privacy</a> · <a href="#/terms">Terms</a></p></div></div>`;
+R.home = () => `<div class="auth" style="max-width:640px"><div class="card"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">ZOVO Seller</div><h1>Sell authorised cloud services, get paid.</h1><p>Submit a screenshot and your details for services you are authorised to offer, see your price instantly, and withdraw to bank or UPI.</p><div class="row"><a class="btn" href="#/register">Create account</a><a class="btn sec" style="background:var(--bg);color:var(--tx)" href="#/login">Login</a></div><p><a href="#/privacy">Privacy</a> · <a href="#/terms">Terms</a></p></div></div>`;
 R.login = () => authPage('Login', `<form id="f">${field('email', 'Email', 'email', 'required autocomplete="email"')}${field('password', 'Password', 'password', 'required autocomplete="current-password"')}<div id="err" class="err"></div><button>Login</button></form><p><a href="#/forgot">Forgot password?</a> · <a href="#/register">Register</a></p>`);
 R.register = (a, q) => authPage('Create account', `<form id="f">${field('fullName', 'Full name', 'text', 'required')}${field('email', 'Email', 'email', 'required')}${field('password', 'Password', 'password', 'required minlength=8')}${field('confirmPassword', 'Confirm password', 'password', 'required')}${field('ref', 'Referral code (optional)', 'text', `value="${esc(q.get('ref') || '')}"`)}<div id="err" class="err"></div><button>Register</button></form><p><a href="#/login">Already registered?</a></p>`);
 R.forgot = () => authPage('Forgot password', `<form id="f">${field('email', 'Email', 'email', 'required')}<div id="err" class="err"></div><button>Send reset link</button></form>`);
 R.reset = (a, q) => authPage('Reset password', `<form id="f"><input type="hidden" id="token" value="${esc(q.get('token') || '')}">${field('password', 'New password', 'password', 'required')}${field('confirmPassword', 'Confirm', 'password', 'required')}<div id="err" class="err"></div><button>Reset</button></form>`);
-R.privacy = () => authPage('Privacy Policy', '<p>FINZO CLOUD stores your name, email, hashed password, payout details (encrypted), listings and support history to run the service. We never ask for or store account passwords, OTPs or authentication keys. Contact support to request data deletion.</p><a href="#/home">Back</a>');
-R.terms = () => authPage('Terms and Conditions', '<p>You may only submit services you are authorised to offer. Never share passwords, OTPs or keys of any account. Fraudulent or duplicate submissions lead to suspension. Prices are set by FINZO CLOUD rules shown before submission.</p><a href="#/home">Back</a>');
+R.privacy = () => authPage('Privacy Policy', '<p>ZOVO Seller stores your name, email, hashed password, payout details (encrypted), listings and support history to run the service. We never ask for or store account passwords, OTPs or authentication keys. Contact support to request data deletion.</p><a href="#/home">Back</a>');
+R.terms = () => authPage('Terms and Conditions', '<p>You may only submit services you are authorised to offer. Never share passwords, OTPs or keys of any account. Fraudulent or duplicate submissions lead to suspension. Prices are set by ZOVO Seller rules shown before submission.</p><a href="#/home">Back</a>');
 
 const H = {}; // handlers bound after render
 H.login = () => $('#f').onsubmit = async (e) => { e.preventDefault(); try { const r = await api('/auth/login', { method: 'POST', body: { email: val('email'), password: val('password') } }); S.csrf = r.csrf; await boot(); location.hash = '#/dashboard'; } catch (x) { showErr(x); } };
@@ -125,7 +125,7 @@ P.sell.bind = () => {
       box.innerHTML = `<h2>Service category & creation date</h2><label>Category</label><select id="category">${cats.map((c) => `<option value="${esc(c.category_code)}" ${w.category === c.category_code ? 'selected' : ''}>${esc(c.category_name)}</option>`).join('')}</select>${field('serviceDate', 'Account / service creation date (if applicable)', 'date', `value="${esc(w.date || '')}"`)}<label>Description (optional)</label><textarea id="description" rows="3" maxlength="1000">${esc(w.description || '')}</textarea>${nav()}`;
       bindNav(async () => { w.category = val('category'); w.date = val('serviceDate'); w.description = val('description'); try { w.quote = await api(`/quote?category=${encodeURIComponent(w.category)}&date=${encodeURIComponent(w.date)}`); } catch (e) { return err(e.message); } if (!w.quote.eligible) return err('Not eligible: ' + w.quote.reason); go(6); });
     } else if (w.step === 6) {
-      box.innerHTML = `<h2>Calculated price</h2><p style="font-size:1.6rem"><b>${money(w.quote.price)}</b></p><p>${w.quote.snapshot.promo_applied ? 'Promotional pricing applied. ' : ''}Calculated from FINZO CLOUD pricing rules.</p>${nav()}`;
+      box.innerHTML = `<h2>Calculated price</h2><p style="font-size:1.6rem"><b>${money(w.quote.price)}</b></p><p>${w.quote.snapshot.promo_applied ? 'Promotional pricing applied. ' : ''}Calculated from ZOVO Seller pricing rules.</p>${nav()}`;
       bindNav(() => go(7));
     } else {
       const rules = (w.quote.snapshot.eligibility_rules || []);

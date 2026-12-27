@@ -6,7 +6,7 @@
   const fd = (o) => { const f = new FormData(); Object.entries(o).forEach(([k, v]) => { if (v !== undefined && v !== null) f.append(k, v); }); return f; };
   const chk = (id, on) => `<label class="row" style="gap:8px"><input type="checkbox" id="${id}" ${on ? 'checked' : ''} style="width:auto"> <span>`;
   const fail = (e) => alert(e.message || 'Failed');
-  let SITE = 'FINZO CLOUD';
+  let SITE = 'ZOVO Seller';
 
   // ---- menu ----
   const add = (group, items) => { const g = MENU.find((m) => m[0] === group); if (g) g[1].push(...items); else MENU.push([group, items]); };
@@ -15,7 +15,7 @@
   add('FINANCE', [['giftcards', 'Gift Cards'], ['giftorders', 'Gift Card Orders']]);
   add('CONTENT', [['legal', 'Legal Pages']]);
   fetch('/api/public/config').then((r) => r.json()).then((c) => { if (c.brand && c.brand.name) SITE = c.brand.name; document.title = `${SITE} Admin`; }).catch(() => {});
-  const _shell = shell; shell = function (a, h) { return _shell(a, h).replace('FINZO CLOUD Admin', `${esc(SITE)} Admin`); }; // eslint-disable-line no-global-assign
+  const _shell = shell; shell = function (a, h) { return _shell(a, h).replace('ZOVO Seller Admin', `${esc(SITE)} Admin`); }; // eslint-disable-line no-global-assign
 
   // ---- branding / GST / switches ----
   V.brandset = async () => {

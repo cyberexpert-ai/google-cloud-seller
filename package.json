@@ -2,7 +2,7 @@
   "name": "finzo-cloud",
   "version": "1.1.0",
   "private": true,
-  "description": "FINZO CLOUD marketplace: website, Telegram Mini App, seller bot, support bot, admin dashboard",
+  "description": "ZOVO Seller marketplace: website, Telegram Mini App, seller bot, support bot, admin dashboard",
   "main": "backend/server.js",
   "engines": {
     "node": ">=20"

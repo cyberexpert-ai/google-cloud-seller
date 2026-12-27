@@ -7,7 +7,7 @@ const assert = require('node:assert');
 const URL = process.env.TEST_DATABASE_URL;
 const skip = !URL && 'TEST_DATABASE_URL not set';
 
-test('FINZO CLOUD integration', { skip }, async (t) => {
+test('ZOVO Seller integration', { skip }, async (t) => {
   process.env.DATABASE_URL = URL; process.env.DATABASE_SSL = 'false';
   process.env.DATA_ENCRYPTION_KEY = 'a'.repeat(64);
   process.env.STORAGE_DIR = require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'finzo-it-'));

@@ -9,3 +9,21 @@
   }
   var tick = false; window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; tl(); }); } }, { passive: true }); window.addEventListener('resize', tl); tl();
 })();
+
+// 1.9: load the remaining explore sections while the visitor scrolls.
+(() => {
+  const s = document.getElementById('xmore'); if (!s || !('IntersectionObserver' in window)) return;
+  let busy = false; let next = 1;
+  const io = new IntersectionObserver(async (es) => {
+    if (!es[0].isIntersecting || busy || !next) return; busy = true;
+    try {
+      const r = await fetch('/api/public/landing-blocks?page=' + next); const j = await r.json();
+      const t = document.createElement('div'); t.innerHTML = j.html;
+      const reveal = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } }), { threshold: .05 });
+      [...t.children].forEach((c) => { s.parentNode.insertBefore(c, s); reveal.observe(c); });
+      next = j.next; if (!next) { io.disconnect(); s.remove(); }
+    } catch { /* try again on the next scroll */ }
+    busy = false;
+  }, { rootMargin: '800px' });
+  io.observe(s);
+})();

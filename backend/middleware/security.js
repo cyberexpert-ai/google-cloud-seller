@@ -7,11 +7,11 @@ const helmetMw = helmet({
   contentSecurityPolicy: {
     useDefaults: true,
     directives: {
-      'script-src': ["'self'", 'https://telegram.org', 'https://www.gstatic.com', 'https://apis.google.com'],
+      'script-src': ["'self'", 'https://telegram.org', 'https://www.gstatic.com', 'https://apis.google.com', 'https://www.google.com', 'https://www.recaptcha.net'],
       'img-src': ["'self'", 'data:', 'blob:', 'https://*.googleusercontent.com'],
       'media-src': ["'self'", 'blob:', 'data:'],
-      'frame-src': ["'self'", 'https://*.firebaseapp.com', 'https://accounts.google.com'],
-      'connect-src': ["'self'", 'ws:', 'wss:', 'https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com', 'https://www.googleapis.com', 'https://firebaseinstallations.googleapis.com'],
+      'frame-src': ["'self'", 'https://*.firebaseapp.com', 'https://accounts.google.com', 'https://www.google.com', 'https://www.recaptcha.net'],
+      'connect-src': ["'self'", 'ws:', 'wss:', 'https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com', 'https://www.googleapis.com', 'https://firebaseinstallations.googleapis.com', 'https://www.google.com', 'https://www.recaptcha.net'],
       'frame-ancestors': ["'self'", 'https://web.telegram.org', 'https://*.telegram.org'],
     },
   },
@@ -47,7 +47,7 @@ function dedupe(req, res, next) {
 function errorHandler(err, req, res, _next) {
   const status = err.status || (err.code === 'LIMIT_FILE_SIZE' ? 413 : 500);
   if (status >= 500) console.error(err);
-  res.status(status).json({ error: status >= 500 ? 'Internal error' : err.message });
+  res.status(status).json({ error: status >= 500 ? 'Internal error' : err.message, ...(err.apiCode ? { code: err.apiCode } : {}) });
 }
 
 module.exports = { helmetMw, apiLimiter, authLimiter, csrf, dedupe, errorHandler };

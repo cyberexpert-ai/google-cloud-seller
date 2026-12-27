@@ -2,7 +2,8 @@
 // One place for the website/bot name. Change "site_name" in the admin panel and every page, bot message and email follows.
 const db = require('../db');
 
-const DEFAULT = 'FINZO CLOUD';
+const DEFAULT = 'ZOVO Seller';
+const LEGACY = ['FINZO CLOUD', 'Finzo Cloud'];
 let cache = { at: 0, v: null };
 
 const titleCase = (s) => String(s).toLowerCase().replace(/(^|\s)(\S)/g, (_m, a, b) => a + b.toUpperCase());
@@ -24,8 +25,9 @@ const invalidate = () => { cache = { at: 0, v: null }; };
 
 /** Replace the built-in brand text with the configured name (case-insensitive: FINZO CLOUD / Finzo Cloud). */
 function apply(text, name) {
-  if (text == null || !name || name === DEFAULT) return text;
-  return String(text).replace(/FINZO CLOUD/g, name).replace(/Finzo Cloud/g, name);
+  if (text == null || !name) return text;
+  let t = String(text); for (const l of LEGACY) t = t.split(l).join(name);
+  return name === DEFAULT ? t : t.split(DEFAULT).join(name);
 }
 async function applyAsync(text) { return apply(text, (await get()).name); }
 

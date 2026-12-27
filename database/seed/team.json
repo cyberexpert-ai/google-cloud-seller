@@ -1,0 +1,4162 @@
+[
+{
+"slug": "tanay-sardar",
+"name": "Tanay Sardar",
+"title": "Founder & Chief Executive Officer (CEO)",
+"department": "Executive Leadership",
+"n": 1,
+"founder": true
+},
+{
+"slug": "moumita-nair",
+"name": "Moumita Nair",
+"title": "Chairperson",
+"department": "Board of Directors",
+"n": 2,
+"founder": false
+},
+{
+"slug": "arindam-pillai",
+"name": "Arindam Pillai",
+"title": "Vice Chairperson",
+"department": "Board of Directors",
+"n": 3,
+"founder": false
+},
+{
+"slug": "tania-shah",
+"name": "Tania Shah",
+"title": "Non-Executive Director",
+"department": "Board of Directors",
+"n": 4,
+"founder": false
+},
+{
+"slug": "arindam-pandey",
+"name": "Arindam Pandey",
+"title": "Independent Director",
+"department": "Board of Directors",
+"n": 5,
+"founder": false
+},
+{
+"slug": "payal-biswas",
+"name": "Payal Biswas",
+"title": "Director – Corporate Governance",
+"department": "Board of Directors",
+"n": 6,
+"founder": false
+},
+{
+"slug": "madhuri-pandey",
+"name": "Madhuri Pandey",
+"title": "Director – Finance",
+"department": "Board of Directors",
+"n": 7,
+"founder": false
+},
+{
+"slug": "ira-dutta",
+"name": "Ira Dutta",
+"title": "Director – Technology",
+"department": "Board of Directors",
+"n": 8,
+"founder": false
+},
+{
+"slug": "sakshi-sharma",
+"name": "Sakshi Sharma",
+"title": "Director – Operations",
+"department": "Board of Directors",
+"n": 9,
+"founder": false
+},
+{
+"slug": "mohit-singh",
+"name": "Mohit Singh",
+"title": "Co-Founder",
+"department": "Executive Leadership",
+"n": 10,
+"founder": false
+},
+{
+"slug": "arindam-arora",
+"name": "Arindam Arora",
+"title": "Managing Director",
+"department": "Executive Leadership",
+"n": 11,
+"founder": false
+},
+{
+"slug": "pooja-patel",
+"name": "Pooja Patel",
+"title": "Chief Operating Officer (COO)",
+"department": "Executive Leadership",
+"n": 12,
+"founder": false
+},
+{
+"slug": "sohini-singh",
+"name": "Sohini Singh",
+"title": "Chief Financial Officer (CFO)",
+"department": "Executive Leadership",
+"n": 13,
+"founder": false
+},
+{
+"slug": "ritika-agarwal",
+"name": "Ritika Agarwal",
+"title": "Chief Technology Officer (CTO)",
+"department": "Executive Leadership",
+"n": 14,
+"founder": false
+},
+{
+"slug": "karan-choudhary",
+"name": "Karan Choudhary",
+"title": "Chief Marketing Officer (CMO)",
+"department": "Executive Leadership",
+"n": 15,
+"founder": false
+},
+{
+"slug": "pooja-khanna",
+"name": "Pooja Khanna",
+"title": "Chief Human Resources Officer (CHRO)",
+"department": "Executive Leadership",
+"n": 16,
+"founder": false
+},
+{
+"slug": "moumita-chakraborty",
+"name": "Moumita Chakraborty",
+"title": "Chief Information Officer (CIO)",
+"department": "Executive Leadership",
+"n": 17,
+"founder": false
+},
+{
+"slug": "rupam-rao",
+"name": "Rupam Rao",
+"title": "Chief Strategy Officer (CSO)",
+"department": "Executive Leadership",
+"n": 18,
+"founder": false
+},
+{
+"slug": "abir-khanna",
+"name": "Abir Khanna",
+"title": "Chief Legal Officer (CLO)",
+"department": "Executive Leadership",
+"n": 19,
+"founder": false
+},
+{
+"slug": "neha-agarwal",
+"name": "Neha Agarwal",
+"title": "Chief Business Officer (CBO)",
+"department": "Executive Leadership",
+"n": 20,
+"founder": false
+},
+{
+"slug": "aditi-bose",
+"name": "Aditi Bose",
+"title": "Chief Risk Officer (CRO)",
+"department": "Executive Leadership",
+"n": 21,
+"founder": false
+},
+{
+"slug": "diya-nair",
+"name": "Diya Nair",
+"title": "Chief Product Officer (CPO)",
+"department": "Executive Leadership",
+"n": 22,
+"founder": false
+},
+{
+"slug": "nikhil-mishra",
+"name": "Nikhil Mishra",
+"title": "Chief Security Officer (CSO)",
+"department": "Executive Leadership",
+"n": 23,
+"founder": false
+},
+{
+"slug": "soumya-khanna",
+"name": "Soumya Khanna",
+"title": "Finance Director",
+"department": "Finance & Accounting",
+"n": 24,
+"founder": false
+},
+{
+"slug": "pallavi-agarwal",
+"name": "Pallavi Agarwal",
+"title": "Vice President – Finance",
+"department": "Finance & Accounting",
+"n": 25,
+"founder": false
+},
+{
+"slug": "subhajit-khanna",
+"name": "Subhajit Khanna",
+"title": "Financial Controller",
+"department": "Finance & Accounting",
+"n": 26,
+"founder": false
+},
+{
+"slug": "sneha-kulkarni",
+"name": "Sneha Kulkarni",
+"title": "Head of Finance",
+"department": "Finance & Accounting",
+"n": 27,
+"founder": false
+},
+{
+"slug": "abir-reddy",
+"name": "Abir Reddy",
+"title": "Head of Accounting",
+"department": "Finance & Accounting",
+"n": 28,
+"founder": false
+},
+{
+"slug": "arjun-kapoor",
+"name": "Arjun Kapoor",
+"title": "Finance Manager",
+"department": "Finance & Accounting",
+"n": 29,
+"founder": false
+},
+{
+"slug": "priya-malhotra",
+"name": "Priya Malhotra",
+"title": "Accounts Manager",
+"department": "Finance & Accounting",
+"n": 30,
+"founder": false
+},
+{
+"slug": "swati-paul",
+"name": "Swati Paul",
+"title": "Treasury Manager",
+"department": "Finance & Accounting",
+"n": 31,
+"founder": false
+},
+{
+"slug": "garima-mukherjee",
+"name": "Garima Mukherjee",
+"title": "Taxation Manager",
+"department": "Finance & Accounting",
+"n": 32,
+"founder": false
+},
+{
+"slug": "rajesh-das",
+"name": "Rajesh Das",
+"title": "Budgeting Manager",
+"department": "Finance & Accounting",
+"n": 33,
+"founder": false
+},
+{
+"slug": "srijan-mitra",
+"name": "Srijan Mitra",
+"title": "Financial Planning & Analysis Manager",
+"department": "Finance & Accounting",
+"n": 34,
+"founder": false
+},
+{
+"slug": "karan-joshi",
+"name": "Karan Joshi",
+"title": "Investment Analyst",
+"department": "Finance & Accounting",
+"n": 35,
+"founder": false
+},
+{
+"slug": "rajesh-majumdar",
+"name": "Rajesh Majumdar",
+"title": "Financial Analyst",
+"department": "Finance & Accounting",
+"n": 36,
+"founder": false
+},
+{
+"slug": "rahul-chakraborty",
+"name": "Rahul Chakraborty",
+"title": "Senior Accountant",
+"department": "Finance & Accounting",
+"n": 37,
+"founder": false
+},
+{
+"slug": "rashmi-reddy",
+"name": "Rashmi Reddy",
+"title": "Accountant",
+"department": "Finance & Accounting",
+"n": 38,
+"founder": false
+},
+{
+"slug": "ritwik-dutta",
+"name": "Ritwik Dutta",
+"title": "Accounts Executive",
+"department": "Finance & Accounting",
+"n": 39,
+"founder": false
+},
+{
+"slug": "soumya-iyer",
+"name": "Soumya Iyer",
+"title": "Billing Executive",
+"department": "Finance & Accounting",
+"n": 40,
+"founder": false
+},
+{
+"slug": "sakshi-choudhary",
+"name": "Sakshi Choudhary",
+"title": "Payroll Executive",
+"department": "Finance & Accounting",
+"n": 41,
+"founder": false
+},
+{
+"slug": "pooja-pandey",
+"name": "Pooja Pandey",
+"title": "Accounts Assistant",
+"department": "Finance & Accounting",
+"n": 42,
+"founder": false
+},
+{
+"slug": "riya-sharma",
+"name": "Riya Sharma",
+"title": "Head of Treasury",
+"department": "Banking & Treasury",
+"n": 43,
+"founder": false
+},
+{
+"slug": "neha-kumar",
+"name": "Neha Kumar",
+"title": "Treasury Manager",
+"department": "Banking & Treasury",
+"n": 44,
+"founder": false
+},
+{
+"slug": "komal-mishra",
+"name": "Komal Mishra",
+"title": "Banking Operations Manager",
+"department": "Banking & Treasury",
+"n": 45,
+"founder": false
+},
+{
+"slug": "kaushik-paul",
+"name": "Kaushik Paul",
+"title": "Cash Management Manager",
+"department": "Banking & Treasury",
+"n": 46,
+"founder": false
+},
+{
+"slug": "aditya-sardar",
+"name": "Aditya Sardar",
+"title": "Payments Manager",
+"department": "Banking & Treasury",
+"n": 47,
+"founder": false
+},
+{
+"slug": "vikram-das",
+"name": "Vikram Das",
+"title": "Settlement Manager",
+"department": "Banking & Treasury",
+"n": 48,
+"founder": false
+},
+{
+"slug": "saurabh-mishra",
+"name": "Saurabh Mishra",
+"title": "Reconciliation Manager",
+"department": "Banking & Treasury",
+"n": 49,
+"founder": false
+},
+{
+"slug": "nikhil-mehta",
+"name": "Nikhil Mehta",
+"title": "Treasury Analyst",
+"department": "Banking & Treasury",
+"n": 50,
+"founder": false
+},
+{
+"slug": "nandini-patel",
+"name": "Nandini Patel",
+"title": "Banking Operations Executive",
+"department": "Banking & Treasury",
+"n": 51,
+"founder": false
+},
+{
+"slug": "debjani-sarkar",
+"name": "Debjani Sarkar",
+"title": "Payments Operations Executive",
+"department": "Banking & Treasury",
+"n": 52,
+"founder": false
+},
+{
+"slug": "chirag-tiwari",
+"name": "Chirag Tiwari",
+"title": "Settlement Executive",
+"department": "Banking & Treasury",
+"n": 53,
+"founder": false
+},
+{
+"slug": "chirag-biswas",
+"name": "Chirag Biswas",
+"title": "Reconciliation Executive",
+"department": "Banking & Treasury",
+"n": 54,
+"founder": false
+},
+{
+"slug": "sneha-malhotra",
+"name": "Sneha Malhotra",
+"title": "HR Director",
+"department": "Human Resources",
+"n": 55,
+"founder": false
+},
+{
+"slug": "sourav-arora",
+"name": "Sourav Arora",
+"title": "VP – Human Resources",
+"department": "Human Resources",
+"n": 56,
+"founder": false
+},
+{
+"slug": "aman-kulkarni",
+"name": "Aman Kulkarni",
+"title": "Head of HR",
+"department": "Human Resources",
+"n": 57,
+"founder": false
+},
+{
+"slug": "sneha-tiwari",
+"name": "Sneha Tiwari",
+"title": "HR Business Partner",
+"department": "Human Resources",
+"n": 58,
+"founder": false
+},
+{
+"slug": "ishita-majumdar",
+"name": "Ishita Majumdar",
+"title": "HR Manager",
+"department": "Human Resources",
+"n": 59,
+"founder": false
+},
+{
+"slug": "varun-deshmukh",
+"name": "Varun Deshmukh",
+"title": "Talent Acquisition Manager",
+"department": "Human Resources",
+"n": 60,
+"founder": false
+},
+{
+"slug": "neha-chatterjee",
+"name": "Neha Chatterjee",
+"title": "Recruitment Manager",
+"department": "Human Resources",
+"n": 61,
+"founder": false
+},
+{
+"slug": "moumita-paul",
+"name": "Moumita Paul",
+"title": "Learning & Development Manager",
+"department": "Human Resources",
+"n": 62,
+"founder": false
+},
+{
+"slug": "riya-pandey",
+"name": "Riya Pandey",
+"title": "Employee Relations Manager",
+"department": "Human Resources",
+"n": 63,
+"founder": false
+},
+{
+"slug": "ira-banerjee",
+"name": "Ira Banerjee",
+"title": "Compensation & Benefits Manager",
+"department": "Human Resources",
+"n": 64,
+"founder": false
+},
+{
+"slug": "debjani-biswas",
+"name": "Debjani Biswas",
+"title": "HR Analyst",
+"department": "Human Resources",
+"n": 65,
+"founder": false
+},
+{
+"slug": "mohit-agarwal",
+"name": "Mohit Agarwal",
+"title": "Senior Recruiter",
+"department": "Human Resources",
+"n": 66,
+"founder": false
+},
+{
+"slug": "pooja-mitra",
+"name": "Pooja Mitra",
+"title": "Recruiter",
+"department": "Human Resources",
+"n": 67,
+"founder": false
+},
+{
+"slug": "mohit-malhotra",
+"name": "Mohit Malhotra",
+"title": "HR Executive",
+"department": "Human Resources",
+"n": 68,
+"founder": false
+},
+{
+"slug": "ananya-sardar",
+"name": "Ananya Sardar",
+"title": "Training Coordinator",
+"department": "Human Resources",
+"n": 69,
+"founder": false
+},
+{
+"slug": "akash-deshmukh",
+"name": "Akash Deshmukh",
+"title": "HR Assistant",
+"department": "Human Resources",
+"n": 70,
+"founder": false
+},
+{
+"slug": "kaushik-chakraborty",
+"name": "Kaushik Chakraborty",
+"title": "Technology Director",
+"department": "Technology & Software",
+"n": 71,
+"founder": false
+},
+{
+"slug": "varun-pandey",
+"name": "Varun Pandey",
+"title": "VP – Engineering",
+"department": "Technology & Software",
+"n": 72,
+"founder": false
+},
+{
+"slug": "swati-bhatia",
+"name": "Swati Bhatia",
+"title": "Engineering Manager",
+"department": "Technology & Software",
+"n": 73,
+"founder": false
+},
+{
+"slug": "chirag-paul",
+"name": "Chirag Paul",
+"title": "Software Development Manager",
+"department": "Technology & Software",
+"n": 74,
+"founder": false
+},
+{
+"slug": "komal-ganguly",
+"name": "Komal Ganguly",
+"title": "Backend Development Lead",
+"department": "Technology & Software",
+"n": 75,
+"founder": false
+},
+{
+"slug": "rajat-sarkar",
+"name": "Rajat Sarkar",
+"title": "Frontend Development Lead",
+"department": "Technology & Software",
+"n": 76,
+"founder": false
+},
+{
+"slug": "payal-kumar",
+"name": "Payal Kumar",
+"title": "Mobile App Development Lead",
+"department": "Technology & Software",
+"n": 77,
+"founder": false
+},
+{
+"slug": "pranav-sharma",
+"name": "Pranav Sharma",
+"title": "Full Stack Development Lead",
+"department": "Technology & Software",
+"n": 78,
+"founder": false
+},
+{
+"slug": "divya-bhatia",
+"name": "Divya Bhatia",
+"title": "DevOps Manager",
+"department": "Technology & Software",
+"n": 79,
+"founder": false
+},
+{
+"slug": "karan-ganguly",
+"name": "Karan Ganguly",
+"title": "Cloud Engineering Manager",
+"department": "Technology & Software",
+"n": 80,
+"founder": false
+},
+{
+"slug": "rajat-chatterjee",
+"name": "Rajat Chatterjee",
+"title": "Database Manager",
+"department": "Technology & Software",
+"n": 81,
+"founder": false
+},
+{
+"slug": "ishita-pandey",
+"name": "Ishita Pandey",
+"title": "Software Architect",
+"department": "Technology & Software",
+"n": 82,
+"founder": false
+},
+{
+"slug": "sohini-yadav",
+"name": "Sohini Yadav",
+"title": "Senior Software Engineer",
+"department": "Technology & Software",
+"n": 83,
+"founder": false
+},
+{
+"slug": "shivam-kulkarni",
+"name": "Shivam Kulkarni",
+"title": "Software Engineer",
+"department": "Technology & Software",
+"n": 84,
+"founder": false
+},
+{
+"slug": "trisha-saha",
+"name": "Trisha Saha",
+"title": "Backend Developer",
+"department": "Technology & Software",
+"n": 85,
+"founder": false
+},
+{
+"slug": "vivaan-dutta",
+"name": "Vivaan Dutta",
+"title": "Frontend Developer",
+"department": "Technology & Software",
+"n": 86,
+"founder": false
+},
+{
+"slug": "vivaan-paul",
+"name": "Vivaan Paul",
+"title": "Android Developer",
+"department": "Technology & Software",
+"n": 87,
+"founder": false
+},
+{
+"slug": "varun-dutta",
+"name": "Varun Dutta",
+"title": "iOS Developer",
+"department": "Technology & Software",
+"n": 88,
+"founder": false
+},
+{
+"slug": "sanjay-mishra",
+"name": "Sanjay Mishra",
+"title": "Full Stack Developer",
+"department": "Technology & Software",
+"n": 89,
+"founder": false
+},
+{
+"slug": "riya-tiwari",
+"name": "Riya Tiwari",
+"title": "DevOps Engineer",
+"department": "Technology & Software",
+"n": 90,
+"founder": false
+},
+{
+"slug": "pooja-dutta",
+"name": "Pooja Dutta",
+"title": "Cloud Engineer",
+"department": "Technology & Software",
+"n": 91,
+"founder": false
+},
+{
+"slug": "bhavna-majumdar",
+"name": "Bhavna Majumdar",
+"title": "Database Administrator",
+"department": "Technology & Software",
+"n": 92,
+"founder": false
+},
+{
+"slug": "ananya-kapoor",
+"name": "Ananya Kapoor",
+"title": "System Administrator",
+"department": "Technology & Software",
+"n": 93,
+"founder": false
+},
+{
+"slug": "nikhil-sharma",
+"name": "Nikhil Sharma",
+"title": "Technical Support Engineer",
+"department": "Technology & Software",
+"n": 94,
+"founder": false
+},
+{
+"slug": "karan-mitra",
+"name": "Karan Mitra",
+"title": "Director – AI & Data",
+"department": "AI & Data Science",
+"n": 95,
+"founder": false
+},
+{
+"slug": "kavya-mukherjee",
+"name": "Kavya Mukherjee",
+"title": "AI Research Manager",
+"department": "AI & Data Science",
+"n": 96,
+"founder": false
+},
+{
+"slug": "pooja-majumdar",
+"name": "Pooja Majumdar",
+"title": "Machine Learning Manager",
+"department": "AI & Data Science",
+"n": 97,
+"founder": false
+},
+{
+"slug": "abhishek-chatterjee",
+"name": "Abhishek Chatterjee",
+"title": "Data Science Manager",
+"department": "AI & Data Science",
+"n": 98,
+"founder": false
+},
+{
+"slug": "arjun-mukherjee",
+"name": "Arjun Mukherjee",
+"title": "Data Engineering Manager",
+"department": "AI & Data Science",
+"n": 99,
+"founder": false
+},
+{
+"slug": "rupam-sharma",
+"name": "Rupam Sharma",
+"title": "Business Intelligence Manager",
+"department": "AI & Data Science",
+"n": 100,
+"founder": false
+},
+{
+"slug": "mohit-majumdar",
+"name": "Mohit Majumdar",
+"title": "AI Product Lead",
+"department": "AI & Data Science",
+"n": 101,
+"founder": false
+},
+{
+"slug": "payal-das",
+"name": "Payal Das",
+"title": "Senior Data Scientist",
+"department": "AI & Data Science",
+"n": 102,
+"founder": false
+},
+{
+"slug": "deepak-mitra",
+"name": "Deepak Mitra",
+"title": "Data Scientist",
+"department": "AI & Data Science",
+"n": 103,
+"founder": false
+},
+{
+"slug": "anushka-malhotra",
+"name": "Anushka Malhotra",
+"title": "Machine Learning Engineer",
+"department": "AI & Data Science",
+"n": 104,
+"founder": false
+},
+{
+"slug": "varun-arora",
+"name": "Varun Arora",
+"title": "AI Engineer",
+"department": "AI & Data Science",
+"n": 105,
+"founder": false
+},
+{
+"slug": "debanjan-iyer",
+"name": "Debanjan Iyer",
+"title": "Data Engineer",
+"department": "AI & Data Science",
+"n": 106,
+"founder": false
+},
+{
+"slug": "rahul-chatterjee",
+"name": "Rahul Chatterjee",
+"title": "Data Analyst",
+"department": "AI & Data Science",
+"n": 107,
+"founder": false
+},
+{
+"slug": "nikhil-chatterjee",
+"name": "Nikhil Chatterjee",
+"title": "BI Analyst",
+"department": "AI & Data Science",
+"n": 108,
+"founder": false
+},
+{
+"slug": "ananya-ganguly",
+"name": "Ananya Ganguly",
+"title": "Research Associate",
+"department": "AI & Data Science",
+"n": 109,
+"founder": false
+},
+{
+"slug": "shivam-dutta",
+"name": "Shivam Dutta",
+"title": "Chief Information Security Officer (CISO)",
+"department": "Cybersecurity & IT",
+"n": 110,
+"founder": false
+},
+{
+"slug": "simran-agarwal",
+"name": "Simran Agarwal",
+"title": "Cybersecurity Director",
+"department": "Cybersecurity & IT",
+"n": 111,
+"founder": false
+},
+{
+"slug": "abir-gupta",
+"name": "Abir Gupta",
+"title": "Information Security Manager",
+"department": "Cybersecurity & IT",
+"n": 112,
+"founder": false
+},
+{
+"slug": "rajesh-bhatia",
+"name": "Rajesh Bhatia",
+"title": "Network Manager",
+"department": "Cybersecurity & IT",
+"n": 113,
+"founder": false
+},
+{
+"slug": "aditya-rao",
+"name": "Aditya Rao",
+"title": "IT Infrastructure Manager",
+"department": "Cybersecurity & IT",
+"n": 114,
+"founder": false
+},
+{
+"slug": "priya-kapoor",
+"name": "Priya Kapoor",
+"title": "Security Operations Manager",
+"department": "Cybersecurity & IT",
+"n": 115,
+"founder": false
+},
+{
+"slug": "aditi-dutta",
+"name": "Aditi Dutta",
+"title": "IT Support Manager",
+"department": "Cybersecurity & IT",
+"n": 116,
+"founder": false
+},
+{
+"slug": "sakshi-malhotra",
+"name": "Sakshi Malhotra",
+"title": "Cybersecurity Analyst",
+"department": "Cybersecurity & IT",
+"n": 117,
+"founder": false
+},
+{
+"slug": "sohini-iyer",
+"name": "Sohini Iyer",
+"title": "Penetration Testing Analyst",
+"department": "Cybersecurity & IT",
+"n": 118,
+"founder": false
+},
+{
+"slug": "sayan-majumdar",
+"name": "Sayan Majumdar",
+"title": "Network Engineer",
+"department": "Cybersecurity & IT",
+"n": 119,
+"founder": false
+},
+{
+"slug": "saurabh-khanna",
+"name": "Saurabh Khanna",
+"title": "System Engineer",
+"department": "Cybersecurity & IT",
+"n": 120,
+"founder": false
+},
+{
+"slug": "aman-chakraborty",
+"name": "Aman Chakraborty",
+"title": "IT Support Engineer",
+"department": "Cybersecurity & IT",
+"n": 121,
+"founder": false
+},
+{
+"slug": "diya-bhatia",
+"name": "Diya Bhatia",
+"title": "SOC Analyst",
+"department": "Cybersecurity & IT",
+"n": 122,
+"founder": false
+},
+{
+"slug": "aarav-singh",
+"name": "Aarav Singh",
+"title": "IT Support Executive",
+"department": "Cybersecurity & IT",
+"n": 123,
+"founder": false
+},
+{
+"slug": "kaushik-reddy",
+"name": "Kaushik Reddy",
+"title": "Marketing Director",
+"department": "Marketing & Communications",
+"n": 124,
+"founder": false
+},
+{
+"slug": "ritika-reddy",
+"name": "Ritika Reddy",
+"title": "VP – Marketing",
+"department": "Marketing & Communications",
+"n": 125,
+"founder": false
+},
+{
+"slug": "trisha-sen",
+"name": "Trisha Sen",
+"title": "Brand Manager",
+"department": "Marketing & Communications",
+"n": 126,
+"founder": false
+},
+{
+"slug": "sanjay-kulkarni",
+"name": "Sanjay Kulkarni",
+"title": "Digital Marketing Manager",
+"department": "Marketing & Communications",
+"n": 127,
+"founder": false
+},
+{
+"slug": "debanjan-thakur",
+"name": "Debanjan Thakur",
+"title": "Performance Marketing Manager",
+"department": "Marketing & Communications",
+"n": 128,
+"founder": false
+},
+{
+"slug": "rohan-bhatia",
+"name": "Rohan Bhatia",
+"title": "SEO Manager",
+"department": "Marketing & Communications",
+"n": 129,
+"founder": false
+},
+{
+"slug": "akhil-ghosh",
+"name": "Akhil Ghosh",
+"title": "Social Media Manager",
+"department": "Marketing & Communications",
+"n": 130,
+"founder": false
+},
+{
+"slug": "garima-biswas",
+"name": "Garima Biswas",
+"title": "Content Marketing Manager",
+"department": "Marketing & Communications",
+"n": 131,
+"founder": false
+},
+{
+"slug": "muskan-mukherjee",
+"name": "Muskan Mukherjee",
+"title": "Public Relations Manager",
+"department": "Marketing & Communications",
+"n": 132,
+"founder": false
+},
+{
+"slug": "tanvi-majumdar",
+"name": "Tanvi Majumdar",
+"title": "Communications Manager",
+"department": "Marketing & Communications",
+"n": 133,
+"founder": false
+},
+{
+"slug": "aman-roy",
+"name": "Aman Roy",
+"title": "Market Research Manager",
+"department": "Marketing & Communications",
+"n": 134,
+"founder": false
+},
+{
+"slug": "aman-khanna",
+"name": "Aman Khanna",
+"title": "Marketing Analyst",
+"department": "Marketing & Communications",
+"n": 135,
+"founder": false
+},
+{
+"slug": "abhishek-dutta",
+"name": "Abhishek Dutta",
+"title": "SEO Specialist",
+"department": "Marketing & Communications",
+"n": 136,
+"founder": false
+},
+{
+"slug": "rashmi-gupta",
+"name": "Rashmi Gupta",
+"title": "Social Media Executive",
+"department": "Marketing & Communications",
+"n": 137,
+"founder": false
+},
+{
+"slug": "manish-arora",
+"name": "Manish Arora",
+"title": "Content Writer",
+"department": "Marketing & Communications",
+"n": 138,
+"founder": false
+},
+{
+"slug": "sakshi-gupta",
+"name": "Sakshi Gupta",
+"title": "Graphic Designer",
+"department": "Marketing & Communications",
+"n": 139,
+"founder": false
+},
+{
+"slug": "manish-bhatia",
+"name": "Manish Bhatia",
+"title": "Video Editor",
+"department": "Marketing & Communications",
+"n": 140,
+"founder": false
+},
+{
+"slug": "aman-mishra",
+"name": "Aman Mishra",
+"title": "Public Relations Executive",
+"department": "Marketing & Communications",
+"n": 141,
+"founder": false
+},
+{
+"slug": "diya-shah",
+"name": "Diya Shah",
+"title": "Sales Director",
+"department": "Sales & Business Development",
+"n": 142,
+"founder": false
+},
+{
+"slug": "akhil-gupta",
+"name": "Akhil Gupta",
+"title": "VP – Sales",
+"department": "Sales & Business Development",
+"n": 143,
+"founder": false
+},
+{
+"slug": "madhuri-banerjee",
+"name": "Madhuri Banerjee",
+"title": "Business Development Director",
+"department": "Sales & Business Development",
+"n": 144,
+"founder": false
+},
+{
+"slug": "garima-nair",
+"name": "Garima Nair",
+"title": "Regional Sales Manager",
+"department": "Sales & Business Development",
+"n": 145,
+"founder": false
+},
+{
+"slug": "sayantan-chakraborty",
+"name": "Sayantan Chakraborty",
+"title": "National Sales Manager",
+"department": "Sales & Business Development",
+"n": 146,
+"founder": false
+},
+{
+"slug": "karan-patel",
+"name": "Karan Patel",
+"title": "Key Account Manager",
+"department": "Sales & Business Development",
+"n": 147,
+"founder": false
+},
+{
+"slug": "arindam-bhatia",
+"name": "Arindam Bhatia",
+"title": "Enterprise Sales Manager",
+"department": "Sales & Business Development",
+"n": 148,
+"founder": false
+},
+{
+"slug": "aditi-chakraborty",
+"name": "Aditi Chakraborty",
+"title": "Partnerships Manager",
+"department": "Sales & Business Development",
+"n": 149,
+"founder": false
+},
+{
+"slug": "tanvi-reddy",
+"name": "Tanvi Reddy",
+"title": "Channel Sales Manager",
+"department": "Sales & Business Development",
+"n": 150,
+"founder": false
+},
+{
+"slug": "garima-choudhary",
+"name": "Garima Choudhary",
+"title": "Sales Operations Manager",
+"department": "Sales & Business Development",
+"n": 151,
+"founder": false
+},
+{
+"slug": "kaushik-ganguly",
+"name": "Kaushik Ganguly",
+"title": "Business Development Manager",
+"department": "Sales & Business Development",
+"n": 152,
+"founder": false
+},
+{
+"slug": "soumya-pillai",
+"name": "Soumya Pillai",
+"title": "Account Executive",
+"department": "Sales & Business Development",
+"n": 153,
+"founder": false
+},
+{
+"slug": "piyush-shah",
+"name": "Piyush Shah",
+"title": "Sales Executive",
+"department": "Sales & Business Development",
+"n": 154,
+"founder": false
+},
+{
+"slug": "ritika-ganguly",
+"name": "Ritika Ganguly",
+"title": "Inside Sales Representative",
+"department": "Sales & Business Development",
+"n": 155,
+"founder": false
+},
+{
+"slug": "diya-sardar",
+"name": "Diya Sardar",
+"title": "Lead Generation Executive",
+"department": "Sales & Business Development",
+"n": 156,
+"founder": false
+},
+{
+"slug": "rohan-tiwari",
+"name": "Rohan Tiwari",
+"title": "Partnerships Executive",
+"department": "Sales & Business Development",
+"n": 157,
+"founder": false
+},
+{
+"slug": "pooja-kumar",
+"name": "Pooja Kumar",
+"title": "Customer Experience Director",
+"department": "Customer Experience & Support",
+"n": 158,
+"founder": false
+},
+{
+"slug": "sneha-paul",
+"name": "Sneha Paul",
+"title": "Head of Customer Support",
+"department": "Customer Experience & Support",
+"n": 159,
+"founder": false
+},
+{
+"slug": "komal-tiwari",
+"name": "Komal Tiwari",
+"title": "Customer Support Manager",
+"department": "Customer Experience & Support",
+"n": 160,
+"founder": false
+},
+{
+"slug": "debanjan-pandey",
+"name": "Debanjan Pandey",
+"title": "Customer Success Manager",
+"department": "Customer Experience & Support",
+"n": 161,
+"founder": false
+},
+{
+"slug": "srijan-verma",
+"name": "Srijan Verma",
+"title": "Technical Support Manager",
+"department": "Customer Experience & Support",
+"n": 162,
+"founder": false
+},
+{
+"slug": "madhuri-mukherjee",
+"name": "Madhuri Mukherjee",
+"title": "Contact Centre Manager",
+"department": "Customer Experience & Support",
+"n": 163,
+"founder": false
+},
+{
+"slug": "nikhil-joshi",
+"name": "Nikhil Joshi",
+"title": "Escalation Manager",
+"department": "Customer Experience & Support",
+"n": 164,
+"founder": false
+},
+{
+"slug": "shalini-bhatia",
+"name": "Shalini Bhatia",
+"title": "Quality Monitoring Manager",
+"department": "Customer Experience & Support",
+"n": 165,
+"founder": false
+},
+{
+"slug": "arjun-yadav",
+"name": "Arjun Yadav",
+"title": "Customer Support Team Lead",
+"department": "Customer Experience & Support",
+"n": 166,
+"founder": false
+},
+{
+"slug": "siddharth-verma",
+"name": "Siddharth Verma",
+"title": "Customer Success Executive",
+"department": "Customer Experience & Support",
+"n": 167,
+"founder": false
+},
+{
+"slug": "komal-patel",
+"name": "Komal Patel",
+"title": "Senior Support Executive",
+"department": "Customer Experience & Support",
+"n": 168,
+"founder": false
+},
+{
+"slug": "rupam-bhatia",
+"name": "Rupam Bhatia",
+"title": "Customer Support Executive",
+"department": "Customer Experience & Support",
+"n": 169,
+"founder": false
+},
+{
+"slug": "ira-malhotra",
+"name": "Ira Malhotra",
+"title": "Call Centre Executive",
+"department": "Customer Experience & Support",
+"n": 170,
+"founder": false
+},
+{
+"slug": "srijan-singh",
+"name": "Srijan Singh",
+"title": "Helpdesk Executive",
+"department": "Customer Experience & Support",
+"n": 171,
+"founder": false
+},
+{
+"slug": "pranav-kumar",
+"name": "Pranav Kumar",
+"title": "Chat Support Executive",
+"department": "Customer Experience & Support",
+"n": 172,
+"founder": false
+},
+{
+"slug": "siddharth-ganguly",
+"name": "Siddharth Ganguly",
+"title": "General Counsel",
+"department": "Legal, Risk & Compliance",
+"n": 173,
+"founder": false
+},
+{
+"slug": "neha-joshi",
+"name": "Neha Joshi",
+"title": "Legal Director",
+"department": "Legal, Risk & Compliance",
+"n": 174,
+"founder": false
+},
+{
+"slug": "deepak-desai",
+"name": "Deepak Desai",
+"title": "Compliance Director",
+"department": "Legal, Risk & Compliance",
+"n": 175,
+"founder": false
+},
+{
+"slug": "mohit-nair",
+"name": "Mohit Nair",
+"title": "Risk Management Director",
+"department": "Legal, Risk & Compliance",
+"n": 176,
+"founder": false
+},
+{
+"slug": "shalini-biswas",
+"name": "Shalini Biswas",
+"title": "Legal Manager",
+"department": "Legal, Risk & Compliance",
+"n": 177,
+"founder": false
+},
+{
+"slug": "shreya-pandey",
+"name": "Shreya Pandey",
+"title": "Compliance Manager",
+"department": "Legal, Risk & Compliance",
+"n": 178,
+"founder": false
+},
+{
+"slug": "soumya-singh",
+"name": "Soumya Singh",
+"title": "Enterprise Risk Manager",
+"department": "Legal, Risk & Compliance",
+"n": 179,
+"founder": false
+},
+{
+"slug": "pooja-joshi",
+"name": "Pooja Joshi",
+"title": "Fraud Prevention Manager",
+"department": "Legal, Risk & Compliance",
+"n": 180,
+"founder": false
+},
+{
+"slug": "ritika-banerjee",
+"name": "Ritika Banerjee",
+"title": "Data Privacy Manager",
+"department": "Legal, Risk & Compliance",
+"n": 181,
+"founder": false
+},
+{
+"slug": "diya-sen",
+"name": "Diya Sen",
+"title": "Contract Manager",
+"department": "Legal, Risk & Compliance",
+"n": 182,
+"founder": false
+},
+{
+"slug": "nikita-kulkarni",
+"name": "Nikita Kulkarni",
+"title": "Legal Counsel",
+"department": "Legal, Risk & Compliance",
+"n": 183,
+"founder": false
+},
+{
+"slug": "kavya-pandey",
+"name": "Kavya Pandey",
+"title": "Compliance Analyst",
+"department": "Legal, Risk & Compliance",
+"n": 184,
+"founder": false
+},
+{
+"slug": "swati-ganguly",
+"name": "Swati Ganguly",
+"title": "Risk Analyst",
+"department": "Legal, Risk & Compliance",
+"n": 185,
+"founder": false
+},
+{
+"slug": "saurabh-shah",
+"name": "Saurabh Shah",
+"title": "Fraud Analyst",
+"department": "Legal, Risk & Compliance",
+"n": 186,
+"founder": false
+},
+{
+"slug": "anirban-kapoor",
+"name": "Anirban Kapoor",
+"title": "Legal Executive",
+"department": "Legal, Risk & Compliance",
+"n": 187,
+"founder": false
+},
+{
+"slug": "aditi-kapoor",
+"name": "Aditi Kapoor",
+"title": "Compliance Executive",
+"department": "Legal, Risk & Compliance",
+"n": 188,
+"founder": false
+},
+{
+"slug": "anushka-roy",
+"name": "Anushka Roy",
+"title": "Operations Director",
+"department": "Operations & Administration",
+"n": 189,
+"founder": false
+},
+{
+"slug": "sayan-sen",
+"name": "Sayan Sen",
+"title": "VP – Operations",
+"department": "Operations & Administration",
+"n": 190,
+"founder": false
+},
+{
+"slug": "tania-saha",
+"name": "Tania Saha",
+"title": "Head of Operations",
+"department": "Operations & Administration",
+"n": 191,
+"founder": false
+},
+{
+"slug": "sayantan-nair",
+"name": "Sayantan Nair",
+"title": "Regional Operations Manager",
+"department": "Operations & Administration",
+"n": 192,
+"founder": false
+},
+{
+"slug": "vivaan-mishra",
+"name": "Vivaan Mishra",
+"title": "Business Operations Manager",
+"department": "Operations & Administration",
+"n": 193,
+"founder": false
+},
+{
+"slug": "sourav-pillai",
+"name": "Sourav Pillai",
+"title": "Process Excellence Manager",
+"department": "Operations & Administration",
+"n": 194,
+"founder": false
+},
+{
+"slug": "subhajit-saha",
+"name": "Subhajit Saha",
+"title": "Administration Manager",
+"department": "Operations & Administration",
+"n": 195,
+"founder": false
+},
+{
+"slug": "sourav-chatterjee",
+"name": "Sourav Chatterjee",
+"title": "Facilities Manager",
+"department": "Operations & Administration",
+"n": 196,
+"founder": false
+},
+{
+"slug": "anirban-paul",
+"name": "Anirban Paul",
+"title": "Vendor Management Manager",
+"department": "Operations & Administration",
+"n": 197,
+"founder": false
+},
+{
+"slug": "divya-patel",
+"name": "Divya Patel",
+"title": "Operations Analyst",
+"department": "Operations & Administration",
+"n": 198,
+"founder": false
+},
+{
+"slug": "varun-kumar",
+"name": "Varun Kumar",
+"title": "Operations Team Lead",
+"department": "Operations & Administration",
+"n": 199,
+"founder": false
+},
+{
+"slug": "diya-jain",
+"name": "Diya Jain",
+"title": "Operations Executive",
+"department": "Operations & Administration",
+"n": 200,
+"founder": false
+},
+{
+"slug": "harsh-paul",
+"name": "Harsh Paul",
+"title": "Office Administrator",
+"department": "Operations & Administration",
+"n": 201,
+"founder": false
+},
+{
+"slug": "vikram-banerjee",
+"name": "Vikram Banerjee",
+"title": "Facilities Executive",
+"department": "Operations & Administration",
+"n": 202,
+"founder": false
+},
+{
+"slug": "sourav-nair",
+"name": "Sourav Nair",
+"title": "Vendor Coordinator",
+"department": "Operations & Administration",
+"n": 203,
+"founder": false
+},
+{
+"slug": "harsh-rao",
+"name": "Harsh Rao",
+"title": "Product Director",
+"department": "Product & Project Management",
+"n": 204,
+"founder": false
+},
+{
+"slug": "pranav-malhotra",
+"name": "Pranav Malhotra",
+"title": "VP – Product",
+"department": "Product & Project Management",
+"n": 205,
+"founder": false
+},
+{
+"slug": "rohan-roy",
+"name": "Rohan Roy",
+"title": "Product Manager",
+"department": "Product & Project Management",
+"n": 206,
+"founder": false
+},
+{
+"slug": "sayan-mondal",
+"name": "Sayan Mondal",
+"title": "Senior Product Manager",
+"department": "Product & Project Management",
+"n": 207,
+"founder": false
+},
+{
+"slug": "vivaan-malhotra",
+"name": "Vivaan Malhotra",
+"title": "Technical Product Manager",
+"department": "Product & Project Management",
+"n": 208,
+"founder": false
+},
+{
+"slug": "arjun-sharma",
+"name": "Arjun Sharma",
+"title": "Project Management Office Head",
+"department": "Product & Project Management",
+"n": 209,
+"founder": false
+},
+{
+"slug": "ritika-mukherjee",
+"name": "Ritika Mukherjee",
+"title": "Program Manager",
+"department": "Product & Project Management",
+"n": 210,
+"founder": false
+},
+{
+"slug": "sohini-tiwari",
+"name": "Sohini Tiwari",
+"title": "Project Manager",
+"department": "Product & Project Management",
+"n": 211,
+"founder": false
+},
+{
+"slug": "varun-kulkarni",
+"name": "Varun Kulkarni",
+"title": "Scrum Master",
+"department": "Product & Project Management",
+"n": 212,
+"founder": false
+},
+{
+"slug": "debjani-mishra",
+"name": "Debjani Mishra",
+"title": "Business Analyst",
+"department": "Product & Project Management",
+"n": 213,
+"founder": false
+},
+{
+"slug": "rupam-roy",
+"name": "Rupam Roy",
+"title": "Product Analyst",
+"department": "Product & Project Management",
+"n": 214,
+"founder": false
+},
+{
+"slug": "rashmi-pillai",
+"name": "Rashmi Pillai",
+"title": "Project Coordinator",
+"department": "Product & Project Management",
+"n": 215,
+"founder": false
+},
+{
+"slug": "meera-banerjee",
+"name": "Meera Banerjee",
+"title": "Product Operations Executive",
+"department": "Product & Project Management",
+"n": 216,
+"founder": false
+},
+{
+"slug": "varun-nair",
+"name": "Varun Nair",
+"title": "R&D Director",
+"department": "Research & Quality Assurance",
+"n": 217,
+"founder": false
+},
+{
+"slug": "sohini-bhatia",
+"name": "Sohini Bhatia",
+"title": "Research Manager",
+"department": "Research & Quality Assurance",
+"n": 218,
+"founder": false
+},
+{
+"slug": "arjun-joshi",
+"name": "Arjun Joshi",
+"title": "Quality Assurance Manager",
+"department": "Research & Quality Assurance",
+"n": 219,
+"founder": false
+},
+{
+"slug": "rahul-bhatia",
+"name": "Rahul Bhatia",
+"title": "Quality Engineering Manager",
+"department": "Research & Quality Assurance",
+"n": 220,
+"founder": false
+},
+{
+"slug": "nandini-mehta",
+"name": "Nandini Mehta",
+"title": "Testing Lead",
+"department": "Research & Quality Assurance",
+"n": 221,
+"founder": false
+},
+{
+"slug": "riya-das",
+"name": "Riya Das",
+"title": "Senior QA Engineer",
+"department": "Research & Quality Assurance",
+"n": 222,
+"founder": false
+},
+{
+"slug": "rahul-pandey",
+"name": "Rahul Pandey",
+"title": "QA Engineer",
+"department": "Research & Quality Assurance",
+"n": 223,
+"founder": false
+},
+{
+"slug": "bhavna-mishra",
+"name": "Bhavna Mishra",
+"title": "Automation Test Engineer",
+"department": "Research & Quality Assurance",
+"n": 224,
+"founder": false
+},
+{
+"slug": "rajesh-rao",
+"name": "Rajesh Rao",
+"title": "Manual Test Engineer",
+"department": "Research & Quality Assurance",
+"n": 225,
+"founder": false
+},
+{
+"slug": "aditi-thakur",
+"name": "Aditi Thakur",
+"title": "Research Analyst",
+"department": "Research & Quality Assurance",
+"n": 226,
+"founder": false
+},
+{
+"slug": "sourav-paul",
+"name": "Sourav Paul",
+"title": "Quality Analyst",
+"department": "Research & Quality Assurance",
+"n": 227,
+"founder": false
+},
+{
+"slug": "ritwik-arora",
+"name": "Ritwik Arora",
+"title": "Test Analyst",
+"department": "Research & Quality Assurance",
+"n": 228,
+"founder": false
+},
+{
+"slug": "varun-desai",
+"name": "Varun Desai",
+"title": "Supply Chain Director",
+"department": "Procurement & Supply Chain",
+"n": 229,
+"founder": false
+},
+{
+"slug": "rashmi-malhotra",
+"name": "Rashmi Malhotra",
+"title": "Procurement Head",
+"department": "Procurement & Supply Chain",
+"n": 230,
+"founder": false
+},
+{
+"slug": "arjun-mehta",
+"name": "Arjun Mehta",
+"title": "Procurement Manager",
+"department": "Procurement & Supply Chain",
+"n": 231,
+"founder": false
+},
+{
+"slug": "sayan-khanna",
+"name": "Sayan Khanna",
+"title": "Strategic Sourcing Manager",
+"department": "Procurement & Supply Chain",
+"n": 232,
+"founder": false
+},
+{
+"slug": "yash-verma",
+"name": "Yash Verma",
+"title": "Logistics Manager",
+"department": "Procurement & Supply Chain",
+"n": 233,
+"founder": false
+},
+{
+"slug": "rupam-deshmukh",
+"name": "Rupam Deshmukh",
+"title": "Inventory Manager",
+"department": "Procurement & Supply Chain",
+"n": 234,
+"founder": false
+},
+{
+"slug": "aarav-kulkarni",
+"name": "Aarav Kulkarni",
+"title": "Vendor Relations Manager",
+"department": "Procurement & Supply Chain",
+"n": 235,
+"founder": false
+},
+{
+"slug": "mohit-mukherjee",
+"name": "Mohit Mukherjee",
+"title": "Procurement Analyst",
+"department": "Procurement & Supply Chain",
+"n": 236,
+"founder": false
+},
+{
+"slug": "sayantan-gupta",
+"name": "Sayantan Gupta",
+"title": "Supply Chain Analyst",
+"department": "Procurement & Supply Chain",
+"n": 237,
+"founder": false
+},
+{
+"slug": "arindam-dutta",
+"name": "Arindam Dutta",
+"title": "Purchase Executive",
+"department": "Procurement & Supply Chain",
+"n": 238,
+"founder": false
+},
+{
+"slug": "priya-joshi",
+"name": "Priya Joshi",
+"title": "Logistics Executive",
+"department": "Procurement & Supply Chain",
+"n": 239,
+"founder": false
+},
+{
+"slug": "divya-kulkarni",
+"name": "Divya Kulkarni",
+"title": "Inventory Executive",
+"department": "Procurement & Supply Chain",
+"n": 240,
+"founder": false
+},
+{
+"slug": "aditya-iyer",
+"name": "Aditya Iyer",
+"title": "Chief Audit Executive",
+"department": "Audit & Governance",
+"n": 241,
+"founder": false
+},
+{
+"slug": "manish-pillai",
+"name": "Manish Pillai",
+"title": "Internal Audit Director",
+"department": "Audit & Governance",
+"n": 242,
+"founder": false
+},
+{
+"slug": "gaurav-kulkarni",
+"name": "Gaurav Kulkarni",
+"title": "Internal Audit Manager",
+"department": "Audit & Governance",
+"n": 243,
+"founder": false
+},
+{
+"slug": "yash-patel",
+"name": "Yash Patel",
+"title": "Corporate Governance Manager",
+"department": "Audit & Governance",
+"n": 244,
+"founder": false
+},
+{
+"slug": "akash-pillai",
+"name": "Akash Pillai",
+"title": "Audit Manager",
+"department": "Audit & Governance",
+"n": 245,
+"founder": false
+},
+{
+"slug": "tania-kapoor",
+"name": "Tania Kapoor",
+"title": "Internal Auditor",
+"department": "Audit & Governance",
+"n": 246,
+"founder": false
+},
+{
+"slug": "sayantan-bose",
+"name": "Sayantan Bose",
+"title": "Audit Analyst",
+"department": "Audit & Governance",
+"n": 247,
+"founder": false
+},
+{
+"slug": "sayan-sardar",
+"name": "Sayan Sardar",
+"title": "Governance Executive",
+"department": "Audit & Governance",
+"n": 248,
+"founder": false
+},
+{
+"slug": "ritwik-gupta",
+"name": "Ritwik Gupta",
+"title": "Creative Director",
+"department": "Design & Creative",
+"n": 249,
+"founder": false
+},
+{
+"slug": "abhishek-jain",
+"name": "Abhishek Jain",
+"title": "Design Director",
+"department": "Design & Creative",
+"n": 250,
+"founder": false
+},
+{
+"slug": "yash-desai",
+"name": "Yash Desai",
+"title": "UI/UX Design Manager",
+"department": "Design & Creative",
+"n": 251,
+"founder": false
+},
+{
+"slug": "aditya-mondal",
+"name": "Aditya Mondal",
+"title": "Product Design Lead",
+"department": "Design & Creative",
+"n": 252,
+"founder": false
+},
+{
+"slug": "pallavi-joshi",
+"name": "Pallavi Joshi",
+"title": "Art Director",
+"department": "Design & Creative",
+"n": 253,
+"founder": false
+},
+{
+"slug": "pooja-arora",
+"name": "Pooja Arora",
+"title": "Senior UI Designer",
+"department": "Design & Creative",
+"n": 254,
+"founder": false
+},
+{
+"slug": "shalini-mishra",
+"name": "Shalini Mishra",
+"title": "UI Designer",
+"department": "Design & Creative",
+"n": 255,
+"founder": false
+},
+{
+"slug": "riya-mishra",
+"name": "Riya Mishra",
+"title": "UX Designer",
+"department": "Design & Creative",
+"n": 256,
+"founder": false
+},
+{
+"slug": "amit-paul",
+"name": "Amit Paul",
+"title": "Visual Designer",
+"department": "Design & Creative",
+"n": 257,
+"founder": false
+},
+{
+"slug": "shreya-pillai",
+"name": "Shreya Pillai",
+"title": "Motion Graphics Designer",
+"department": "Design & Creative",
+"n": 258,
+"founder": false
+},
+{
+"slug": "meera-deshmukh",
+"name": "Meera Deshmukh",
+"title": "Illustrator",
+"department": "Design & Creative",
+"n": 259,
+"founder": false
+},
+{
+"slug": "rahul-mukherjee",
+"name": "Rahul Mukherjee",
+"title": "Design Executive",
+"department": "Design & Creative",
+"n": 260,
+"founder": false
+},
+{
+"slug": "kaushik-das",
+"name": "Kaushik Das",
+"title": "International Business Director",
+"department": "International Business",
+"n": 261,
+"founder": false
+},
+{
+"slug": "vikram-ganguly",
+"name": "Vikram Ganguly",
+"title": "Global Partnerships Manager",
+"department": "International Business",
+"n": 262,
+"founder": false
+},
+{
+"slug": "pallavi-tiwari",
+"name": "Pallavi Tiwari",
+"title": "International Sales Manager",
+"department": "International Business",
+"n": 263,
+"founder": false
+},
+{
+"slug": "bhavna-mehta",
+"name": "Bhavna Mehta",
+"title": "Export Operations Manager",
+"department": "International Business",
+"n": 264,
+"founder": false
+},
+{
+"slug": "subhajit-sardar",
+"name": "Subhajit Sardar",
+"title": "Country Manager",
+"department": "International Business",
+"n": 265,
+"founder": false
+},
+{
+"slug": "komal-das",
+"name": "Komal Das",
+"title": "Regional Business Manager",
+"department": "International Business",
+"n": 266,
+"founder": false
+},
+{
+"slug": "nikita-gupta",
+"name": "Nikita Gupta",
+"title": "International Business Analyst",
+"department": "International Business",
+"n": 267,
+"founder": false
+},
+{
+"slug": "kaushik-thakur",
+"name": "Kaushik Thakur",
+"title": "Global Account Executive",
+"department": "International Business",
+"n": 268,
+"founder": false
+},
+{
+"slug": "abir-rao",
+"name": "Abir Rao",
+"title": "Chief Transformation Officer",
+"department": "Corporate Strategy & Transformation",
+"n": 269,
+"founder": false
+},
+{
+"slug": "nandini-choudhary",
+"name": "Nandini Choudhary",
+"title": "Strategy Director",
+"department": "Corporate Strategy & Transformation",
+"n": 270,
+"founder": false
+},
+{
+"slug": "chirag-sarkar",
+"name": "Chirag Sarkar",
+"title": "Corporate Strategy Manager",
+"department": "Corporate Strategy & Transformation",
+"n": 271,
+"founder": false
+},
+{
+"slug": "tania-yadav",
+"name": "Tania Yadav",
+"title": "Business Transformation Manager",
+"department": "Corporate Strategy & Transformation",
+"n": 272,
+"founder": false
+},
+{
+"slug": "tanvi-sardar",
+"name": "Tanvi Sardar",
+"title": "Strategic Planning Manager",
+"department": "Corporate Strategy & Transformation",
+"n": 273,
+"founder": false
+},
+{
+"slug": "vivaan-bose",
+"name": "Vivaan Bose",
+"title": "Transformation Analyst",
+"department": "Corporate Strategy & Transformation",
+"n": 274,
+"founder": false
+},
+{
+"slug": "abhishek-nair",
+"name": "Abhishek Nair",
+"title": "Strategy Analyst",
+"department": "Corporate Strategy & Transformation",
+"n": 275,
+"founder": false
+},
+{
+"slug": "ritwik-saha",
+"name": "Ritwik Saha",
+"title": "Business Process Analyst",
+"department": "Corporate Strategy & Transformation",
+"n": 276,
+"founder": false
+},
+{
+"slug": "simran-arora",
+"name": "Simran Arora",
+"title": "Support Associate – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 277,
+"founder": false
+},
+{
+"slug": "manish-saha",
+"name": "Manish Saha",
+"title": "Executive – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 278,
+"founder": false
+},
+{
+"slug": "pranav-iyer",
+"name": "Pranav Iyer",
+"title": "Specialist – Human Resources",
+"department": "Human Resources",
+"n": 279,
+"founder": false
+},
+{
+"slug": "anirban-choudhary",
+"name": "Anirban Choudhary",
+"title": "Administrator – Technology & Software",
+"department": "Technology & Software",
+"n": 280,
+"founder": false
+},
+{
+"slug": "tania-mukherjee",
+"name": "Tania Mukherjee",
+"title": "Senior Executive – AI & Data Science",
+"department": "AI & Data Science",
+"n": 281,
+"founder": false
+},
+{
+"slug": "meera-roy",
+"name": "Meera Roy",
+"title": "Senior Coordinator – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 282,
+"founder": false
+},
+{
+"slug": "vikram-biswas",
+"name": "Vikram Biswas",
+"title": "Assistant Officer – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 283,
+"founder": false
+},
+{
+"slug": "kaushik-deshmukh",
+"name": "Kaushik Deshmukh",
+"title": "Assistant Manager – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 284,
+"founder": false
+},
+{
+"slug": "siddharth-ghosh",
+"name": "Siddharth Ghosh",
+"title": "Coordinator – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 285,
+"founder": false
+},
+{
+"slug": "riya-shah",
+"name": "Riya Shah",
+"title": "Senior Officer – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 286,
+"founder": false
+},
+{
+"slug": "aarav-roy",
+"name": "Aarav Roy",
+"title": "Deputy Manager – Operations & Administration",
+"department": "Operations & Administration",
+"n": 287,
+"founder": false
+},
+{
+"slug": "chirag-chatterjee",
+"name": "Chirag Chatterjee",
+"title": "Assistant Team Lead – Product & Project Management",
+"department": "Product & Project Management",
+"n": 288,
+"founder": false
+},
+{
+"slug": "siddharth-biswas",
+"name": "Siddharth Biswas",
+"title": "Officer – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 289,
+"founder": false
+},
+{
+"slug": "manish-choudhary",
+"name": "Manish Choudhary",
+"title": "Management Trainee – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 290,
+"founder": false
+},
+{
+"slug": "anirban-joshi",
+"name": "Anirban Joshi",
+"title": "Team Lead – Audit & Governance",
+"department": "Audit & Governance",
+"n": 291,
+"founder": false
+},
+{
+"slug": "payal-sarkar",
+"name": "Payal Sarkar",
+"title": "Junior Analyst – Design & Creative",
+"department": "Design & Creative",
+"n": 292,
+"founder": false
+},
+{
+"slug": "gaurav-reddy",
+"name": "Gaurav Reddy",
+"title": "Graduate Trainee – International Business",
+"department": "International Business",
+"n": 293,
+"founder": false
+},
+{
+"slug": "soumya-joshi",
+"name": "Soumya Joshi",
+"title": "Senior Associate – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 294,
+"founder": false
+},
+{
+"slug": "vivaan-sen",
+"name": "Vivaan Sen",
+"title": "Analyst – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 295,
+"founder": false
+},
+{
+"slug": "chirag-sardar",
+"name": "Chirag Sardar",
+"title": "Operations Associate – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 296,
+"founder": false
+},
+{
+"slug": "sayantan-yadav",
+"name": "Sayantan Yadav",
+"title": "Associate – Human Resources",
+"department": "Human Resources",
+"n": 297,
+"founder": false
+},
+{
+"slug": "arjun-choudhary",
+"name": "Arjun Choudhary",
+"title": "Senior Specialist – Technology & Software",
+"department": "Technology & Software",
+"n": 298,
+"founder": false
+},
+{
+"slug": "tanvi-mehta",
+"name": "Tanvi Mehta",
+"title": "Support Associate – AI & Data Science",
+"department": "AI & Data Science",
+"n": 299,
+"founder": false
+},
+{
+"slug": "garima-rao",
+"name": "Garima Rao",
+"title": "Executive – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 300,
+"founder": false
+},
+{
+"slug": "rupam-sardar",
+"name": "Rupam Sardar",
+"title": "Specialist – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 301,
+"founder": false
+},
+{
+"slug": "aarav-tiwari",
+"name": "Aarav Tiwari",
+"title": "Administrator – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 302,
+"founder": false
+},
+{
+"slug": "siddharth-rao",
+"name": "Siddharth Rao",
+"title": "Senior Executive – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 303,
+"founder": false
+},
+{
+"slug": "pooja-das",
+"name": "Pooja Das",
+"title": "Senior Coordinator – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 304,
+"founder": false
+},
+{
+"slug": "soumya-sardar",
+"name": "Soumya Sardar",
+"title": "Assistant Officer – Operations & Administration",
+"department": "Operations & Administration",
+"n": 305,
+"founder": false
+},
+{
+"slug": "moumita-yadav",
+"name": "Moumita Yadav",
+"title": "Assistant Manager – Product & Project Management",
+"department": "Product & Project Management",
+"n": 306,
+"founder": false
+},
+{
+"slug": "sayantan-desai",
+"name": "Sayantan Desai",
+"title": "Coordinator – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 307,
+"founder": false
+},
+{
+"slug": "abir-malhotra",
+"name": "Abir Malhotra",
+"title": "Senior Officer – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 308,
+"founder": false
+},
+{
+"slug": "pooja-nair",
+"name": "Pooja Nair",
+"title": "Deputy Manager – Audit & Governance",
+"department": "Audit & Governance",
+"n": 309,
+"founder": false
+},
+{
+"slug": "neha-mukherjee",
+"name": "Neha Mukherjee",
+"title": "Assistant Team Lead – Design & Creative",
+"department": "Design & Creative",
+"n": 310,
+"founder": false
+},
+{
+"slug": "abhishek-biswas",
+"name": "Abhishek Biswas",
+"title": "Officer – International Business",
+"department": "International Business",
+"n": 311,
+"founder": false
+},
+{
+"slug": "trisha-bose",
+"name": "Trisha Bose",
+"title": "Management Trainee – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 312,
+"founder": false
+},
+{
+"slug": "sneha-biswas",
+"name": "Sneha Biswas",
+"title": "Team Lead – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 313,
+"founder": false
+},
+{
+"slug": "aditya-joshi",
+"name": "Aditya Joshi",
+"title": "Junior Analyst – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 314,
+"founder": false
+},
+{
+"slug": "aditya-mehta",
+"name": "Aditya Mehta",
+"title": "Graduate Trainee – Human Resources",
+"department": "Human Resources",
+"n": 315,
+"founder": false
+},
+{
+"slug": "srijan-rao",
+"name": "Srijan Rao",
+"title": "Senior Associate – Technology & Software",
+"department": "Technology & Software",
+"n": 316,
+"founder": false
+},
+{
+"slug": "manish-agarwal",
+"name": "Manish Agarwal",
+"title": "Analyst – AI & Data Science",
+"department": "AI & Data Science",
+"n": 317,
+"founder": false
+},
+{
+"slug": "deepak-mondal",
+"name": "Deepak Mondal",
+"title": "Operations Associate – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 318,
+"founder": false
+},
+{
+"slug": "priya-arora",
+"name": "Priya Arora",
+"title": "Associate – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 319,
+"founder": false
+},
+{
+"slug": "payal-rao",
+"name": "Payal Rao",
+"title": "Senior Specialist – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 320,
+"founder": false
+},
+{
+"slug": "rohan-agarwal",
+"name": "Rohan Agarwal",
+"title": "Support Associate – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 321,
+"founder": false
+},
+{
+"slug": "rashmi-majumdar",
+"name": "Rashmi Majumdar",
+"title": "Executive – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 322,
+"founder": false
+},
+{
+"slug": "riya-bhattacharya",
+"name": "Riya Bhattacharya",
+"title": "Specialist – Operations & Administration",
+"department": "Operations & Administration",
+"n": 323,
+"founder": false
+},
+{
+"slug": "karan-yadav",
+"name": "Karan Yadav",
+"title": "Administrator – Product & Project Management",
+"department": "Product & Project Management",
+"n": 324,
+"founder": false
+},
+{
+"slug": "saurabh-kumar",
+"name": "Saurabh Kumar",
+"title": "Senior Executive – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 325,
+"founder": false
+},
+{
+"slug": "shalini-bose",
+"name": "Shalini Bose",
+"title": "Senior Coordinator – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 326,
+"founder": false
+},
+{
+"slug": "ritika-choudhary",
+"name": "Ritika Choudhary",
+"title": "Assistant Officer – Audit & Governance",
+"department": "Audit & Governance",
+"n": 327,
+"founder": false
+},
+{
+"slug": "aditya-singh",
+"name": "Aditya Singh",
+"title": "Assistant Manager – Design & Creative",
+"department": "Design & Creative",
+"n": 328,
+"founder": false
+},
+{
+"slug": "simran-shah",
+"name": "Simran Shah",
+"title": "Coordinator – International Business",
+"department": "International Business",
+"n": 329,
+"founder": false
+},
+{
+"slug": "rajesh-nair",
+"name": "Rajesh Nair",
+"title": "Senior Officer – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 330,
+"founder": false
+},
+{
+"slug": "tanvi-yadav",
+"name": "Tanvi Yadav",
+"title": "Deputy Manager – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 331,
+"founder": false
+},
+{
+"slug": "moumita-agarwal",
+"name": "Moumita Agarwal",
+"title": "Assistant Team Lead – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 332,
+"founder": false
+},
+{
+"slug": "piyush-rao",
+"name": "Piyush Rao",
+"title": "Officer – Human Resources",
+"department": "Human Resources",
+"n": 333,
+"founder": false
+},
+{
+"slug": "ishita-dutta",
+"name": "Ishita Dutta",
+"title": "Management Trainee – Technology & Software",
+"department": "Technology & Software",
+"n": 334,
+"founder": false
+},
+{
+"slug": "pallavi-sardar",
+"name": "Pallavi Sardar",
+"title": "Team Lead – AI & Data Science",
+"department": "AI & Data Science",
+"n": 335,
+"founder": false
+},
+{
+"slug": "nandini-nair",
+"name": "Nandini Nair",
+"title": "Junior Analyst – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 336,
+"founder": false
+},
+{
+"slug": "harsh-chatterjee",
+"name": "Harsh Chatterjee",
+"title": "Graduate Trainee – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 337,
+"founder": false
+},
+{
+"slug": "arjun-sen",
+"name": "Arjun Sen",
+"title": "Senior Associate – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 338,
+"founder": false
+},
+{
+"slug": "tanvi-biswas",
+"name": "Tanvi Biswas",
+"title": "Analyst – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 339,
+"founder": false
+},
+{
+"slug": "ishita-saha",
+"name": "Ishita Saha",
+"title": "Operations Associate – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 340,
+"founder": false
+},
+{
+"slug": "sayan-kumar",
+"name": "Sayan Kumar",
+"title": "Associate – Operations & Administration",
+"department": "Operations & Administration",
+"n": 341,
+"founder": false
+},
+{
+"slug": "rajat-paul",
+"name": "Rajat Paul",
+"title": "Senior Specialist – Product & Project Management",
+"department": "Product & Project Management",
+"n": 342,
+"founder": false
+},
+{
+"slug": "ritwik-joshi",
+"name": "Ritwik Joshi",
+"title": "Support Associate – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 343,
+"founder": false
+},
+{
+"slug": "ritwik-majumdar",
+"name": "Ritwik Majumdar",
+"title": "Executive – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 344,
+"founder": false
+},
+{
+"slug": "arindam-biswas",
+"name": "Arindam Biswas",
+"title": "Specialist – Audit & Governance",
+"department": "Audit & Governance",
+"n": 345,
+"founder": false
+},
+{
+"slug": "varun-majumdar",
+"name": "Varun Majumdar",
+"title": "Administrator – Design & Creative",
+"department": "Design & Creative",
+"n": 346,
+"founder": false
+},
+{
+"slug": "shreya-reddy",
+"name": "Shreya Reddy",
+"title": "Senior Executive – International Business",
+"department": "International Business",
+"n": 347,
+"founder": false
+},
+{
+"slug": "aman-kapoor",
+"name": "Aman Kapoor",
+"title": "Senior Coordinator – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 348,
+"founder": false
+},
+{
+"slug": "ishita-sen",
+"name": "Ishita Sen",
+"title": "Assistant Officer – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 349,
+"founder": false
+},
+{
+"slug": "meera-agarwal",
+"name": "Meera Agarwal",
+"title": "Assistant Manager – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 350,
+"founder": false
+},
+{
+"slug": "madhuri-biswas",
+"name": "Madhuri Biswas",
+"title": "Coordinator – Human Resources",
+"department": "Human Resources",
+"n": 351,
+"founder": false
+},
+{
+"slug": "rahul-sardar",
+"name": "Rahul Sardar",
+"title": "Senior Officer – Technology & Software",
+"department": "Technology & Software",
+"n": 352,
+"founder": false
+},
+{
+"slug": "ananya-bhatia",
+"name": "Ananya Bhatia",
+"title": "Deputy Manager – AI & Data Science",
+"department": "AI & Data Science",
+"n": 353,
+"founder": false
+},
+{
+"slug": "pooja-iyer",
+"name": "Pooja Iyer",
+"title": "Assistant Team Lead – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 354,
+"founder": false
+},
+{
+"slug": "ishita-thakur",
+"name": "Ishita Thakur",
+"title": "Officer – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 355,
+"founder": false
+},
+{
+"slug": "riya-yadav",
+"name": "Riya Yadav",
+"title": "Management Trainee – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 356,
+"founder": false
+},
+{
+"slug": "anirban-bose",
+"name": "Anirban Bose",
+"title": "Team Lead – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 357,
+"founder": false
+},
+{
+"slug": "meera-mukherjee",
+"name": "Meera Mukherjee",
+"title": "Junior Analyst – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 358,
+"founder": false
+},
+{
+"slug": "aditya-mukherjee",
+"name": "Aditya Mukherjee",
+"title": "Graduate Trainee – Operations & Administration",
+"department": "Operations & Administration",
+"n": 359,
+"founder": false
+},
+{
+"slug": "arjun-ghosh",
+"name": "Arjun Ghosh",
+"title": "Senior Associate – Product & Project Management",
+"department": "Product & Project Management",
+"n": 360,
+"founder": false
+},
+{
+"slug": "simran-pandey",
+"name": "Simran Pandey",
+"title": "Analyst – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 361,
+"founder": false
+},
+{
+"slug": "sohini-deshmukh",
+"name": "Sohini Deshmukh",
+"title": "Operations Associate – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 362,
+"founder": false
+},
+{
+"slug": "deepak-pillai",
+"name": "Deepak Pillai",
+"title": "Associate – Audit & Governance",
+"department": "Audit & Governance",
+"n": 363,
+"founder": false
+},
+{
+"slug": "sakshi-pillai",
+"name": "Sakshi Pillai",
+"title": "Senior Specialist – Design & Creative",
+"department": "Design & Creative",
+"n": 364,
+"founder": false
+},
+{
+"slug": "pranav-kapoor",
+"name": "Pranav Kapoor",
+"title": "Support Associate – International Business",
+"department": "International Business",
+"n": 365,
+"founder": false
+},
+{
+"slug": "nandini-pillai",
+"name": "Nandini Pillai",
+"title": "Executive – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 366,
+"founder": false
+},
+{
+"slug": "gaurav-bhattacharya",
+"name": "Gaurav Bhattacharya",
+"title": "Specialist – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 367,
+"founder": false
+},
+{
+"slug": "yash-biswas",
+"name": "Yash Biswas",
+"title": "Administrator – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 368,
+"founder": false
+},
+{
+"slug": "komal-kapoor",
+"name": "Komal Kapoor",
+"title": "Senior Executive – Human Resources",
+"department": "Human Resources",
+"n": 369,
+"founder": false
+},
+{
+"slug": "rashmi-mehta",
+"name": "Rashmi Mehta",
+"title": "Senior Coordinator – Technology & Software",
+"department": "Technology & Software",
+"n": 370,
+"founder": false
+},
+{
+"slug": "simran-reddy",
+"name": "Simran Reddy",
+"title": "Assistant Officer – AI & Data Science",
+"department": "AI & Data Science",
+"n": 371,
+"founder": false
+},
+{
+"slug": "amit-kapoor",
+"name": "Amit Kapoor",
+"title": "Assistant Manager – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 372,
+"founder": false
+},
+{
+"slug": "ishita-sarkar",
+"name": "Ishita Sarkar",
+"title": "Coordinator – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 373,
+"founder": false
+},
+{
+"slug": "garima-agarwal",
+"name": "Garima Agarwal",
+"title": "Senior Officer – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 374,
+"founder": false
+},
+{
+"slug": "manish-majumdar",
+"name": "Manish Majumdar",
+"title": "Deputy Manager – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 375,
+"founder": false
+},
+{
+"slug": "nandini-roy",
+"name": "Nandini Roy",
+"title": "Assistant Team Lead – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 376,
+"founder": false
+},
+{
+"slug": "aditya-thakur",
+"name": "Aditya Thakur",
+"title": "Officer – Operations & Administration",
+"department": "Operations & Administration",
+"n": 377,
+"founder": false
+},
+{
+"slug": "anushka-desai",
+"name": "Anushka Desai",
+"title": "Management Trainee – Product & Project Management",
+"department": "Product & Project Management",
+"n": 378,
+"founder": false
+},
+{
+"slug": "piyush-singh",
+"name": "Piyush Singh",
+"title": "Team Lead – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 379,
+"founder": false
+},
+{
+"slug": "kaushik-pillai",
+"name": "Kaushik Pillai",
+"title": "Junior Analyst – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 380,
+"founder": false
+},
+{
+"slug": "simran-malhotra",
+"name": "Simran Malhotra",
+"title": "Graduate Trainee – Audit & Governance",
+"department": "Audit & Governance",
+"n": 381,
+"founder": false
+},
+{
+"slug": "vikram-mukherjee",
+"name": "Vikram Mukherjee",
+"title": "Senior Associate – Design & Creative",
+"department": "Design & Creative",
+"n": 382,
+"founder": false
+},
+{
+"slug": "saurabh-bose",
+"name": "Saurabh Bose",
+"title": "Analyst – International Business",
+"department": "International Business",
+"n": 383,
+"founder": false
+},
+{
+"slug": "rashmi-desai",
+"name": "Rashmi Desai",
+"title": "Operations Associate – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 384,
+"founder": false
+},
+{
+"slug": "bhavna-yadav",
+"name": "Bhavna Yadav",
+"title": "Associate – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 385,
+"founder": false
+},
+{
+"slug": "debanjan-singh",
+"name": "Debanjan Singh",
+"title": "Senior Specialist – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 386,
+"founder": false
+},
+{
+"slug": "srijan-reddy",
+"name": "Srijan Reddy",
+"title": "Support Associate – Human Resources",
+"department": "Human Resources",
+"n": 387,
+"founder": false
+},
+{
+"slug": "simran-kumar",
+"name": "Simran Kumar",
+"title": "Executive – Technology & Software",
+"department": "Technology & Software",
+"n": 388,
+"founder": false
+},
+{
+"slug": "aditya-banerjee",
+"name": "Aditya Banerjee",
+"title": "Specialist – AI & Data Science",
+"department": "AI & Data Science",
+"n": 389,
+"founder": false
+},
+{
+"slug": "harsh-saha",
+"name": "Harsh Saha",
+"title": "Administrator – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 390,
+"founder": false
+},
+{
+"slug": "ritwik-patel",
+"name": "Ritwik Patel",
+"title": "Senior Executive – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 391,
+"founder": false
+},
+{
+"slug": "shivam-singh",
+"name": "Shivam Singh",
+"title": "Senior Coordinator – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 392,
+"founder": false
+},
+{
+"slug": "divya-jain",
+"name": "Divya Jain",
+"title": "Assistant Officer – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 393,
+"founder": false
+},
+{
+"slug": "kaushik-dutta",
+"name": "Kaushik Dutta",
+"title": "Assistant Manager – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 394,
+"founder": false
+},
+{
+"slug": "moumita-bose",
+"name": "Moumita Bose",
+"title": "Coordinator – Operations & Administration",
+"department": "Operations & Administration",
+"n": 395,
+"founder": false
+},
+{
+"slug": "sayan-arora",
+"name": "Sayan Arora",
+"title": "Senior Officer – Product & Project Management",
+"department": "Product & Project Management",
+"n": 396,
+"founder": false
+},
+{
+"slug": "rohan-sen",
+"name": "Rohan Sen",
+"title": "Deputy Manager – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 397,
+"founder": false
+},
+{
+"slug": "kavya-chatterjee",
+"name": "Kavya Chatterjee",
+"title": "Assistant Team Lead – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 398,
+"founder": false
+},
+{
+"slug": "debanjan-patel",
+"name": "Debanjan Patel",
+"title": "Officer – Audit & Governance",
+"department": "Audit & Governance",
+"n": 399,
+"founder": false
+},
+{
+"slug": "kavya-kulkarni",
+"name": "Kavya Kulkarni",
+"title": "Management Trainee – Design & Creative",
+"department": "Design & Creative",
+"n": 400,
+"founder": false
+},
+{
+"slug": "kavya-arora",
+"name": "Kavya Arora",
+"title": "Team Lead – International Business",
+"department": "International Business",
+"n": 401,
+"founder": false
+},
+{
+"slug": "tania-joshi",
+"name": "Tania Joshi",
+"title": "Junior Analyst – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 402,
+"founder": false
+},
+{
+"slug": "sanjay-banerjee",
+"name": "Sanjay Banerjee",
+"title": "Graduate Trainee – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 403,
+"founder": false
+},
+{
+"slug": "srijan-mondal",
+"name": "Srijan Mondal",
+"title": "Senior Associate – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 404,
+"founder": false
+},
+{
+"slug": "nikhil-mitra",
+"name": "Nikhil Mitra",
+"title": "Analyst – Human Resources",
+"department": "Human Resources",
+"n": 405,
+"founder": false
+},
+{
+"slug": "varun-mehta",
+"name": "Varun Mehta",
+"title": "Operations Associate – Technology & Software",
+"department": "Technology & Software",
+"n": 406,
+"founder": false
+},
+{
+"slug": "debanjan-majumdar",
+"name": "Debanjan Majumdar",
+"title": "Associate – AI & Data Science",
+"department": "AI & Data Science",
+"n": 407,
+"founder": false
+},
+{
+"slug": "siddharth-patel",
+"name": "Siddharth Patel",
+"title": "Senior Specialist – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 408,
+"founder": false
+},
+{
+"slug": "shivam-biswas",
+"name": "Shivam Biswas",
+"title": "Support Associate – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 409,
+"founder": false
+},
+{
+"slug": "debanjan-shah",
+"name": "Debanjan Shah",
+"title": "Executive – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 410,
+"founder": false
+},
+{
+"slug": "simran-mukherjee",
+"name": "Simran Mukherjee",
+"title": "Specialist – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 411,
+"founder": false
+},
+{
+"slug": "shalini-ghosh",
+"name": "Shalini Ghosh",
+"title": "Administrator – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 412,
+"founder": false
+},
+{
+"slug": "sayan-kulkarni",
+"name": "Sayan Kulkarni",
+"title": "Senior Executive – Operations & Administration",
+"department": "Operations & Administration",
+"n": 413,
+"founder": false
+},
+{
+"slug": "srijan-yadav",
+"name": "Srijan Yadav",
+"title": "Senior Coordinator – Product & Project Management",
+"department": "Product & Project Management",
+"n": 414,
+"founder": false
+},
+{
+"slug": "deepak-majumdar",
+"name": "Deepak Majumdar",
+"title": "Assistant Officer – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 415,
+"founder": false
+},
+{
+"slug": "chirag-desai",
+"name": "Chirag Desai",
+"title": "Assistant Manager – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 416,
+"founder": false
+},
+{
+"slug": "arindam-ganguly",
+"name": "Arindam Ganguly",
+"title": "Coordinator – Audit & Governance",
+"department": "Audit & Governance",
+"n": 417,
+"founder": false
+},
+{
+"slug": "piyush-mishra",
+"name": "Piyush Mishra",
+"title": "Senior Officer – Design & Creative",
+"department": "Design & Creative",
+"n": 418,
+"founder": false
+},
+{
+"slug": "riya-tiwari-419",
+"name": "Riya Tiwari",
+"title": "Deputy Manager – International Business",
+"department": "International Business",
+"n": 419,
+"founder": false
+},
+{
+"slug": "nandini-shah",
+"name": "Nandini Shah",
+"title": "Assistant Team Lead – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 420,
+"founder": false
+},
+{
+"slug": "arjun-shah",
+"name": "Arjun Shah",
+"title": "Officer – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 421,
+"founder": false
+},
+{
+"slug": "rajat-agarwal",
+"name": "Rajat Agarwal",
+"title": "Management Trainee – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 422,
+"founder": false
+},
+{
+"slug": "moumita-pillai",
+"name": "Moumita Pillai",
+"title": "Team Lead – Human Resources",
+"department": "Human Resources",
+"n": 423,
+"founder": false
+},
+{
+"slug": "kavya-deshmukh",
+"name": "Kavya Deshmukh",
+"title": "Junior Analyst – Technology & Software",
+"department": "Technology & Software",
+"n": 424,
+"founder": false
+},
+{
+"slug": "ishita-ganguly",
+"name": "Ishita Ganguly",
+"title": "Graduate Trainee – AI & Data Science",
+"department": "AI & Data Science",
+"n": 425,
+"founder": false
+},
+{
+"slug": "chirag-majumdar",
+"name": "Chirag Majumdar",
+"title": "Senior Associate – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 426,
+"founder": false
+},
+{
+"slug": "siddharth-deshmukh",
+"name": "Siddharth Deshmukh",
+"title": "Analyst – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 427,
+"founder": false
+},
+{
+"slug": "sourav-desai",
+"name": "Sourav Desai",
+"title": "Operations Associate – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 428,
+"founder": false
+},
+{
+"slug": "rupam-paul",
+"name": "Rupam Paul",
+"title": "Associate – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 429,
+"founder": false
+},
+{
+"slug": "rupam-shah",
+"name": "Rupam Shah",
+"title": "Senior Specialist – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 430,
+"founder": false
+},
+{
+"slug": "neha-ghosh",
+"name": "Neha Ghosh",
+"title": "Support Associate – Operations & Administration",
+"department": "Operations & Administration",
+"n": 431,
+"founder": false
+},
+{
+"slug": "ira-rao",
+"name": "Ira Rao",
+"title": "Executive – Product & Project Management",
+"department": "Product & Project Management",
+"n": 432,
+"founder": false
+},
+{
+"slug": "sakshi-mishra",
+"name": "Sakshi Mishra",
+"title": "Specialist – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 433,
+"founder": false
+},
+{
+"slug": "riya-pandey-434",
+"name": "Riya Pandey",
+"title": "Administrator – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 434,
+"founder": false
+},
+{
+"slug": "pranav-joshi",
+"name": "Pranav Joshi",
+"title": "Senior Executive – Audit & Governance",
+"department": "Audit & Governance",
+"n": 435,
+"founder": false
+},
+{
+"slug": "nikita-malhotra",
+"name": "Nikita Malhotra",
+"title": "Senior Coordinator – Design & Creative",
+"department": "Design & Creative",
+"n": 436,
+"founder": false
+},
+{
+"slug": "sneha-yadav",
+"name": "Sneha Yadav",
+"title": "Assistant Officer – International Business",
+"department": "International Business",
+"n": 437,
+"founder": false
+},
+{
+"slug": "soumya-biswas",
+"name": "Soumya Biswas",
+"title": "Assistant Manager – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 438,
+"founder": false
+},
+{
+"slug": "sayan-saha",
+"name": "Sayan Saha",
+"title": "Coordinator – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 439,
+"founder": false
+},
+{
+"slug": "meera-mondal",
+"name": "Meera Mondal",
+"title": "Senior Officer – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 440,
+"founder": false
+},
+{
+"slug": "shreya-bhatia",
+"name": "Shreya Bhatia",
+"title": "Deputy Manager – Human Resources",
+"department": "Human Resources",
+"n": 441,
+"founder": false
+},
+{
+"slug": "komal-paul",
+"name": "Komal Paul",
+"title": "Assistant Team Lead – Technology & Software",
+"department": "Technology & Software",
+"n": 442,
+"founder": false
+},
+{
+"slug": "shalini-sharma",
+"name": "Shalini Sharma",
+"title": "Officer – AI & Data Science",
+"department": "AI & Data Science",
+"n": 443,
+"founder": false
+},
+{
+"slug": "rashmi-jain",
+"name": "Rashmi Jain",
+"title": "Management Trainee – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 444,
+"founder": false
+},
+{
+"slug": "vikram-sharma",
+"name": "Vikram Sharma",
+"title": "Team Lead – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 445,
+"founder": false
+},
+{
+"slug": "swati-pillai",
+"name": "Swati Pillai",
+"title": "Junior Analyst – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 446,
+"founder": false
+},
+{
+"slug": "subhajit-joshi",
+"name": "Subhajit Joshi",
+"title": "Graduate Trainee – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 447,
+"founder": false
+},
+{
+"slug": "payal-yadav",
+"name": "Payal Yadav",
+"title": "Senior Associate – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 448,
+"founder": false
+},
+{
+"slug": "srijan-shah",
+"name": "Srijan Shah",
+"title": "Analyst – Operations & Administration",
+"department": "Operations & Administration",
+"n": 449,
+"founder": false
+},
+{
+"slug": "tanvi-pillai",
+"name": "Tanvi Pillai",
+"title": "Operations Associate – Product & Project Management",
+"department": "Product & Project Management",
+"n": 450,
+"founder": false
+},
+{
+"slug": "aditi-pandey",
+"name": "Aditi Pandey",
+"title": "Associate – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 451,
+"founder": false
+},
+{
+"slug": "nikhil-deshmukh",
+"name": "Nikhil Deshmukh",
+"title": "Senior Specialist – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 452,
+"founder": false
+},
+{
+"slug": "nandini-saha",
+"name": "Nandini Saha",
+"title": "Support Associate – Audit & Governance",
+"department": "Audit & Governance",
+"n": 453,
+"founder": false
+},
+{
+"slug": "rajat-thakur",
+"name": "Rajat Thakur",
+"title": "Executive – Design & Creative",
+"department": "Design & Creative",
+"n": 454,
+"founder": false
+},
+{
+"slug": "ritwik-chakraborty",
+"name": "Ritwik Chakraborty",
+"title": "Specialist – International Business",
+"department": "International Business",
+"n": 455,
+"founder": false
+},
+{
+"slug": "sourav-agarwal",
+"name": "Sourav Agarwal",
+"title": "Administrator – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 456,
+"founder": false
+},
+{
+"slug": "sneha-saha",
+"name": "Sneha Saha",
+"title": "Senior Executive – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 457,
+"founder": false
+},
+{
+"slug": "abir-verma",
+"name": "Abir Verma",
+"title": "Senior Coordinator – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 458,
+"founder": false
+},
+{
+"slug": "aman-malhotra",
+"name": "Aman Malhotra",
+"title": "Assistant Officer – Human Resources",
+"department": "Human Resources",
+"n": 459,
+"founder": false
+},
+{
+"slug": "anushka-kapoor",
+"name": "Anushka Kapoor",
+"title": "Assistant Manager – Technology & Software",
+"department": "Technology & Software",
+"n": 460,
+"founder": false
+},
+{
+"slug": "tanvi-chakraborty",
+"name": "Tanvi Chakraborty",
+"title": "Coordinator – AI & Data Science",
+"department": "AI & Data Science",
+"n": 461,
+"founder": false
+},
+{
+"slug": "komal-yadav",
+"name": "Komal Yadav",
+"title": "Senior Officer – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 462,
+"founder": false
+},
+{
+"slug": "srijan-sharma",
+"name": "Srijan Sharma",
+"title": "Deputy Manager – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 463,
+"founder": false
+},
+{
+"slug": "sneha-thakur",
+"name": "Sneha Thakur",
+"title": "Assistant Team Lead – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 464,
+"founder": false
+},
+{
+"slug": "swati-mishra",
+"name": "Swati Mishra",
+"title": "Officer – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 465,
+"founder": false
+},
+{
+"slug": "ananya-joshi",
+"name": "Ananya Joshi",
+"title": "Management Trainee – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 466,
+"founder": false
+},
+{
+"slug": "shreya-ghosh",
+"name": "Shreya Ghosh",
+"title": "Team Lead – Operations & Administration",
+"department": "Operations & Administration",
+"n": 467,
+"founder": false
+},
+{
+"slug": "varun-chatterjee",
+"name": "Varun Chatterjee",
+"title": "Junior Analyst – Product & Project Management",
+"department": "Product & Project Management",
+"n": 468,
+"founder": false
+},
+{
+"slug": "amit-iyer",
+"name": "Amit Iyer",
+"title": "Graduate Trainee – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 469,
+"founder": false
+},
+{
+"slug": "siddharth-paul",
+"name": "Siddharth Paul",
+"title": "Senior Associate – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 470,
+"founder": false
+},
+{
+"slug": "madhuri-gupta",
+"name": "Madhuri Gupta",
+"title": "Analyst – Audit & Governance",
+"department": "Audit & Governance",
+"n": 471,
+"founder": false
+},
+{
+"slug": "sohini-khanna",
+"name": "Sohini Khanna",
+"title": "Operations Associate – Design & Creative",
+"department": "Design & Creative",
+"n": 472,
+"founder": false
+},
+{
+"slug": "shivam-banerjee",
+"name": "Shivam Banerjee",
+"title": "Associate – International Business",
+"department": "International Business",
+"n": 473,
+"founder": false
+},
+{
+"slug": "aman-shah",
+"name": "Aman Shah",
+"title": "Senior Specialist – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 474,
+"founder": false
+},
+{
+"slug": "siddharth-roy",
+"name": "Siddharth Roy",
+"title": "Support Associate – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 475,
+"founder": false
+},
+{
+"slug": "sanjay-agarwal",
+"name": "Sanjay Agarwal",
+"title": "Executive – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 476,
+"founder": false
+},
+{
+"slug": "swati-kulkarni",
+"name": "Swati Kulkarni",
+"title": "Specialist – Human Resources",
+"department": "Human Resources",
+"n": 477,
+"founder": false
+},
+{
+"slug": "ananya-paul",
+"name": "Ananya Paul",
+"title": "Administrator – Technology & Software",
+"department": "Technology & Software",
+"n": 478,
+"founder": false
+},
+{
+"slug": "yash-tiwari",
+"name": "Yash Tiwari",
+"title": "Senior Executive – AI & Data Science",
+"department": "AI & Data Science",
+"n": 479,
+"founder": false
+},
+{
+"slug": "debanjan-nair",
+"name": "Debanjan Nair",
+"title": "Senior Coordinator – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 480,
+"founder": false
+},
+{
+"slug": "ritika-sarkar",
+"name": "Ritika Sarkar",
+"title": "Assistant Officer – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 481,
+"founder": false
+},
+{
+"slug": "ira-mitra",
+"name": "Ira Mitra",
+"title": "Assistant Manager – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 482,
+"founder": false
+},
+{
+"slug": "arindam-sen",
+"name": "Arindam Sen",
+"title": "Coordinator – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 483,
+"founder": false
+},
+{
+"slug": "muskan-desai",
+"name": "Muskan Desai",
+"title": "Senior Officer – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 484,
+"founder": false
+},
+{
+"slug": "saurabh-malhotra",
+"name": "Saurabh Malhotra",
+"title": "Deputy Manager – Operations & Administration",
+"department": "Operations & Administration",
+"n": 485,
+"founder": false
+},
+{
+"slug": "yash-kapoor",
+"name": "Yash Kapoor",
+"title": "Assistant Team Lead – Product & Project Management",
+"department": "Product & Project Management",
+"n": 486,
+"founder": false
+},
+{
+"slug": "arindam-mitra",
+"name": "Arindam Mitra",
+"title": "Officer – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 487,
+"founder": false
+},
+{
+"slug": "pranav-mukherjee",
+"name": "Pranav Mukherjee",
+"title": "Management Trainee – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 488,
+"founder": false
+},
+{
+"slug": "pooja-sardar",
+"name": "Pooja Sardar",
+"title": "Team Lead – Audit & Governance",
+"department": "Audit & Governance",
+"n": 489,
+"founder": false
+},
+{
+"slug": "pooja-shah",
+"name": "Pooja Shah",
+"title": "Junior Analyst – Design & Creative",
+"department": "Design & Creative",
+"n": 490,
+"founder": false
+},
+{
+"slug": "sohini-kulkarni",
+"name": "Sohini Kulkarni",
+"title": "Graduate Trainee – International Business",
+"department": "International Business",
+"n": 491,
+"founder": false
+},
+{
+"slug": "neha-rao",
+"name": "Neha Rao",
+"title": "Senior Associate – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 492,
+"founder": false
+},
+{
+"slug": "chirag-thakur",
+"name": "Chirag Thakur",
+"title": "Analyst – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 493,
+"founder": false
+},
+{
+"slug": "mohit-ganguly",
+"name": "Mohit Ganguly",
+"title": "Operations Associate – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 494,
+"founder": false
+},
+{
+"slug": "vivaan-mehta",
+"name": "Vivaan Mehta",
+"title": "Associate – Human Resources",
+"department": "Human Resources",
+"n": 495,
+"founder": false
+},
+{
+"slug": "yash-arora",
+"name": "Yash Arora",
+"title": "Senior Specialist – Technology & Software",
+"department": "Technology & Software",
+"n": 496,
+"founder": false
+},
+{
+"slug": "aditi-gupta",
+"name": "Aditi Gupta",
+"title": "Support Associate – AI & Data Science",
+"department": "AI & Data Science",
+"n": 497,
+"founder": false
+},
+{
+"slug": "ira-jain",
+"name": "Ira Jain",
+"title": "Executive – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 498,
+"founder": false
+},
+{
+"slug": "swati-das",
+"name": "Swati Das",
+"title": "Specialist – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 499,
+"founder": false
+},
+{
+"slug": "arjun-mishra",
+"name": "Arjun Mishra",
+"title": "Administrator – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 500,
+"founder": false
+},
+{
+"slug": "priya-bose",
+"name": "Priya Bose",
+"title": "Senior Executive – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 501,
+"founder": false
+},
+{
+"slug": "priya-tiwari",
+"name": "Priya Tiwari",
+"title": "Senior Coordinator – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 502,
+"founder": false
+},
+{
+"slug": "pranav-singh",
+"name": "Pranav Singh",
+"title": "Assistant Officer – Operations & Administration",
+"department": "Operations & Administration",
+"n": 503,
+"founder": false
+},
+{
+"slug": "neha-malhotra",
+"name": "Neha Malhotra",
+"title": "Assistant Manager – Product & Project Management",
+"department": "Product & Project Management",
+"n": 504,
+"founder": false
+},
+{
+"slug": "harsh-majumdar",
+"name": "Harsh Majumdar",
+"title": "Coordinator – Research & Quality Assurance",
+"department": "Research & Quality Assurance",
+"n": 505,
+"founder": false
+},
+{
+"slug": "rashmi-rao",
+"name": "Rashmi Rao",
+"title": "Senior Officer – Procurement & Supply Chain",
+"department": "Procurement & Supply Chain",
+"n": 506,
+"founder": false
+},
+{
+"slug": "garima-chakraborty",
+"name": "Garima Chakraborty",
+"title": "Deputy Manager – Audit & Governance",
+"department": "Audit & Governance",
+"n": 507,
+"founder": false
+},
+{
+"slug": "meera-reddy",
+"name": "Meera Reddy",
+"title": "Assistant Team Lead – Design & Creative",
+"department": "Design & Creative",
+"n": 508,
+"founder": false
+},
+{
+"slug": "tania-roy",
+"name": "Tania Roy",
+"title": "Officer – International Business",
+"department": "International Business",
+"n": 509,
+"founder": false
+},
+{
+"slug": "moumita-sardar",
+"name": "Moumita Sardar",
+"title": "Management Trainee – Corporate Strategy & Transformation",
+"department": "Corporate Strategy & Transformation",
+"n": 510,
+"founder": false
+},
+{
+"slug": "sanjay-shah",
+"name": "Sanjay Shah",
+"title": "Team Lead – Finance & Accounting",
+"department": "Finance & Accounting",
+"n": 511,
+"founder": false
+},
+{
+"slug": "kavya-saha",
+"name": "Kavya Saha",
+"title": "Junior Analyst – Banking & Treasury",
+"department": "Banking & Treasury",
+"n": 512,
+"founder": false
+},
+{
+"slug": "anirban-khanna",
+"name": "Anirban Khanna",
+"title": "Graduate Trainee – Human Resources",
+"department": "Human Resources",
+"n": 513,
+"founder": false
+},
+{
+"slug": "vivaan-pillai",
+"name": "Vivaan Pillai",
+"title": "Senior Associate – Technology & Software",
+"department": "Technology & Software",
+"n": 514,
+"founder": false
+},
+{
+"slug": "abhishek-sharma",
+"name": "Abhishek Sharma",
+"title": "Analyst – AI & Data Science",
+"department": "AI & Data Science",
+"n": 515,
+"founder": false
+},
+{
+"slug": "pallavi-rao",
+"name": "Pallavi Rao",
+"title": "Operations Associate – Cybersecurity & IT",
+"department": "Cybersecurity & IT",
+"n": 516,
+"founder": false
+},
+{
+"slug": "ananya-chakraborty",
+"name": "Ananya Chakraborty",
+"title": "Associate – Marketing & Communications",
+"department": "Marketing & Communications",
+"n": 517,
+"founder": false
+},
+{
+"slug": "sayantan-ghosh",
+"name": "Sayantan Ghosh",
+"title": "Senior Specialist – Sales & Business Development",
+"department": "Sales & Business Development",
+"n": 518,
+"founder": false
+},
+{
+"slug": "payal-kapoor",
+"name": "Payal Kapoor",
+"title": "Support Associate – Customer Experience & Support",
+"department": "Customer Experience & Support",
+"n": 519,
+"founder": false
+},
+{
+"slug": "deepak-deshmukh",
+"name": "Deepak Deshmukh",
+"title": "Executive – Legal, Risk & Compliance",
+"department": "Legal, Risk & Compliance",
+"n": 520,
+"founder": false
+}
+]

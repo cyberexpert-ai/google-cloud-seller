@@ -29,7 +29,7 @@ const MENU = [
 ];
 
 function shell(active, html) {
-  return `<div class="app"><nav class="side" id="side"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">FINZO CLOUD Admin</div>${MENU.map(([g, it]) => `<div class="grp">${g}</div>${it.map(([k, l]) => `<a href="#/${k}" class="${k === active ? 'on' : ''}">${l}</a>`).join('')}`).join('')}</nav>
+  return `<div class="app"><nav class="side" id="side"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">ZOVO Seller Admin</div>${MENU.map(([g, it]) => `<div class="grp">${g}</div>${it.map(([k, l]) => `<a href="#/${k}" class="${k === active ? 'on' : ''}">${l}</a>`).join('')}`).join('')}</nav>
   <div class="main"><div class="top"><button class="burger" id="burger" aria-label="Menu">Menu</button><div class="top-title"><small>Super Admin</small><b id="toptitle">Dashboard</b></div><div class="top-actions"><span class="top-user"><i>${esc((A.admin.name || "A").trim().charAt(0).toUpperCase())}</i><span>${esc(A.admin.name)}<small>${esc(A.admin.role)}</small></span></span><button class="sec" id="out">Logout</button></div></div><div class="content" id="view">${html}</div></div></div>`;
 }
 const V = {};
@@ -213,7 +213,7 @@ async function route() {
     if (fn.bind) fn.bind(arg);
   } catch (e) { if (e.status === 401) { A.admin = null; route(); return; } root.innerHTML = shell(p, `<div class="card err">${esc(e.message)}</div>`); }
 }
-const loginHtml = () => '<div class="auth"><div class="card"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">FINZO CLOUD Admin</div><h1>Admin login</h1><form id="f"><label>Email</label><input id="email" type="email" required><label>Password</label><input id="password" type="password" required><div id="err" class="err"></div><button>Login</button></form></div></div>';
+const loginHtml = () => '<div class="auth"><div class="card"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">ZOVO Seller Admin</div><h1>Admin login</h1><form id="f"><label>Email</label><input id="email" type="email" required><label>Password</label><input id="password" type="password" required><div id="err" class="err"></div><button>Login</button></form></div></div>';
 async function login(e) {
   e.preventDefault();
   try { const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ email: $('#email').value, password: $('#password').value }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error); A.csrf = j.csrf; await init(); } catch (x) { $('#err').textContent = x.message; }

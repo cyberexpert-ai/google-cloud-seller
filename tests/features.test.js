@@ -28,9 +28,9 @@ test('GST maths', () => {
 });
 
 test('brand name replacement', () => {
-  assert.equal(apply('Welcome to FINZO CLOUD', 'Acme Pay'), 'Welcome to Acme Pay');
-  assert.equal(apply('Welcome to Finzo Cloud', 'Acme Pay'), 'Welcome to Acme Pay');
-  assert.equal(apply('FINZO CLOUD', 'FINZO CLOUD'), 'FINZO CLOUD');
+  assert.equal(apply('Welcome to ZOVO Seller', 'Acme Pay'), 'Welcome to Acme Pay');
+  assert.equal(apply('Welcome to ZOVO Seller', 'Acme Pay'), 'Welcome to Acme Pay');
+  assert.equal(apply('ZOVO Seller', 'ZOVO Seller'), 'ZOVO Seller');
   assert.equal(apply(null, 'X'), null);
   assert.equal(titleCase('ACME PAY'), 'Acme Pay');
 });

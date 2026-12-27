@@ -36,7 +36,7 @@ d('whatsapp: signature, verification, link code and menu', async () => {
   stubFetch();
   const uid = await mkUser(db, 'wa'); const waId = '919800000001';
   await db.query('DELETE FROM whatsapp_links WHERE wa_id=$1', [waId]);
-  await wa.handleWebhook({ entry: [{ changes: [{ value: { messages: [{ id: 'm1', from: waId, type: 'text', text: { body: 'hi' } }] } }] }] });
+  await wa.handleWebhook({ entry: [{ changes: [{ value: { messages: [{ id: 'm1-' + Date.now(), from: waId, type: 'text', text: { body: 'hi' } }] } }] }] });
   assert.match(sent.at(-1).text.body, /link your account/i); // not linked yet
   const code = await wa.makeLinkCode(uid);
   await wa.handleMessage({ id: 'm2', from: waId, type: 'text', text: { body: code } });

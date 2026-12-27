@@ -5,7 +5,7 @@ const db = require('./db');
 const jobs = require('./jobs/runner');
 
 const stop = jobs.start();
-console.log('FINZO CLOUD worker started');
+console.log('ZOVO Seller worker started');
 const shutdown = async (sig) => { console.log(`${sig} received, worker stopping`); stop(); await db.pool.end(); process.exit(0); };
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));

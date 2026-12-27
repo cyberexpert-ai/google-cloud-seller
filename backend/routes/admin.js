@@ -223,7 +223,7 @@ router.get('/health', requireAdmin('read'), wrap(async (_req, res) => {
 router.post('/jobs/retry', requireAdmin('*'), wrap(async (req, res) => { const r = await db.query(`UPDATE background_jobs SET status='queued', attempts=0, run_at=now() WHERE status='failed'`); await audit(req, 'jobs_retry', 'jobs', null, { count: r.rowCount }); res.json({ retried: r.rowCount }); }));
 
 
-// ================= FINZO CLOUD additions =================
+// ================= ZOVO Seller additions =================
 const multer = require('multer');
 const media = require('../services/media');
 const { toCsv } = require('../services/csv');

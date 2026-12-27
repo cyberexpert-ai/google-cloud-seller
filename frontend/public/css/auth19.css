@@ -1,0 +1,23 @@
+/* 1.9 sign-in pages: split layout. The art panel hides on phones and a compact logo appears instead. */
+.au19{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:#f8fafc}
+.au-art{position:relative;overflow:hidden;color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:18px;background:radial-gradient(120% 120% at 0 0,#10b981 0,#047857 45%,#022c22 100%)}
+.au-orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.25;background:#fff;animation:auf 9s ease-in-out infinite}.au-orb.o1{width:340px;height:340px;right:-120px;top:-100px}.au-orb.o2{width:220px;height:220px;left:-70px;bottom:-60px;background:#fb923c;animation-delay:-4s}
+@keyframes auf{50%{transform:translate(-22px,26px) scale(1.06)}}
+.au-logo{display:flex;align-items:center;gap:12px;font:800 1.5rem system-ui;color:#fff;position:relative}.au-logo img{border-radius:12px;animation:aup 3.5s ease-in-out infinite}@keyframes aup{50%{transform:rotate(-6deg) scale(1.06)}}
+.au-art h2{font-size:clamp(2rem,3.6vw,3.2rem);line-height:1.08;letter-spacing:-.03em;margin:8px 0 0;position:relative}.au-art h2 em{font-style:normal;color:#bbf7d0}.au-art p{color:#d1fae5;max-width:470px;position:relative;margin:0}
+.au-stack{position:relative;height:210px;margin:6px 0}.au-gc{position:absolute;width:min(300px,56%);border-radius:16px;box-shadow:0 18px 40px #0006;animation:augc 6s ease-in-out infinite}
+.au-gc.g0{left:0;top:10px;transform:rotate(-8deg)}.au-gc.g1{left:26%;top:0;transform:rotate(4deg);animation-delay:-1s}.au-gc.g2{right:0;top:22px;transform:rotate(10deg);animation-delay:-2s}.au-gc.g3{left:6%;top:86px;transform:rotate(3deg);animation-delay:-3s}.au-gc.g4{left:34%;top:100px;transform:rotate(-5deg);animation-delay:-4s}.au-gc.g5{right:3%;top:112px;transform:rotate(-9deg);animation-delay:-5s}
+@keyframes augc{50%{translate:0 -10px}}
+.au-pts{list-style:none;padding:0;margin:0;display:grid;gap:8px;position:relative}.au-pts li{display:flex;gap:10px;align-items:center;font-weight:600;font-size:.95rem}.au-pts i{width:20px;height:20px;border-radius:50%;background:#34d399;position:relative;flex:none}.au-pts i:after{content:"";position:absolute;left:6px;top:3px;width:5px;height:9px;border:solid #064e3b;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.au-by{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.85rem;color:#a7f3d0;position:relative}.au-by b{color:#fff}
+.au-form{display:flex;flex-direction:column;justify-content:center;padding:clamp(18px,4vw,48px);gap:14px;min-width:0}
+.au-top{display:flex;gap:16px;justify-content:flex-end;font-weight:600;font-size:.88rem}.au-top a{color:#475569}.au-top .au-back{margin-right:auto}.au-top a:hover{color:#047857}
+.au-card{width:100%;max-width:440px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:24px;padding:clamp(20px,4vw,34px);box-shadow:0 24px 60px #0f172a14;animation:aurise .5s both}@keyframes aurise{from{opacity:0;transform:translateY(16px)}}
+.au-card h1{font-size:1.65rem;margin:6px 0 14px;letter-spacing:-.02em}.au-mlogo{display:none;align-items:center;gap:10px;font:800 1.2rem system-ui;margin-bottom:6px}
+.au-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1f5f9;border-radius:14px;padding:4px;gap:4px}.au-tabs a{text-align:center;padding:9px;border-radius:11px;font-weight:700;color:#475569}.au-tabs a.on{background:#fff;color:#047857;box-shadow:0 3px 10px #0f172a14}
+.au-card input{width:100%}.au-card form{display:grid;gap:6px}.au-card label{font-weight:600;font-size:.85rem;color:#334155;margin-top:6px}
+.au-card button:not(.sec):not(.g-btn){background:linear-gradient(135deg,#10b981,#047857);color:#fff;border:0;border-radius:12px;padding:12px;font-weight:700;cursor:pointer;margin-top:8px;transition:.2s}.au-card button:not(.sec):not(.g-btn):hover{transform:translateY(-1px);box-shadow:0 10px 24px #05966955}
+.au-ph{display:flex;gap:8px}.au-ph span{display:grid;place-items:center;padding:0 14px;background:#f1f5f9;border-radius:10px;font-weight:700}.au-ph input{flex:1}.au-lead{color:#475569;margin:0 0 6px}
+.au-fine{text-align:center;color:#64748b;font-size:.8rem;margin:0}.au-fine a{color:#047857;font-weight:600}
+@media(max-width:900px){.au19{grid-template-columns:1fr}.au-art{display:none}.au-mlogo{display:flex}.au19{background:linear-gradient(#ecfdf5,#f8fafc 280px)}.au-form{justify-content:flex-start;padding-top:16px}}
+@media(prefers-reduced-motion:reduce){.au-orb,.au-gc,.au-logo img,.au-card{animation:none}}

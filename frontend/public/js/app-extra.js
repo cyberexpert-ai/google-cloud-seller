@@ -1,7 +1,7 @@
 'use strict';
-// FINZO CLOUD app additions: Firebase login, dynamic sell form, gift cards, live chat, GST-aware payout, announcement popups,
+// ZOVO Seller app additions: Firebase login, dynamic sell form, gift cards, live chat, GST-aware payout, announcement popups,
 // sounds, branding and feature switches. Loaded after app.js; reuses its helpers ($, esc, api, P, R, H, MENU ...).
-let CFG = { brand: { name: 'FINZO CLOUD', logo: '/assets/logo.svg', favicon: '/assets/favicon.svg' }, firebase: { enabled: false }, features: {}, sounds: {}, gst: { percent: 0 }, withdrawal_methods: ['bank', 'upi'], telegram: {} };
+let CFG = { brand: { name: 'ZOVO Seller', logo: '/assets/logo.svg', favicon: '/assets/favicon.svg' }, firebase: { enabled: false }, features: {}, sounds: {}, gst: { percent: 0 }, withdrawal_methods: ['bank', 'upi'], telegram: {} };
 const cfgReady = fetch('/api/public/config', { cache: 'no-store' }).then((r) => r.json()).then((c) => { CFG = c; }).catch(() => {});
 const feat = (k) => CFG.features[k] !== false;
 const store = {
@@ -49,9 +49,9 @@ function applyBrand() {
   const name = CFG.brand.name;
   document.title = name; const fav = document.querySelector('link[rel=icon]'); if (fav && CFG.brand.favicon) fav.href = CFG.brand.favicon;
   document.querySelectorAll('img[src="/assets/logo.svg"]').forEach((i) => { i.src = CFG.brand.logo; });
-  if (name === 'FINZO CLOUD') return;
+  if (name === 'ZOVO Seller') return;
   const w = document.createTreeWalker($('#root'), NodeFilter.SHOW_TEXT); let n;
-  while ((n = w.nextNode())) if (n.nodeValue.includes('FINZO CLOUD')) n.nodeValue = n.nodeValue.replace(/FINZO CLOUD/g, name);
+  while ((n = w.nextNode())) if (n.nodeValue.includes('ZOVO Seller')) n.nodeValue = n.nodeValue.replace(/ZOVO Seller/g, name);
 }
 
 // ---------- Firebase auth pages ----------

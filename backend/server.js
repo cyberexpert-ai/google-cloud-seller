@@ -31,18 +31,21 @@ function buildApp() {
   app.use('/api/public', require('./routes/public'));
   app.use('/api/auth', require('./routes/auth2'));
   app.use('/api/auth', require('./routes/auth'));
+  app.use('/api/admin', require('./routes/admin6'));
   app.use('/api/admin', require('./routes/admin5'));
   app.use('/api/admin', require('./routes/admin4'));
   app.use('/api/admin', require('./routes/admin3'));
   app.use('/api/admin', require('./routes/admin2')); // before admin.js: overrides banners, paid-with-proof
   app.use('/api/admin', require('./routes/admin'));
   app.use('/api/telegram', require('./routes/telegram'));
+  app.use('/api', require('./routes/public6'));
   app.use('/api', require('./routes/user5'));
   app.use('/api', require('./routes/user4'));
   app.use('/api', require('./routes/user3'));
   app.use('/api', require('./routes/user2')); // before user.js: overrides sell, withdrawals
   app.use('/api', require('./routes/user'));
 
+  app.use(require('./routes/pages2')); // 1.9 pages (team, help center, gift card brands) win over the generic /:name resolver
   app.use(require('./routes/pages')); // landing (/), app shell (/app), legal pages (/legal/*)
   app.use('/media', express.static(require('./services/media').mediaDir(), { index: false, dotfiles: 'deny', setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff') }));
   app.use('/gift-card-images', express.static(path.join(__dirname, '..', 'gift-card-images'), { index: false, dotfiles: 'deny', maxAge: '1h' })); // repo-root folder: gift-card-images/ajio/AJIO-500.png
@@ -75,6 +78,7 @@ async function main() {
   await require('./services/filestore').restoreMissing().then((n) => n && console.log(`restored ${n} uploaded file(s) from the database`)).catch((e) => console.error('file restore failed:', e.message));
   await require('./services/seoTemplates').ensureBuiltins().catch((e) => console.error('seo templates seed failed:', e.message));
   await require('./services/giftStore').bootSync().catch((e) => console.error('gift store sync failed:', e.message));
+  await require('./services/team').seed().catch((e) => console.error('team seed failed:', e.message));
   await require('./services/legalPages').ensureLegalPages().catch((e) => console.error('legal pages seed failed:', e.message));
   const stopJobs = process.env.RUN_JOBS_IN_WEB === 'false' ? () => {} : jobs.start();
   const bots = [];
@@ -84,7 +88,7 @@ async function main() {
     }
   }
   setInterval(() => { require('./services/giftWithdrawals').pollAllPending().catch((e) => console.error('provider poll failed:', e.message)); }, 120000).unref();
-  server.listen(config.port, () => console.log(`FINZO CLOUD listening on ${config.port}`));
+  server.listen(config.port, () => console.log(`ZOVO Seller listening on ${config.port}`));
 
   const shutdown = async (sig) => {
     console.log(`${sig} received, shutting down`);

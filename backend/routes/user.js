@@ -121,7 +121,7 @@ router.put('/profile', wrap(async (req, res) => {
 }));
 
 
-// ================= FINZO CLOUD additions =================
+// ================= ZOVO Seller additions =================
 const { toCsv } = require('../services/csv');
 const media = require('../services/media');
 const sendCsv = (res, name, rows) => res.set('content-type', 'text/csv; charset=utf-8').set('content-disposition', `attachment; filename=${name}`).send(toCsv(rows));
@@ -147,7 +147,7 @@ router.get('/receipts/:code', wrap(async (req, res) => {
   const t = (await db.query(`SELECT t.*, l.listing_code, u.full_name, u.email FROM transactions t JOIN users u ON u.id=t.user_id LEFT JOIN listings l ON l.id=t.listing_id WHERE t.txn_code=$1 AND t.user_id=$2`, [req.params.code, req.user.id])).rows[0];
   if (!t) throw new AppError('Receipt not found', 404);
   const e = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  res.type('html').send(`<!doctype html><meta charset="utf-8"><title>Receipt ${e(t.txn_code)}</title><body style="font-family:system-ui;max-width:520px;margin:30px auto"><h2>FINZO CLOUD Receipt</h2><table style="width:100%;border-collapse:collapse">${[['Transaction ID', t.txn_code], ['Type', t.type], ['Amount', t.amount], ['Status', t.status], ['Listing', t.listing_code || '-'], ['Reference', t.reference || '-'], ['Date', new Date(t.created_at).toISOString()], ['Account', `${t.full_name} (${t.email})`]].map(([k, v]) => `<tr><td style="padding:6px;border-bottom:1px solid #ddd"><b>${e(k)}</b></td><td style="padding:6px;border-bottom:1px solid #ddd">${e(v)}</td></tr>`).join('')}</table><p><button onclick="window.print()">Print / Save as PDF</button></p></body>`);
+  res.type('html').send(`<!doctype html><meta charset="utf-8"><title>Receipt ${e(t.txn_code)}</title><body style="font-family:system-ui;max-width:520px;margin:30px auto"><h2>ZOVO Seller Receipt</h2><table style="width:100%;border-collapse:collapse">${[['Transaction ID', t.txn_code], ['Type', t.type], ['Amount', t.amount], ['Status', t.status], ['Listing', t.listing_code || '-'], ['Reference', t.reference || '-'], ['Date', new Date(t.created_at).toISOString()], ['Account', `${t.full_name} (${t.email})`]].map(([k, v]) => `<tr><td style="padding:6px;border-bottom:1px solid #ddd"><b>${e(k)}</b></td><td style="padding:6px;border-bottom:1px solid #ddd">${e(v)}</td></tr>`).join('')}</table><p><button onclick="window.print()">Print / Save as PDF</button></p></body>`);
 }));
 
 // Sessions, devices, security activity

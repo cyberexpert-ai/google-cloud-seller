@@ -29,7 +29,7 @@ module.exports = {
   superAdminTelegramId: env.ADMIN_TELEGRAM_ID || '',
   email: {
     host: env.EMAIL_HOST, port: parseInt(env.EMAIL_PORT || '587', 10),
-    user: env.EMAIL_USER, pass: env.EMAIL_PASSWORD, from: env.EMAIL_FROM || 'FINZO CLOUD <no-reply@localhost>',
+    user: env.EMAIL_USER, pass: env.EMAIL_PASSWORD, from: env.EMAIL_FROM || 'ZOVO Seller <no-reply@localhost>',
   },
   whatsapp: { // optional: the feature stays hidden everywhere unless token + phone number id + verify token are all set
     token: env.WHATSAPP_TOKEN || '',

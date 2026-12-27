@@ -47,7 +47,7 @@ function createBot() {
     const u = await common.linkedUser(ctx);
     if (!u) return notLinked(ctx);
     state.delete(ctx.from.id);
-    ctx.reply(`${await db.getSetting('support_welcome_message', 'Welcome to FINZO CLOUD Support.')}\n🎧 Support for ${u.full_name}. Choose an option:`, await menu());
+    ctx.reply(`${await db.getSetting('support_welcome_message', 'Welcome to ZOVO Seller Support.')}\n🎧 Support for ${u.full_name}. Choose an option:`, await menu());
   });
   bot.command('link', async (ctx) => {
     const r = await common.linkWithCode(ctx, ctx.message.text.split(/\s+/)[1]);

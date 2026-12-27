@@ -33,8 +33,8 @@ async function register({ fullName, email, password, confirmPassword, ref }) {
       await referrals.attach(u.id, ref, c);
       const token = randomToken();
       await c.query(`INSERT INTO email_verifications(user_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '24 hours')`, [u.id, sha256(token)]);
-      await c.query(`INSERT INTO background_jobs(type,payload) VALUES ('send_email',$1)`, [JSON.stringify({ userId: u.id, to: email, subject: 'Verify your FINZO CLOUD email', text: `Verify: ${config.websiteUrl}/api/auth/verify?token=${token}` })]);
-      await notify(u.id, 'registration', 'Welcome to FINZO CLOUD', 'Your account was created. Please verify your email.', { dedupeKey: `reg:${u.id}`, q: c });
+      await c.query(`INSERT INTO background_jobs(type,payload) VALUES ('send_email',$1)`, [JSON.stringify({ userId: u.id, to: email, subject: 'Verify your ZOVO Seller email', text: `Verify: ${config.websiteUrl}/api/auth/verify?token=${token}` })]);
+      await notify(u.id, 'registration', 'Welcome to ZOVO Seller', 'Your account was created. Please verify your email.', { dedupeKey: `reg:${u.id}`, q: c });
       await c.query(`INSERT INTO background_jobs(type,payload) VALUES ('channel_post',$1)`, [JSON.stringify({ kind: 'signup', id: u.id })]);
       return u;
     });
@@ -73,7 +73,7 @@ async function forgotPassword(email) {
   if (!u) return; // do not reveal existence
   const token = randomToken();
   await db.query(`INSERT INTO password_reset_tokens(user_id,token_hash,expires_at) VALUES ($1,$2,now()+interval '1 hour')`, [u.id, sha256(token)]);
-  await db.query(`INSERT INTO background_jobs(type,payload) VALUES ('send_email',$1)`, [JSON.stringify({ userId: u.id, to: u.email, subject: 'Reset your FINZO CLOUD password', text: `Reset link: ${config.websiteUrl}/app#/reset?token=${token}` })]);
+  await db.query(`INSERT INTO background_jobs(type,payload) VALUES ('send_email',$1)`, [JSON.stringify({ userId: u.id, to: u.email, subject: 'Reset your ZOVO Seller password', text: `Reset link: ${config.websiteUrl}/app#/reset?token=${token}` })]);
 }
 
 async function resetPassword(token, password, confirm) {

@@ -105,10 +105,10 @@
     const tg = (u) => (u ? `https://t.me/${String(u).replace(/^@/, '')}` : null);
     $$('[data-tg]').forEach((a) => { const url = tg(c.telegram && c.telegram[a.dataset.tg]); if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener'; } });
     const name = c.brand && c.brand.name;
-    if (name && name !== 'FINZO CLOUD') {
+    if (name && name !== 'ZOVO Seller') {
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const nodes = [];
-      while (w.nextNode()) { const n = w.currentNode; if (n.nodeValue.includes('FINZO CLOUD') && !/SCRIPT|STYLE/.test(n.parentNode.nodeName)) nodes.push(n); }
-      nodes.forEach((n) => { n.nodeValue = n.nodeValue.split('FINZO CLOUD').join(name); });
+      while (w.nextNode()) { const n = w.currentNode; if (n.nodeValue.includes('ZOVO Seller') && !/SCRIPT|STYLE/.test(n.parentNode.nodeName)) nodes.push(n); }
+      nodes.forEach((n) => { n.nodeValue = n.nodeValue.split('ZOVO Seller').join(name); });
     }
     if (c.brand && c.brand.logo) $$('img[src="/assets/logo.svg"]').forEach((i) => { i.src = c.brand.logo; });
     if (c.brand && c.brand.favicon) { const l = $('link[rel="icon"]'); if (l) l.href = c.brand.favicon; }

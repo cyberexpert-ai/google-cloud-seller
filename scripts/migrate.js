@@ -45,7 +45,7 @@ async function main() {
   } catch (e) { console.log('diagnostic skipped:', e.message); }
   await pool.query('CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())');
 
-  const files = fs.existsSync(migDir) ? fs.readdirSync(migDir).filter((f) => f.endsWith('.sql')).sort() : [];
+  const files = fs.existsSync(migDir) ? fs.readdirSync(migDir).filter((f) => /^\d{3}_.+\.sql$/.test(f) && !/seed/i.test(f)).sort() : []; // stray *_seed.sql files are ignored: seeding is done by database/seeds/seed.sql
   console.log('migration files found:', files.length ? files.join(', ') : '(none)');
   for (const f of files) {
     if ((await pool.query('SELECT 1 FROM schema_migrations WHERE name=$1', [f])).rowCount) continue;

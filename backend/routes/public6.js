@@ -30,8 +30,4 @@ router.get('/public/team', limiter, wrap(async (req, res) => {
   res.set('Cache-Control', 'public, max-age=60');
   res.json(await team.list({ publishedOnly: true, q: req.query.q, department: req.query.department, page: req.query.page, per: 60 }));
 }));
-router.get('/public/landing-blocks', limiter, wrap(async (req, res) => {
-  const b = await require('../services/brand').get(); const page = Math.min(200, Math.max(1, parseInt(req.query.page, 10) || 1));
-  res.set('Cache-Control', 'public, max-age=120'); res.json(await require('../services/landingBlocks').chunk(b.name, page));
-}));
 module.exports = router;

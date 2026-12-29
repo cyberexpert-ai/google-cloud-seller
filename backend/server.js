@@ -31,6 +31,7 @@ function buildApp() {
   app.use('/api/public', require('./routes/public'));
   app.use('/api/auth', require('./routes/auth2'));
   app.use('/api/auth', require('./routes/auth'));
+  app.use('/api/admin', require('./routes/admin7'));
   app.use('/api/admin', require('./routes/admin6'));
   app.use('/api/admin', require('./routes/admin5'));
   app.use('/api/admin', require('./routes/admin4'));
@@ -39,6 +40,7 @@ function buildApp() {
   app.use('/api/admin', require('./routes/admin'));
   app.use('/api/telegram', require('./routes/telegram'));
   app.use('/api', require('./routes/public6'));
+  app.use('/api', require('./routes/user7'));
   app.use('/api', require('./routes/user5'));
   app.use('/api', require('./routes/user4'));
   app.use('/api', require('./routes/user3'));

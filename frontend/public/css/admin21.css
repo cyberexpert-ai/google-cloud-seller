@@ -1,0 +1,9 @@
+/* 2.1 admin additions */
+.a6s{display:block;color:inherit;text-decoration:none;transition:transform .15s,box-shadow .15s}.a6s:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(15,23,42,.1)}.a6s h2{margin:4px 0}
+.a6g{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+kbd{background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:6px;padding:1px 7px;font:600 .8rem ui-monospace,monospace}
+.lctag{display:inline-block;background:#ecfdf5;color:#047857;border-radius:99px;padding:1px 8px;font-size:11px;margin:2px 3px 0 0}
+.lcq{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.lcq button{padding:4px 10px;font-size:.8rem;border-radius:99px}
+.lcmeta{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:10px}@media(max-width:700px){.lcmeta{grid-template-columns:1fr}}
+#lcmsgs>div{box-shadow:0 1px 2px rgba(15,23,42,.06)}.lci:hover{background:#f8fafc}
+.side a.on{color:#047857;font-weight:700}[data-theme=dark] .side a.on{color:#6ee7b7}

@@ -37,7 +37,7 @@
     var b = document.createElement('button'); b.type = 'button'; b.className = 'sec theme-btn'; b.setAttribute('aria-label', 'Toggle dark mode');
     var sync = function () { b.textContent = document.documentElement.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'; }; sync();
     b.addEventListener('click', function () { var d = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = d; try { localStorage.setItem('admin_theme', d); } catch (e) { /* ignore */ } sync(); });
-    var out = top.querySelector('#out'); top.insertBefore(b, out || null);
+    var out = top.querySelector('#out'); (out ? out.parentNode : top).insertBefore(b, out || null);
   }
   new MutationObserver(function () { addTheme(); scan(); }).observe(document.documentElement, { childList: true, subtree: true });
   addTheme();

@@ -42,7 +42,6 @@ async function inject(html) {
     html = html.replace('{{BRAND_MARQUEE_2}}', m.html[1]).replace('{{BRAND_MARQUEE}}', m.html[0]).replace(/\{\{BRAND_COUNT\}\}/g, m.count ? `${m.count}+` : 'Many').replace('{{CHANNEL_CARDS}}', cc);
   }
   await require('../services/siteShell').warm();
-  if (html.includes('{{EXPLORE_BLOCKS}}')) { const lb = await require('../services/landingBlocks').get(b.name); html = html.replace('{{EXPLORE_BLOCKS}}', lb.blocks).replace(/\{\{EXPLORE_COUNT\}\}/g, String(lb.count)).replace(/\{\{EXPLORE_CARDS\}\}/g, String(lb.cards)); }
   return U.phpify(brand.apply(html, b.name).replace(/\{\{FOOT_CREDITS\}\}/g, require('../services/siteShell').credits()).replace(/\{\{LOGO\}\}/g, b.logo).replace(/\{\{FAVICON\}\}/g, b.favicon).replace(/\{\{NAME\}\}/g, escHtml(b.name)).replace(/\{\{TOPIC_LINKS\}\}/g, lib.TOPICS.map((t) => `<a href="/explore/${t.slug}">${escHtml(t.name)}</a>`).join('')).replace(/\{\{TOPIC_TOTAL\}\}/g, lib.total().toLocaleString('en-IN')).replace(/\{\{OG\}\}/g, b.ogImage));
 }
 
@@ -75,6 +74,7 @@ const legalHandler = (0, wrap(async (req, res) => {
 }));
 const base = () => String(config.websiteUrl || '').replace(/\/+$/, '');
 router.get('/robots.txt', (_req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /superadmin\nDisallow: /api\n${base() ? `Sitemap: ${base()}/sitemap.xml\n` : ''}`));
+router.get('/.well-known/security.txt', (_req, res) => res.type('text/plain').send(`Contact: mailto:${process.env.SUPPORT_EMAIL || 'support@example.com'}\nPreferred-Languages: en\n`));
 
 // ---- blog + SEO pages (edited in Admin > Content) ----
 const seoShell = (p, inner, b, canonical) => U.phpify(seoShell0(p, inner, b, canonical));

@@ -11,6 +11,7 @@ const DEFAULTS = {
   livechat_welcome: 'Hi! Thanks for contacting support. An agent will reply here shortly. You can keep browsing; this chat stays open in this browser.',
   livechat_offline: 'Our team replies as fast as possible, usually within a few hours.',
   support_whatsapp: '',
+  whatsapp_listing_number: '',
 };
 async function settings() {
   const o = {}; for (const [k, v] of Object.entries(DEFAULTS)) o[k] = await db.getSetting(k, v); return o;
@@ -22,6 +23,9 @@ async function saveSettings(b) {
   await db.setSetting('livechat_welcome', String(b.livechat_welcome || DEFAULTS.livechat_welcome).slice(0, 400));
   await db.setSetting('livechat_offline', String(b.livechat_offline || DEFAULTS.livechat_offline).slice(0, 300));
   await db.setSetting('support_whatsapp', wa);
+  const wl = String(b.whatsapp_listing_number || '').replace(/[^\d]/g, '').slice(0, 15);
+  if (b.whatsapp_listing_number && wl.length < 8) throw new AppError('Listing WhatsApp number must be digits with country code, for example 919876543210', 400);
+  await db.setSetting('whatsapp_listing_number', wl);
   return settings();
 }
 async function publicState() {
@@ -78,7 +82,7 @@ async function close({ userId, token }) {
 async function adminList(status = 'open', page = 1) {
   const st = status === 'closed' ? 'closed' : 'open';
   return (await db.query(
-    `SELECT c.id,c.status,c.guest_name,c.guest_contact,c.unread_admin,c.last_message_at,c.created_at,u.full_name,u.email,
+    `SELECT c.id,c.status,c.guest_name,c.guest_contact,c.unread_admin,c.tags,c.last_message_at,c.created_at,u.full_name,u.email,
             (SELECT body FROM live_chat_messages m WHERE m.chat_id=c.id ORDER BY m.id DESC LIMIT 1) last_body
        FROM live_chats c LEFT JOIN users u ON u.id=c.user_id WHERE c.status=$1 ORDER BY c.last_message_at DESC LIMIT 50 OFFSET $2`, [st, (Math.max(1, +page || 1) - 1) * 50])).rows;
 }
@@ -86,7 +90,7 @@ async function adminGet(id) {
   const c = (await db.query(`SELECT c.*,u.full_name,u.email FROM live_chats c LEFT JOIN users u ON u.id=c.user_id WHERE c.id=$1`, [id])).rows[0];
   if (!c) throw new AppError('Chat not found', 404);
   await db.query('UPDATE live_chats SET unread_admin=0 WHERE id=$1', [id]);
-  return { chat: { id: Number(c.id), status: c.status, who: c.full_name || c.guest_name || 'Guest', email: c.email || null, contact: c.guest_contact, created_at: c.created_at }, messages: await messages(id) };
+  return { chat: { id: Number(c.id), status: c.status, who: c.full_name || c.guest_name || 'Guest', email: c.email || null, contact: c.guest_contact, tags: c.tags || '', note: c.admin_note || '', created_at: c.created_at }, messages: await messages(id) };
 }
 async function adminReply(id, body) {
   const text = String(body || '').trim().slice(0, 2000); if (!text) throw new AppError('Type a reply first', 400);

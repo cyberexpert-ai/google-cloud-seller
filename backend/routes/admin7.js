@@ -86,7 +86,7 @@ const EXPORTS = {
   tickets: 'SELECT ticket_code,category,subject,status,priority,created_at FROM support_tickets ORDER BY created_at',
   feedback: 'SELECT id,kind,rating,status,body,created_at FROM user_feedback ORDER BY id',
   chats: 'SELECT id,status,guest_name,guest_contact,tags,created_at,last_message_at FROM live_chats ORDER BY id',
-  team: 'SELECT name,designation,department,published,created_at FROM team_members ORDER BY sort_order,id',
+  team: 'SELECT name,title AS designation,department,published,created_at FROM team_members ORDER BY sort_order,id',
 };
 router.get('/export2/:what', requireAdmin('export'), wrap(async (req, res) => {
   const q = EXPORTS[req.params.what]; if (!q) throw new AppError('Unknown export', 404);

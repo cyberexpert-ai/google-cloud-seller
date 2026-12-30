@@ -17,7 +17,7 @@ const giftStore = require('../services/giftStore');
 const PUB = path.join(__dirname, '..', '..', 'frontend', 'public');
 const read = (f) => fs.readFileSync(path.join(PUB, f), 'utf8');
 const PAGES_DIR = path.join(__dirname, '..', '..', 'frontend', 'pages');
-const SITE_PAGES = { '/': 'home', '/how-it-works': 'how-it-works', '/pricing': 'pricing', '/features': 'features', '/telegram': 'telegram', '/security': 'security', '/faq': 'faq', '/contact': 'contact' };
+const SITE_PAGES = { '/': 'home', '/how-it-works': 'how-it-works', '/pricing': 'pricing', '/features': 'features', '/telegram-bots': 'telegram', '/security': 'security', '/faq': 'faq', '/contact': 'contact' };
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 let brandCache = { at: 0, html: ['', ''], count: 0 };
@@ -35,20 +35,24 @@ async function channelCards() {
   const wa = await require('../services/whatsapp').publicInfo(); const ai = await require('../services/aiAssistant').publicInfo();
   return (wa ? '<div class="ch-c"><h3>WhatsApp</h3><p>Check your balance and create listings by sending a message.</p></div>' : '') + (ai ? '<div class="ch-c"><h3>Assistant</h3><p>Ask the robot in the corner of any page about your balance, listings or withdrawals.</p></div>' : '');
 }
-async function inject(html) {
+async function inject(html, seoPath) {
   const b = await brand.get();
   if (html.includes('{{BRAND_MARQUEE}}') || html.includes('{{CHANNEL_CARDS}}')) {
     const m = await brandMarquee(); const cc = await channelCards();
     html = html.replace('{{BRAND_MARQUEE_2}}', m.html[1]).replace('{{BRAND_MARQUEE}}', m.html[0]).replace(/\{\{BRAND_COUNT\}\}/g, m.count ? `${m.count}+` : 'Many').replace('{{CHANNEL_CARDS}}', cc);
   }
   await require('../services/siteShell').warm();
-  return U.phpify(brand.apply(html, b.name).replace(/\{\{FOOT_CREDITS\}\}/g, require('../services/siteShell').credits()).replace(/\{\{LOGO\}\}/g, b.logo).replace(/\{\{FAVICON\}\}/g, b.favicon).replace(/\{\{NAME\}\}/g, escHtml(b.name)).replace(/\{\{TOPIC_LINKS\}\}/g, lib.TOPICS.map((t) => `<a href="/explore/${t.slug}">${escHtml(t.name)}</a>`).join('')).replace(/\{\{TOPIC_TOTAL\}\}/g, lib.total().toLocaleString('en-IN')).replace(/\{\{OG\}\}/g, b.ogImage));
+  const out = U.phpify(brand.apply(html, b.name).replace(/\{\{FOOT_CREDITS\}\}/g, require('../services/siteShell').credits()).replace(/\{\{LOGO\}\}/g, b.logo).replace(/\{\{FAVICON\}\}/g, b.favicon).replace(/\{\{NAME\}\}/g, escHtml(b.name)).replace(/\{\{TOPIC_LINKS\}\}/g, lib.TOPICS.map((t) => `<a href="/explore/${t.slug}">${escHtml(t.name)}</a>`).join('')).replace(/\{\{TOPIC_TOTAL\}\}/g, lib.total().toLocaleString('en-IN')).replace(/\{\{OG\}\}/g, b.ogImage));
+  const sh = require('../services/siteShell'); const hb = html.includes('{{HOME_') ? await require('../services/homeBlocks').build() : {};
+  let res2 = out.replace(/\{\{(HOME_[A-Z]+)\}\}/g, (_m, k) => hb[k] || '').replace(/\{\{FOOTER_COLS\}\}/g, sh.footerCols('h4'));
+  if (seoPath) res2 = await require('../services/seo').enhance(res2, { path: seoPath, b });
+  return res2;
 }
 
 for (const [route, file] of Object.entries(SITE_PAGES)) {
   const serve = wrap(async (_req, res) => {
     const html = fs.readFileSync(path.join(PAGES_DIR, `${file}.html`), 'utf8').replace(/\{\{SITEURL\}\}/g, base());
-    res.set('Cache-Control', 'no-cache').type('html').send(await inject(html));
+    res.set('Cache-Control', 'no-cache').type('html').send(await inject(html, route));
   });
   if (route === '/') router.get('/', serve); else router.get(route, serve);
 }

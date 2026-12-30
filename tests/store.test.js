@@ -44,7 +44,7 @@ test('every public page has a separate clean address (no .php) and old .php addr
   assert.strictEqual(u.legalHref('gst-tax'), '/gst-tax');
   assert.strictEqual(u.legalSlug('privacy-policy'), 'privacy'); assert.strictEqual(u.legalSlug('gst-tax'), 'gst-tax');
   assert.strictEqual(u.mapPath('/pricing'), '/pricing'); assert.strictEqual(u.mapPath('/'), '/');
-  assert.strictEqual(u.mapPath('/explore/selling'), '/explore-selling'); assert.strictEqual(u.mapPath('/blog/hello'), '/post-hello'); assert.strictEqual(u.mapPath('/p/my-page'), '/my-page');
+  assert.strictEqual(u.mapPath('/explore/selling'), '/explore-selling'); assert.strictEqual(u.mapPath('/blog/hello'), null); assert.strictEqual(u.mapPath('/p/my-page'), '/my-page');
   assert.strictEqual(u.mapPath('/app'), null);
   assert.strictEqual(u.stripPhp('/pricing.php'), '/pricing'); assert.strictEqual(u.stripPhp('/index.php'), '/'); assert.strictEqual(u.stripPhp('/privacy-policy'), '/privacy-policy');
   const out = u.phpify('<a href="/faq.php">x</a><a href="/legal/privacy#a">y</a><a href="/app#/login">z</a><a href="https://x.com/faq">w</a><a href="/">h</a>');

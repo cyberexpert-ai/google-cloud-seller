@@ -1,0 +1,456 @@
+[
+ {
+  "slug": "tanay-sardar",
+  "name": "Tanay Sardar",
+  "title": "Founder & Chief Executive Officer (CEO)",
+  "department": "Executive Leadership",
+  "founder": true,
+  "featured": true,
+  "bio": "Tanay Sardar is the founder of ZOVO Seller and of Clickdev Inc. He designs and builds the platform and sets the rule every product decision starts from: sellers must be paid fast and safely.",
+  "intro": "Founder of ZOVO Seller, presented by Clickdev Inc., building full-stack web products and Telegram bots in India.",
+  "responsibilities": [
+   "Product direction and priorities",
+   "Engineering of the website, admin panel and bots",
+   "Payout safety and partner relationships",
+   "Final review of policy and security decisions"
+  ],
+  "skills": [
+   "Full-stack web development",
+   "Node.js",
+   "PostgreSQL",
+   "Telegram bots",
+   "Payments and payout flows"
+  ],
+  "achievements": [],
+  "order": 1
+ },
+ {
+  "slug": "mohit-singh",
+  "name": "Mohit Singh",
+  "title": "Co-Founder",
+  "department": "Executive Leadership",
+  "founder": false,
+  "featured": true,
+  "bio": "Supports the founder on strategy, partnerships and day-to-day delivery across the company.",
+  "intro": "Co-founder profile (demo content).",
+  "responsibilities": [
+   "Company strategy support",
+   "Partner and vendor coordination",
+   "Cross-team delivery tracking"
+  ],
+  "skills": [
+   "Strategy",
+   "Partnerships",
+   "Program management"
+  ],
+  "achievements": [],
+  "order": 2
+ },
+ {
+  "slug": "ritika-agarwal",
+  "name": "Ritika Agarwal",
+  "title": "Chief Technology Officer (CTO)",
+  "department": "Technology & Software",
+  "founder": false,
+  "featured": true,
+  "bio": "Leads technology direction: architecture, reliability and the engineering roadmap.",
+  "intro": "Technology leadership profile (demo content).",
+  "responsibilities": [
+   "Architecture decisions",
+   "Reliability and uptime",
+   "Engineering roadmap",
+   "Technical hiring"
+  ],
+  "skills": [
+   "System design",
+   "Node.js",
+   "PostgreSQL",
+   "Cloud hosting"
+  ],
+  "achievements": [],
+  "order": 3
+ },
+ {
+  "slug": "pooja-patel",
+  "name": "Pooja Patel",
+  "title": "Chief Operating Officer (COO)",
+  "department": "Operations",
+  "founder": false,
+  "featured": true,
+  "bio": "Keeps day-to-day operations running: listing reviews, payouts and support hand-offs.",
+  "intro": "Operations leadership profile (demo content).",
+  "responsibilities": [
+   "Listing review workflow",
+   "Payout operations",
+   "Process quality",
+   "Service levels"
+  ],
+  "skills": [
+   "Operations",
+   "Process design",
+   "Team management"
+  ],
+  "achievements": [],
+  "order": 4
+ },
+ {
+  "slug": "sohini-singh",
+  "name": "Sohini Singh",
+  "title": "Chief Financial Officer (CFO)",
+  "department": "Finance & Accounting",
+  "founder": false,
+  "featured": true,
+  "bio": "Owns financial planning, payout reconciliation and reporting.",
+  "intro": "Finance leadership profile (demo content).",
+  "responsibilities": [
+   "Budgeting and planning",
+   "Payout reconciliation",
+   "Financial reporting",
+   "Fee and pricing review"
+  ],
+  "skills": [
+   "Financial planning",
+   "Reconciliation",
+   "Reporting"
+  ],
+  "achievements": [],
+  "order": 5
+ },
+ {
+  "slug": "karan-choudhary",
+  "name": "Karan Choudhary",
+  "title": "Chief Marketing Officer (CMO)",
+  "department": "Marketing",
+  "founder": false,
+  "featured": true,
+  "bio": "Leads brand, content and growth, with an emphasis on honest, clear communication.",
+  "intro": "Marketing leadership profile (demo content).",
+  "responsibilities": [
+   "Brand and messaging",
+   "Content and SEO",
+   "Community and referrals",
+   "Campaign reporting"
+  ],
+  "skills": [
+   "Brand strategy",
+   "Content marketing",
+   "SEO",
+   "Analytics"
+  ],
+  "achievements": [],
+  "order": 6
+ },
+ {
+  "slug": "nikhil-mishra",
+  "name": "Nikhil Mishra",
+  "title": "Chief Information Security Officer (CISO)",
+  "department": "Security & Compliance",
+  "founder": false,
+  "featured": true,
+  "bio": "Responsible for account security, data protection and incident response.",
+  "intro": "Security leadership profile (demo content).",
+  "responsibilities": [
+   "Security policy",
+   "Encryption and key handling",
+   "Incident response",
+   "Access reviews"
+  ],
+  "skills": [
+   "Application security",
+   "Encryption",
+   "Risk assessment",
+   "Incident response"
+  ],
+  "achievements": [],
+  "order": 7
+ },
+ {
+  "slug": "varun-pandey",
+  "name": "Varun Pandey",
+  "title": "Head of Engineering",
+  "department": "Technology & Software",
+  "founder": false,
+  "featured": false,
+  "bio": "Runs the engineering team day to day and keeps releases small and safe.",
+  "intro": "Engineering management profile (demo content).",
+  "responsibilities": [
+   "Sprint planning",
+   "Code review standards",
+   "Release management"
+  ],
+  "skills": [
+   "Engineering management",
+   "Testing",
+   "CI and deployment"
+  ],
+  "achievements": [],
+  "order": 8
+ },
+ {
+  "slug": "diya-nair",
+  "name": "Diya Nair",
+  "title": "Head of Product",
+  "department": "Product & Design",
+  "founder": false,
+  "featured": false,
+  "bio": "Turns seller feedback into clear, simple product flows.",
+  "intro": "Product management profile (demo content).",
+  "responsibilities": [
+   "Roadmap",
+   "User research",
+   "Feature specifications"
+  ],
+  "skills": [
+   "Product management",
+   "User research",
+   "Prioritisation"
+  ],
+  "achievements": [],
+  "order": 9
+ },
+ {
+  "slug": "arjun-kapoor",
+  "name": "Arjun Kapoor",
+  "title": "Finance Manager",
+  "department": "Finance & Accounting",
+  "founder": false,
+  "featured": false,
+  "bio": "Handles day-to-day accounting, withdrawal checks and monthly closing.",
+  "intro": "Finance management profile (demo content).",
+  "responsibilities": [
+   "Withdrawal checks",
+   "Monthly closing",
+   "Vendor payments"
+  ],
+  "skills": [
+   "Accounting",
+   "Spreadsheets",
+   "Compliance basics"
+  ],
+  "achievements": [],
+  "order": 10
+ },
+ {
+  "slug": "komal-mishra",
+  "name": "Komal Mishra",
+  "title": "Operations Manager",
+  "department": "Operations",
+  "founder": false,
+  "featured": false,
+  "bio": "Coordinates the review queue and makes sure listings are handled on time.",
+  "intro": "Operations management profile (demo content).",
+  "responsibilities": [
+   "Review queue",
+   "Escalations",
+   "Team scheduling"
+  ],
+  "skills": [
+   "Operations",
+   "Queue management",
+   "Communication"
+  ],
+  "achievements": [],
+  "order": 11
+ },
+ {
+  "slug": "sneha-malhotra",
+  "name": "Sneha Malhotra",
+  "title": "HR Manager",
+  "department": "Human Resources",
+  "founder": false,
+  "featured": false,
+  "bio": "Looks after hiring, onboarding and team wellbeing.",
+  "intro": "People operations profile (demo content).",
+  "responsibilities": [
+   "Hiring",
+   "Onboarding",
+   "Policies"
+  ],
+  "skills": [
+   "Recruiting",
+   "People operations",
+   "Communication"
+  ],
+  "achievements": [],
+  "order": 12
+ },
+ {
+  "slug": "aarav-menon",
+  "name": "Aarav Menon",
+  "title": "Marketing Manager",
+  "department": "Marketing",
+  "founder": false,
+  "featured": false,
+  "bio": "Plans campaigns and publishes guides that help new sellers get started.",
+  "intro": "Marketing management profile (demo content).",
+  "responsibilities": [
+   "Campaign planning",
+   "Blog and guides",
+   "Social channels"
+  ],
+  "skills": [
+   "Copywriting",
+   "Social media",
+   "SEO basics"
+  ],
+  "achievements": [],
+  "order": 13
+ },
+ {
+  "slug": "kabir-sen",
+  "name": "Kabir Sen",
+  "title": "Business Development Manager",
+  "department": "Marketing",
+  "founder": false,
+  "featured": false,
+  "bio": "Builds relationships with gift card and payment partners.",
+  "intro": "Business development profile (demo content).",
+  "responsibilities": [
+   "Partner outreach",
+   "Agreements tracking",
+   "Market research"
+  ],
+  "skills": [
+   "Negotiation",
+   "Partnerships",
+   "Research"
+  ],
+  "achievements": [],
+  "order": 14
+ },
+ {
+  "slug": "meera-iyer",
+  "name": "Meera Iyer",
+  "title": "Customer Support Manager",
+  "department": "Customer Support",
+  "founder": false,
+  "featured": false,
+  "bio": "Leads live chat and ticket support and keeps replies fast and kind.",
+  "intro": "Support management profile (demo content).",
+  "responsibilities": [
+   "Live chat and tickets",
+   "Support playbooks",
+   "Quality reviews"
+  ],
+  "skills": [
+   "Customer support",
+   "Training",
+   "Empathy"
+  ],
+  "achievements": [],
+  "order": 15
+ },
+ {
+  "slug": "abir-khanna",
+  "name": "Abir Khanna",
+  "title": "Legal & Compliance Advisor",
+  "department": "Security & Compliance",
+  "founder": false,
+  "featured": false,
+  "bio": "Advises on policies, terms and responsible-use rules. Advisory role.",
+  "intro": "Legal and compliance advisory profile (demo content).",
+  "responsibilities": [
+   "Policy review",
+   "Terms and privacy updates",
+   "Compliance checklists"
+  ],
+  "skills": [
+   "Policy drafting",
+   "Compliance",
+   "Risk review"
+  ],
+  "achievements": [],
+  "order": 16
+ },
+ {
+  "slug": "komal-ganguly",
+  "name": "Komal Ganguly",
+  "title": "Senior Backend Developer",
+  "department": "Technology & Software",
+  "founder": false,
+  "featured": false,
+  "bio": "Builds the APIs, payout flows and database layer behind the platform.",
+  "intro": "Backend development profile (demo content).",
+  "responsibilities": [
+   "APIs and services",
+   "Database design",
+   "Payout integrations"
+  ],
+  "skills": [
+   "Node.js",
+   "PostgreSQL",
+   "REST APIs",
+   "Testing"
+  ],
+  "achievements": [],
+  "order": 17
+ },
+ {
+  "slug": "rajat-sarkar",
+  "name": "Rajat Sarkar",
+  "title": "Senior Frontend Developer",
+  "department": "Technology & Software",
+  "founder": false,
+  "featured": false,
+  "bio": "Builds fast, accessible interfaces for the website and dashboard.",
+  "intro": "Frontend development profile (demo content).",
+  "responsibilities": [
+   "Web interfaces",
+   "Accessibility",
+   "Performance"
+  ],
+  "skills": [
+   "JavaScript",
+   "HTML and CSS",
+   "Accessibility",
+   "Performance"
+  ],
+  "achievements": [],
+  "order": 18
+ },
+ {
+  "slug": "pranav-sharma",
+  "name": "Pranav Sharma",
+  "title": "Senior Full Stack Developer",
+  "department": "Technology & Software",
+  "founder": false,
+  "featured": false,
+  "bio": "Works across the stack on new features, from database to screen.",
+  "intro": "Full stack development profile (demo content).",
+  "responsibilities": [
+   "Feature delivery",
+   "Bug fixing",
+   "Code review"
+  ],
+  "skills": [
+   "JavaScript",
+   "Node.js",
+   "SQL",
+   "Testing"
+  ],
+  "achievements": [],
+  "order": 19
+ },
+ {
+  "slug": "ananya-das",
+  "name": "Ananya Das",
+  "title": "UI/UX Designer",
+  "department": "Product & Design",
+  "founder": false,
+  "featured": false,
+  "bio": "Designs clear step-by-step flows and a consistent visual system.",
+  "intro": "Design profile (demo content).",
+  "responsibilities": [
+   "Interface design",
+   "Design system",
+   "Usability testing"
+  ],
+  "skills": [
+   "UI design",
+   "UX research",
+   "Prototyping"
+  ],
+  "achievements": [],
+  "order": 20
+ }
+]

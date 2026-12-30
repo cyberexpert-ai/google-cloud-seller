@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const dir = path.join(__dirname, '..', 'frontend', 'pages');
-const ROUTES = ['/', '/how-it-works', '/pricing', '/features', '/telegram', '/security', '/faq', '/contact', '/blog', '/winners', '/legal', '/explore', '/app', '/superadmin', '/team', '/about', '/help-center', '/gift-cards', '/glossary', '/safety-tips', '/changelog', '/live-chat', '/status', '/site-map'];
+const ROUTES = ['/', '/how-it-works', '/pricing', '/features', '/telegram', '/telegram-bots', '/security', '/faq', '/contact', '/blog', '/winners', '/legal', '/explore', '/app', '/superadmin', '/team', '/about', '/help-center', '/gift-cards', '/glossary', '/safety-tips', '/changelog', '/live-chat', '/status', '/site-map', '/leadership', '/careers', '/press', '/our-mission', '/our-vision', '/company-history', '/company-achievements', '/privacy-policy', '/terms-and-conditions', '/refund-and-cancellation-policy', '/disclaimer'];
 const files = fs.readdirSync(dir).filter((f) => f.endsWith('.html'));
 
 test('every marketing page has the centered nav (How it works, Pricing, Features), logo, Login and Register', () => {

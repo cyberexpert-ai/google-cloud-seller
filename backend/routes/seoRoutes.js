@@ -72,7 +72,9 @@ router.get('/sitemap.xml', wrap(async (_req, res) => {
 }));
 
 // Real 404 page for every unmatched path (mounted last in server.js).
-const notFound = wrap(async (req, res) => {
+const notFound = wrap(async (req, res, next) => {
+  // Only page requests get the HTML 404. POST routes registered later (Telegram webhooks, WhatsApp) must still be reachable.
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   const b = await brand.get();
   res.status(404).set('X-Robots-Tag', 'noindex').type('html').send(await require('../services/siteShell').pageSeo({ b, title: 'Page not found', desc: 'This page does not exist.', path: '/404', robots: 'noindex, follow', inner: `<h1>Page not found</h1><p>The address <code>${esc(req.path.slice(0, 120))}</code> does not exist or has moved.</p><p><a class="lg-btn" href="/">Go to the home page</a> <a class="lg-btn alt" href="/site-map">Browse every page</a></p>` }));
 });

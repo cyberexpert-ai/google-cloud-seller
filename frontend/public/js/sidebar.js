@@ -39,8 +39,38 @@
     b.addEventListener('click', function () { var d = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = d; try { localStorage.setItem('admin_theme', d); } catch (e) { /* ignore */ } sync(); });
     var out = top.querySelector('#out'); (out ? out.parentNode : top).insertBefore(b, out || null);
   }
-  new MutationObserver(function () { addTheme(); scan(); }).observe(document.documentElement, { childList: true, subtree: true });
-  addTheme();
+  // 2.3: close button inside the sidebar (phone: slides it away; desktop: hides it, the menu button brings it back),
+  // a dim backdrop on phones, and the menu closes after a link is tapped on phones.
+  var narrow = function () { return window.matchMedia('(max-width:800px)').matches; };
+  function app() { return document.querySelector('.app'); }
+  function closeSide() {
+    var sd = document.querySelector('.side'); if (!sd) return;
+    if (narrow()) sd.classList.remove('open'); else { var a = app(); if (a) { a.classList.add('side-hidden'); try { localStorage.setItem(isAdmin ? 'admin_side_hidden' : 'side_hidden', '1'); } catch (e) { /* ignore */ } } }
+    syncBackdrop();
+  }
+  function syncBackdrop() {
+    var sd = document.querySelector('.side'); var bd = document.getElementById('side-backdrop');
+    var on = !!(sd && narrow() && sd.classList.contains('open'));
+    if (on && !bd) { bd = document.createElement('div'); bd.id = 'side-backdrop'; bd.addEventListener('click', closeSide); document.body.appendChild(bd); }
+    if (!on && bd) bd.remove();
+  }
+  function addClose() {
+    var sd = document.querySelector('.side'); if (!sd || sd.querySelector('.side-x')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'side-x'; b.setAttribute('aria-label', 'Close menu'); b.title = 'Close menu';
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    b.addEventListener('click', closeSide); sd.insertBefore(b, sd.firstChild);
+    sd.addEventListener('click', function (e) { if (narrow() && e.target.closest && e.target.closest('a')) setTimeout(closeSide, 0); });
+    try { if (!narrow() && localStorage.getItem(isAdmin ? 'admin_side_hidden' : 'side_hidden') === '1' && app()) app().classList.add('side-hidden'); } catch (e) { /* ignore */ }
+    new MutationObserver(syncBackdrop).observe(sd, { attributes: true, attributeFilter: ['class'] });
+  }
+  document.addEventListener('click', function (e) {
+    var bg = e.target.closest && e.target.closest('#burger'); if (!bg || narrow()) return;
+    var a = app(); if (!a) return; var h = a.classList.toggle('side-hidden'); try { localStorage.setItem(isAdmin ? 'admin_side_hidden' : 'side_hidden', h ? '1' : '0'); } catch (x) { /* ignore */ }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && narrow()) closeSide(); });
+  window.addEventListener('resize', syncBackdrop);
+  new MutationObserver(function () { addTheme(); scan(); addClose(); }).observe(document.documentElement, { childList: true, subtree: true });
+  addTheme(); addClose();
   void 0 && new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   scan();
 })();

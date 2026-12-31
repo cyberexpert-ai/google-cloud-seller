@@ -85,8 +85,10 @@ async function main() {
   await require('./services/filestore').restoreMissing().then((n) => n && console.log(`restored ${n} uploaded file(s) from the database`)).catch((e) => console.error('file restore failed:', e.message));
   await require('./services/seoTemplates').ensureBuiltins().catch((e) => console.error('seo templates seed failed:', e.message));
   await require('./services/giftStore').bootSync().catch((e) => console.error('gift store sync failed:', e.message));
+  await require('./services/team').cleanDemoText().catch((e) => console.error('team text cleanup failed:', e.message));
   await require('./services/blog').seedPosts().catch((e) => console.error('blog seed failed:', e.message));
   await require('./services/company').ensure().catch((e) => console.error('company pages seed failed:', e.message));
+  await require('./services/company').cleanDemoText().catch((e) => console.error('company text cleanup failed:', e.message));
   await require('./services/team').seed().catch((e) => console.error('team seed failed:', e.message));
   await require('./services/team').seedProfiles().catch((e) => console.error('team profiles seed failed:', e.message));
   await require('./services/legalPages').ensureLegalPages().catch((e) => console.error('legal pages seed failed:', e.message));

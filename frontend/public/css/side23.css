@@ -1,0 +1,12 @@
+/* 2.3: sidebar close button, backdrop and desktop collapse (user app and admin panel). */
+.side-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;border:1px solid var(--bd,#e5e7eb);background:var(--card,#fff);color:var(--tx,#111827);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:2;transition:background .15s,transform .15s}
+.side-x:hover{background:var(--bg,#f3f4f6);transform:rotate(90deg)}
+.side-x:focus-visible{outline:2px solid var(--g,#16a34a);outline-offset:2px}
+.side .brand{padding-right:50px}
+#side-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:39;animation:sbfade .2s ease both}
+@keyframes sbfade{from{opacity:0}to{opacity:1}}
+.app.side-hidden .side{display:none}
+.app.side-hidden .burger{display:inline-flex!important;align-items:center}
+@media(max-width:800px){.app.side-hidden .side{display:block}}
+@media(prefers-reduced-motion:reduce){#side-backdrop{animation:none}.side-x:hover{transform:none}}
+@media(max-width:860px){.side{z-index:40}}

@@ -46,7 +46,7 @@ d('team CMS, blog, company pages, SEO manager, redirects, sitemap and robots', a
     for (const i of [draft, sched, live]) assert.strictEqual((await call('DELETE', `/api/admin/blog-posts/${i}`)).s, 200);
     assert.strictEqual((await call('GET', `/blog/post-live${suf}`)).s, 404);
     // team: demo labelled, noindex, no Person; founder real
-    const dm = await call('GET', '/team/ritika-agarwal'); assert.match(dm.t, /Demo profile/); assert.match(dm.t, /noindex/); assert.ok(!dm.t.includes('"@type":"Person"'));
+    const dm = await call('GET', '/team/ritika-agarwal'); assert.ok(!/Demo profile|demo content/i.test(dm.t)); assert.match(dm.t, /noindex/); assert.ok(!dm.t.includes('"@type":"Person"'));
     const fo = await call('GET', '/team/founder'); assert.strictEqual(fo.s, 200); assert.ok(fo.t.includes('"@type":"Person"')); assert.ok(fo.t.includes('rel="canonical" href="https://example.test/team/tanay-sardar"'));
     assert.ok(!sm.includes('/team/ritika-agarwal')); assert.ok(sm.includes('/team/tanay-sardar'));
     assert.strictEqual((await call('GET', '/team/management')).s, 200); assert.strictEqual((await call('GET', '/team/no-such-person')).s, 404);
@@ -87,6 +87,10 @@ d('team CMS, blog, company pages, SEO manager, redirects, sitemap and robots', a
     // home page: no raw placeholders, one H1, required meta
     const home = (await call('GET', '/')).t; assert.ok(!/\{\{[A-Z_]+\}\}/.test(home)); assert.strictEqual((home.match(/<h1/g) || []).length, 1);
     for (const m of ['og:title', 'og:description', 'og:image', 'og:url', 'og:type', 'og:site_name', 'og:locale', 'twitter:card', 'name="robots"', 'rel="canonical"', 'theme-color', 'application/ld+json']) assert.ok(home.includes(m), m);
+    // 2.3: shared header CSS on every marketing page, original hero line kept, footer links, no demo wording
+    for (const pth of ['/how-it-works', '/pricing', '/features', '/security', '/faq', '/contact', '/telegram-bots']) assert.ok((await call('GET', pth)).t.includes('/css/nav23.css'), pth);
+    assert.ok(home.includes('into real, withdrawable earnings') && home.includes('/winners') && home.includes('/legal/cookies'));
+    assert.ok(!/Demo profile|demo content/i.test(home + list));
     // social links in footer only when https
     assert.strictEqual((await call('PUT', '/api/admin/seo/social', { links: { x: 'javascript:alert(1)' } })).s, 400);
     // audit

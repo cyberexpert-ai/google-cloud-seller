@@ -32,7 +32,7 @@
   "founder": false,
   "featured": true,
   "bio": "Supports the founder on strategy, partnerships and day-to-day delivery across the company.",
-  "intro": "Co-founder profile (demo content).",
+  "intro": "Supports the founder on strategy, partnerships and day-to-day delivery across the company.",
   "responsibilities": [
    "Company strategy support",
    "Partner and vendor coordination",
@@ -54,7 +54,7 @@
   "founder": false,
   "featured": true,
   "bio": "Leads technology direction: architecture, reliability and the engineering roadmap.",
-  "intro": "Technology leadership profile (demo content).",
+  "intro": "Leads technology direction: architecture, reliability and the engineering roadmap.",
   "responsibilities": [
    "Architecture decisions",
    "Reliability and uptime",
@@ -78,7 +78,7 @@
   "founder": false,
   "featured": true,
   "bio": "Keeps day-to-day operations running: listing reviews, payouts and support hand-offs.",
-  "intro": "Operations leadership profile (demo content).",
+  "intro": "Keeps day-to-day operations running: listing reviews, payouts and support hand-offs.",
   "responsibilities": [
    "Listing review workflow",
    "Payout operations",
@@ -101,7 +101,7 @@
   "founder": false,
   "featured": true,
   "bio": "Owns financial planning, payout reconciliation and reporting.",
-  "intro": "Finance leadership profile (demo content).",
+  "intro": "Owns financial planning, payout reconciliation and reporting.",
   "responsibilities": [
    "Budgeting and planning",
    "Payout reconciliation",
@@ -124,7 +124,7 @@
   "founder": false,
   "featured": true,
   "bio": "Leads brand, content and growth, with an emphasis on honest, clear communication.",
-  "intro": "Marketing leadership profile (demo content).",
+  "intro": "Leads brand, content and growth, with an emphasis on honest, clear communication.",
   "responsibilities": [
    "Brand and messaging",
    "Content and SEO",
@@ -148,7 +148,7 @@
   "founder": false,
   "featured": true,
   "bio": "Responsible for account security, data protection and incident response.",
-  "intro": "Security leadership profile (demo content).",
+  "intro": "Responsible for account security, data protection and incident response.",
   "responsibilities": [
    "Security policy",
    "Encryption and key handling",
@@ -172,7 +172,7 @@
   "founder": false,
   "featured": false,
   "bio": "Runs the engineering team day to day and keeps releases small and safe.",
-  "intro": "Engineering management profile (demo content).",
+  "intro": "Runs the engineering team day to day and keeps releases small and safe.",
   "responsibilities": [
    "Sprint planning",
    "Code review standards",
@@ -194,7 +194,7 @@
   "founder": false,
   "featured": false,
   "bio": "Turns seller feedback into clear, simple product flows.",
-  "intro": "Product management profile (demo content).",
+  "intro": "Turns seller feedback into clear, simple product flows.",
   "responsibilities": [
    "Roadmap",
    "User research",
@@ -216,7 +216,7 @@
   "founder": false,
   "featured": false,
   "bio": "Handles day-to-day accounting, withdrawal checks and monthly closing.",
-  "intro": "Finance management profile (demo content).",
+  "intro": "Handles day-to-day accounting, withdrawal checks and monthly closing.",
   "responsibilities": [
    "Withdrawal checks",
    "Monthly closing",
@@ -238,7 +238,7 @@
   "founder": false,
   "featured": false,
   "bio": "Coordinates the review queue and makes sure listings are handled on time.",
-  "intro": "Operations management profile (demo content).",
+  "intro": "Coordinates the review queue and makes sure listings are handled on time.",
   "responsibilities": [
    "Review queue",
    "Escalations",
@@ -260,7 +260,7 @@
   "founder": false,
   "featured": false,
   "bio": "Looks after hiring, onboarding and team wellbeing.",
-  "intro": "People operations profile (demo content).",
+  "intro": "Looks after hiring, onboarding and team wellbeing.",
   "responsibilities": [
    "Hiring",
    "Onboarding",
@@ -282,7 +282,7 @@
   "founder": false,
   "featured": false,
   "bio": "Plans campaigns and publishes guides that help new sellers get started.",
-  "intro": "Marketing management profile (demo content).",
+  "intro": "Plans campaigns and publishes guides that help new sellers get started.",
   "responsibilities": [
    "Campaign planning",
    "Blog and guides",
@@ -304,7 +304,7 @@
   "founder": false,
   "featured": false,
   "bio": "Builds relationships with gift card and payment partners.",
-  "intro": "Business development profile (demo content).",
+  "intro": "Builds relationships with gift card and payment partners.",
   "responsibilities": [
    "Partner outreach",
    "Agreements tracking",
@@ -326,7 +326,7 @@
   "founder": false,
   "featured": false,
   "bio": "Leads live chat and ticket support and keeps replies fast and kind.",
-  "intro": "Support management profile (demo content).",
+  "intro": "Leads live chat and ticket support and keeps replies fast and kind.",
   "responsibilities": [
    "Live chat and tickets",
    "Support playbooks",
@@ -348,7 +348,7 @@
   "founder": false,
   "featured": false,
   "bio": "Advises on policies, terms and responsible-use rules. Advisory role.",
-  "intro": "Legal and compliance advisory profile (demo content).",
+  "intro": "Advises on policies, terms and responsible-use rules. Advisory role.",
   "responsibilities": [
    "Policy review",
    "Terms and privacy updates",
@@ -370,7 +370,7 @@
   "founder": false,
   "featured": false,
   "bio": "Builds the APIs, payout flows and database layer behind the platform.",
-  "intro": "Backend development profile (demo content).",
+  "intro": "Builds the APIs, payout flows and database layer behind the platform.",
   "responsibilities": [
    "APIs and services",
    "Database design",
@@ -393,7 +393,7 @@
   "founder": false,
   "featured": false,
   "bio": "Builds fast, accessible interfaces for the website and dashboard.",
-  "intro": "Frontend development profile (demo content).",
+  "intro": "Builds fast, accessible interfaces for the website and dashboard.",
   "responsibilities": [
    "Web interfaces",
    "Accessibility",
@@ -416,7 +416,7 @@
   "founder": false,
   "featured": false,
   "bio": "Works across the stack on new features, from database to screen.",
-  "intro": "Full stack development profile (demo content).",
+  "intro": "Works across the stack on new features, from database to screen.",
   "responsibilities": [
    "Feature delivery",
    "Bug fixing",
@@ -439,7 +439,7 @@
   "founder": false,
   "featured": false,
   "bio": "Designs clear step-by-step flows and a consistent visual system.",
-  "intro": "Design profile (demo content).",
+  "intro": "Designs clear step-by-step flows and a consistent visual system.",
   "responsibilities": [
    "Interface design",
    "Design system",

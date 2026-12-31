@@ -1,0 +1,12 @@
+/* 2.3: shared header rules for every marketing page (Login/Register inside the menu on small screens, hidden on desktop). */
+/* 1.9: mobile header = logo + name on the left, three-line menu on the right (Login and Register live inside the menu). Desktop is unchanged. */
+.nav-mob{display:none}
+.credits{margin-top:10px;font-size:.85rem;color:#9ca3af;display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap}.credits b{color:#d1fae5}
+.foot .credits{color:#94a3b8}
+@media(max-width:940px){
+  .nav .nav-cta{display:none!important}.burger{display:block;margin-left:auto}
+  .nav-mob{display:grid;gap:10px;margin-top:12px;padding-top:14px;border-top:1px solid #e5e7eb}
+  .nav-mob .btn{justify-content:center;width:100%}.nav-mob a:not(.btn){padding:10px 12px;font-weight:600;color:#374151}
+  .nav-links .nav-mob{grid-template-columns:1fr 1fr}.nav-mob a:not(.btn){grid-column:1/-1}
+  .nav-mob .btn.ghost{background:#fff;color:#047857;border:1.5px solid #10b981}
+}

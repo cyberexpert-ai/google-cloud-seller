@@ -57,9 +57,9 @@ for (const slug of ['our-mission', 'our-vision', 'company-history', 'careers', '
 // ---- team portfolio ----
 const MGMT = /(head|manager|chief|officer|director|advisor)/i;
 const dep = (m) => esc(m.department || 'Team');
-const personCard = (m, eager) => `<a class="s-card s-person s-rise" href="/team/${esc(m.slug)}" data-name="${esc(m.name)} ${esc(m.title)}">${m.photo_url ? `<img class="s-photo" src="${esc(m.photo_url)}" ${m.photo_w ? `width="${m.photo_w}" height="${m.photo_h}"` : ''} alt="${esc(m.photo_alt || m.name)}" ${eager ? '' : 'loading="lazy" decoding="async"'}>` : `<div class="s-ph" aria-hidden="true">${esc(initials(m.name))}</div>`}<b>${esc(m.name)}</b><span>${esc(m.title)}</span><small>${dep(m)}</small>${m.is_demo ? '<em class="s-demo">Demo profile</em>' : ''}</a>`;
+const personCard = (m, eager) => `<a class="s-card s-person s-rise" href="/team/${esc(m.slug)}" data-name="${esc(m.name)} ${esc(m.title)}">${m.photo_url ? `<img class="s-photo" src="${esc(m.photo_url)}" ${m.photo_w ? `width="${m.photo_w}" height="${m.photo_h}"` : ''} alt="${esc(m.photo_alt || m.name)}" ${eager ? '' : 'loading="lazy" decoding="async"'}>` : `<div class="s-ph" aria-hidden="true">${esc(initials(m.name))}</div>`}<b>${esc(m.name)}</b><span>${esc(m.title)}</span><small>${dep(m)}</small></a>`;
 const teamNav = (cur) => `<nav class="s-chips" aria-label="Team sections">${[['/team', 'Everyone'], ['/leadership', 'Leadership'], ['/team/founder', 'Founder'], ['/team/co-founder', 'Co-founder'], ['/team/management', 'Management']].map(([h, t]) => `<a href="${h}" class="${cur === h ? 'on' : ''}">${t}</a>`).join('')}</nav>`;
-const demoNote = (rows) => (rows.some((m) => m.is_demo) ? '<p class="s-note">Profiles marked <b>Demo profile</b> are fictional sample content used to show how team pages work. They are not real employees and are replaced by the admin as real people join.</p>' : '');
+const demoNote = () => '';
 
 router.get('/team', wrap(async (req, res) => {
   const b = await brand.get(); const d = String(req.query.department || '').slice(0, 80); const pg = Math.max(1, parseInt(req.query.page, 10) || 1);
@@ -92,7 +92,6 @@ function profileHtml(m, b, related) {
   const li = (a) => `<ul class="s-list">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const crumbs = [['Home', '/'], ['Our Team', '/team'], [m.name, `/team/${m.slug}`]];
   return `${seo.crumbsHtml(crumbs)}
-${m.is_demo ? '<p class="s-demo-banner" role="note"><b>Demo profile.</b> This is fictional sample content and not a real employee.</p>' : ''}
 <section class="s-prof s-rise" ${m.cover_url ? `style="--cover:url('${esc(m.cover_url)}')"` : ''}>${m.cover_url ? `<img class="s-cover" src="${esc(m.cover_url)}" ${m.cover_w ? `width="${m.cover_w}" height="${m.cover_h}"` : ''} alt="${esc(m.cover_alt || `${m.name} cover image`)}">` : '<div class="s-cover s-cover-gr" aria-hidden="true"></div>'}
 <div class="s-prof-in">${m.photo_url ? `<img class="s-prof-photo" src="${esc(m.photo_url)}" ${m.photo_w ? `width="${m.photo_w}" height="${m.photo_h}"` : ''} alt="${esc(m.photo_alt || m.name)}" fetchpriority="high">` : `<div class="s-ph s-ph-lg" aria-hidden="true">${esc(initials(m.name))}</div>`}
 <div class="s-prof-txt"><span class="pill">${m.is_founder ? 'Founder' : dep(m)}</span><h1>${esc(m.name)}</h1><p class="s-role">${esc(m.title)}</p>${m.intro ? `<p class="s-intro">${esc(m.intro)}</p>` : ''}<div class="s-links">${links}</div>${m.joined_on ? `<p class="s-meta">With ${esc(b.name)} since ${esc(fmtDate(m.joined_on))}</p>` : ''}</div></div></section>

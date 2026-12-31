@@ -197,6 +197,11 @@ V.faqs.bind = () => { $('#f').onsubmit = async (e) => { e.preventDefault(); try 
 V.banners = async () => { const r = await api('/banners'); return '<h1>Banner management</h1><form id="f" class="card"><label>Title</label><input id="t" required><label>Text</label><input id="b"><label>Link (https, optional)</label><input id="l"><label>Starts (YYYY-MM-DD, optional)</label><input id="s"><label>Ends (YYYY-MM-DD, optional)</label><input id="e"><div id="err" class="err"></div><button>Add banner</button></form>' + table(['Title', 'Active', 'Window', ''], r.map((x) => `<tr><td>${esc(x.title)}</td><td>${x.active}</td><td>${esc((x.starts_at || '').slice(0, 10))} → ${esc((x.ends_at || '').slice(0, 10))}</td><td class="row"><button class="sec bt" data-p='${esc(JSON.stringify(x))}'>Toggle</button><button class="danger bd" data-id="${x.id}">Delete</button></td></tr>`)); };
 V.banners.bind = () => { $('#f').onsubmit = async (e) => { e.preventDefault(); try { await api('/banners', { method: 'POST', body: { title: $('#t').value, body: $('#b').value, link_url: $('#l').value, starts_at: $('#s').value, ends_at: $('#e').value } }); route(); } catch (x) { $('#err').textContent = x.message; } }; document.querySelectorAll('.bt').forEach((b) => b.onclick = async () => { const x = JSON.parse(b.dataset.p); await api('/banners', { method: 'POST', body: { ...x, active: !x.active } }); route(); }); document.querySelectorAll('.bd').forEach((b) => b.onclick = async () => { await api('/banners/' + b.dataset.id, { method: 'DELETE' }); route(); }); };
 
+// Menu button and Logout must work on the error screen too (2.3).
+function bindShell() {
+  const bg = $('#burger'); if (bg) bg.onclick = () => $('#side').classList.toggle('open');
+  const out = $('#out'); if (out) out.onclick = async () => { await fetch('/api/auth/logout', { method: 'POST', headers: { 'X-CSRF-Token': A.csrf } }); A.admin = null; A.csrf = null; route(); };
+}
 async function route() {
   const root = $('#root');
   if (!A.admin) { root.innerHTML = loginHtml(); $('#f').onsubmit = login; return; }
@@ -208,10 +213,9 @@ async function route() {
   try {
     const html = await fn(arg);
     root.innerHTML = shell(p, html);
-    $('#burger').onclick = () => $('#side').classList.toggle('open');
-    $('#out').onclick = async () => { await fetch('/api/auth/logout', { method: 'POST', headers: { 'X-CSRF-Token': A.csrf } }); A.admin = null; A.csrf = null; route(); };
+    bindShell();
     if (fn.bind) fn.bind(arg);
-  } catch (e) { if (e.status === 401) { A.admin = null; route(); return; } root.innerHTML = shell(p, `<div class="card err">${esc(e.message)}</div>`); }
+  } catch (e) { if (e.status === 401) { A.admin = null; route(); return; } root.innerHTML = shell(p, `<div class="card err">${esc(e.message)}</div>`); bindShell(); }
 }
 const loginHtml = () => '<div class="auth"><div class="card"><div class="brand"><img src="/assets/logo.svg" width="26" alt="">ZOVO Seller Admin</div><h1>Admin login</h1><form id="f"><label>Email</label><input id="email" type="email" required><label>Password</label><input id="password" type="password" required><div id="err" class="err"></div><button>Login</button></form></div></div>';
 async function login(e) {

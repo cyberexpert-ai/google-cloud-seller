@@ -18,11 +18,15 @@ const DEFAULTS = {
   'company-achievements': { title: 'Company achievements', meta: 'Platform milestones of ZOVO Seller, from live product features and published numbers.',
     body: '## Platform milestones\nThese are product milestones, not awards. Numbers on this page come from the live platform.\n\n## What is live today\n- Three payout methods: bank, UPI and gift card.\n- Encrypted storage for gift codes and payout details.\n- Website, Telegram mini app, two Telegram bots and live chat.\n- A public team directory and a blog.\n\nAwards, certifications and partner statements will be added here only after they are real and can be shown.' },
   leadership: { title: 'Leadership', meta: 'The founder and leadership team of ZOVO Seller.',
-    body: '{{SITE}} is founded and run by Tanay Sardar. The profiles below with a Demo label are sample content that shows how the team pages work; they are replaced or removed by the admin as real people join.' }
+    body: '{{SITE}} is founded and run by Tanay Sardar. Meet the leadership team below.' }
 };
 
 async function ensure() {
   for (const [slug, d] of Object.entries(DEFAULTS)) await db.query('INSERT INTO company_pages(slug,title,meta_description,body) VALUES ($1,$2,$3,$4) ON CONFLICT (slug) DO NOTHING', [slug, d.title, d.meta, d.body]);
+}
+/** 2.3: one-time cleanup of the old "Demo label" wording in stored text. */
+async function cleanDemoText() {
+  await db.query(`UPDATE company_pages SET body=$1 WHERE slug='leadership' AND body LIKE '%Demo label%'`, [DEFAULTS.leadership.body]);
 }
 async function get(slug) { return (await db.query('SELECT * FROM company_pages WHERE slug=$1', [slug])).rows[0] || null; }
 async function list() { return (await db.query('SELECT slug,title,meta_description,published,updated_at FROM company_pages ORDER BY slug')).rows; }
@@ -35,4 +39,4 @@ async function save(slug, b) {
   if (!r) throw new AppError('Not found', 404); return r;
 }
 async function reset(slug) { const d = DEFAULTS[slug]; if (!d) throw new AppError('Unknown page', 404); await db.query('UPDATE company_pages SET title=$2, meta_description=$3, body=$4, updated_at=now() WHERE slug=$1', [slug, d.title, d.meta, d.body]); return true; }
-module.exports = { DEFAULTS, ensure, get, list, save, reset };
+module.exports = { DEFAULTS, ensure, cleanDemoText, get, list, save, reset };

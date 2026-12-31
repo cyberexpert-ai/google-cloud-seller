@@ -43,3 +43,11 @@
 @media (max-width:640px){.s-prof-in{margin-top:-40px}.s-prof-photo{width:130px}.s-prof-txt{padding-top:10px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.js-rise .s-rise{opacity:1;transform:none}}
 .s-prof .pill{background:#047857;color:#fff}
+.hero-tag{font-size:clamp(1.15rem,2.6vw,1.7rem);font-weight:700;line-height:1.35;margin:10px 0 14px;color:#334155}
+
+.s-skip{position:absolute;left:-999px;top:8px;background:#047857;color:#fff;padding:8px 14px;border-radius:8px;z-index:3000}.s-skip:focus{left:8px}
+.zv-top{position:fixed;right:16px;bottom:84px;width:42px;height:42px;border-radius:50%;border:0;background:#047857;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 20px rgba(4,120,87,.35);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .25s,transform .25s;z-index:2147482000}
+.zv-top.on{opacity:1;transform:none;pointer-events:auto}.zv-top:hover{background:#065f46}
+.zv-read{position:fixed;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,#047857,#0ea5e9);transform:scaleX(0);transform-origin:left;z-index:2147482000}
+.zv-copy{margin-top:8px;border:1px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:5px 14px;font-weight:600;cursor:pointer;font-size:.85rem}.zv-copy:hover{background:#f1f5f9}
+@media print{.zv-top,.zv-read,.zv-copy,.s-top,.s-foot,#zc-root,.cookie{display:none!important}}

@@ -148,7 +148,7 @@ async function removeDepartment(id) { const r = await db.query('DELETE FROM team
 
 /**
  * 2.2 starter profiles. Only the founder is real. Every other person below is a FICTIONAL demo profile (is_demo = true):
- * it is labelled "Demo profile" on the site, never gets Person schema, is noindex, and can be replaced or hidden in
+ * it shows no label on the site (2.3), but never gets Person schema, is noindex, and can be replaced or hidden in
  * Admin > Company > Team (bulk Unpublish demo). Runs once.
  */
 async function seedProfiles() {
@@ -166,5 +166,10 @@ async function seedProfiles() {
   }
   await db.setSetting('team_profiles_22', true); return n;
 }
+/** 2.3: remove the "(demo content)" wording from stored intros (databases seeded by 2.2). */
+async function cleanDemoText() {
+  const rows = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'database', 'seed', 'team22.json'), 'utf8'));
+  for (const r of rows) if (!r.founder) await db.query(`UPDATE team_members SET intro=$2 WHERE slug=$1 AND intro LIKE '%(demo content)%'`, [r.slug, r.intro]);
+}
 async function bulkDemo(published) { return (await db.query('UPDATE team_members SET published=$1, updated_at=now() WHERE is_demo RETURNING id', [!!published])).rowCount; }
-module.exports = { saveExtra, setCover, clearCover, departmentsList, saveDepartment, removeDepartment, seedProfiles, bulkDemo, seed, list, get, save, remove, bulkPublish, setPhoto, clearPhoto, dims, slugify };
+module.exports = { cleanDemoText, saveExtra, setCover, clearCover, departmentsList, saveDepartment, removeDepartment, seedProfiles, bulkDemo, seed, list, get, save, remove, bulkPublish, setPhoto, clearPhoto, dims, slugify };

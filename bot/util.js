@@ -3,6 +3,7 @@
 const config = require('../config');
 const brand = require('../backend/services/brand');
 const features = require('../backend/services/features');
+const db = require('../backend/db');
 
 const DISABLED = 'This feature is currently turned off by the admin.';
 
@@ -19,6 +20,12 @@ function wrapBranding(bot) {
         for (const k of ['text', 'caption']) if (typeof payload[k] === 'string') payload[k] = brand.apply(payload[k], b.name);
       } catch { /* never block a message because of branding */ }
     }
+    const st = als.getStore();
+    if (st && !st.done && payload && payload.chat_id && SENDERS.has(method)) { // first reply of this update: remove the bot's older messages
+      st.done = true; const ids = st.old; const k = String(payload.chat_id);
+      sent.set(k, (sent.get(k) || []).filter((i) => !ids.includes(i)));
+      ids.forEach((id) => { orig('deleteMessage', { chat_id: payload.chat_id, message_id: id }).catch(() => {}); });
+    }
     const res = await orig(method, payload, ...rest);
     if (!keep && res && res.message_id && payload && payload.chat_id && SENDERS.has(method)) track(payload.chat_id, res.message_id);
     return res;
@@ -26,14 +33,21 @@ function wrapBranding(bot) {
 }
 
 // ---- tidy chat: remember what the bot sent so it can be removed when the user opens another menu ----
+const { AsyncLocalStorage } = require('async_hooks');
+const als = new AsyncLocalStorage();
 const SENDERS = new Set(['sendMessage', 'sendPhoto', 'sendVideo', 'sendDocument']);
 const sent = new Map(); // chatId -> [message ids]
 function track(chatId, id) { const k = String(chatId); const a = sent.get(k) || []; a.push(id); if (a.length > 40) a.shift(); sent.set(k, a); }
+/** Middleware: remembers which bot messages existed before this update; the first reply of the update deletes them (new reply replaces old). */
+function scope(ctx, next) {
+  const chatId = ctx.chat && ctx.chat.id; if (!chatId) return next();
+  return als.run({ old: (sent.get(String(chatId)) || []).slice(), done: false }, next);
+}
 /** Delete the bot's earlier messages (and optionally the user's command) in this chat. Errors (too old, already gone) are ignored. */
-async function tidy(ctx, { userMessage = true } = {}) {
+async function tidy(ctx, { userMessage = true, bot = false } = {}) {
   try {
     const chatId = ctx.chat && ctx.chat.id; if (!chatId) return;
-    const ids = sent.get(String(chatId)) || []; sent.set(String(chatId), []);
+    const ids = bot ? (sent.get(String(chatId)) || []) : []; if (bot) sent.set(String(chatId), []);
     if (userMessage && ctx.message && ctx.message.message_id) ids.push(ctx.message.message_id);
     await Promise.all(ids.map((id) => ctx.telegram.deleteMessage(chatId, id).catch(() => {})));
   } catch { /* cosmetic only */ }
@@ -67,16 +81,16 @@ function keepCommandsFresh(bot, all) {
   const t = setInterval(() => publishCommands(bot, all).catch(() => {}), 5 * 60 * 1000); t.unref();
 }
 
-/** Send the site logo (set by the admin) as a picture. Telegram shows only PNG/JPEG/WEBP, so an SVG logo falls back to /assets/logo-512.png.
- *  (Telegram does not let a bot's own profile picture be changed through the API: set that once in @BotFather -> /setuserpic.) */
-async function sendLogo(ctx, caption) {
+/** Welcome picture for /start. Uses the admin setting bot_welcome_image_<kind> (a path on this site) or the bundled /assets/welcome-<kind>.png.
+ *  (The bot's own profile picture is a different thing: set it once in @BotFather -> /setuserpic.) */
+async function sendLogo(ctx, caption, kind = 'seller') {
   try {
-    const b = await brand.get();
-    const file = /\.(png|jpe?g|webp)$/i.test(b.logo) ? b.logo : '/assets/logo-512.png';
     if (!/^https:\/\//.test(config.websiteUrl)) return false;
+    const custom = String(await db.getSetting(`bot_welcome_image_${kind}`, '') || '');
+    const file = /^\/[\w\-./]+\.(png|jpe?g|webp)$/i.test(custom) ? custom : `/assets/welcome-${kind}.png`;
     await ctx.replyWithPhoto(`${config.websiteUrl}${file}`, caption ? { caption } : undefined);
     return true;
   } catch { return false; } // the welcome text is still sent
 }
 
-module.exports = { tidy, track, sendLogo, logUpdates, DISABLED, wrapBranding, canButtonUrl, appUrl, guard, keepCommandsFresh, COMMAND_FEATURES };
+module.exports = { scope, tidy, track, sendLogo, logUpdates, DISABLED, wrapBranding, canButtonUrl, appUrl, guard, keepCommandsFresh, COMMAND_FEATURES };

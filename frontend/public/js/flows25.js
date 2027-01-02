@@ -70,4 +70,22 @@
     };
     P.giftcards = wrapped;
   }
+
+  // ---- referrals: copy + share to any app ----
+  if (typeof api === 'function' && P.referrals) {
+    P.referrals = async () => {
+      const [r, h] = await Promise.all([api('/referrals'), api('/referral-history')]);
+      const web = `${location.origin}/#/register?ref=${r.code}`; const bot = r.link || '';
+      const msg = 'Join me on ZOVO Seller: sell your services and withdraw your earnings to Bank, UPI or Gift Card.';
+      const enc = encodeURIComponent; const linkRow = (label, url) => url ? `<div class="z25-ref"><label>${label}</label><div class="z25-copy"><input readonly value="${esc(url)}" aria-label="${label}"><button type="button" class="sec" data-copy="${esc(url)}">Copy link</button></div><div class="z25-share"><a class="sec" target="_blank" rel="noopener" href="https://wa.me/?text=${enc(msg + ' ' + url)}">WhatsApp</a><a class="sec" target="_blank" rel="noopener" href="https://t.me/share/url?url=${enc(url)}&text=${enc(msg)}">Telegram</a><a class="sec" href="mailto:?subject=${enc('Join me on ZOVO Seller')}&body=${enc(msg + ' ' + url)}">Email</a><a class="sec" href="sms:?&body=${enc(msg + ' ' + url)}">SMS</a><button type="button" class="sec" data-share="${esc(url)}">More apps</button></div></div>` : '';
+      return `<h1>Referrals</h1><div class="grid"><div class="card stat"><b>${r.total}</b><span>Total</span></div><div class="card stat"><b>${r.qualified}</b><span>Qualified</span></div><div class="card stat"><b>${r.pending_referrals}</b><span>Pending</span></div><div class="card stat"><b>${money(r.paid_rewards)}</b><span>Rewards paid</span></div></div><div class="card"><p>Your code: <b>${esc(r.code)}</b> <button type="button" class="sec" data-copy="${esc(r.code)}">Copy code</button></p>${linkRow('Website link', web)}${linkRow('Telegram bot link', bot)}<p class="z25-note" id="z25-copied" role="status" aria-live="polite"></p></div><h2>Referral history</h2>` + tbl(['Name', 'Joined', 'Qualified', 'Reward'], h.map((x) => `<tr><td>${esc(x.name)}</td><td>${date(x.created_at)}</td><td>${x.qualified ? 'Yes' : 'Pending'}</td><td>${x.reward ? money(x.reward) : '-'}</td></tr>`));
+    };
+    P.referrals.bind = () => {
+      const note = document.getElementById('z25-copied'); const say = (t) => { if (note) { note.textContent = t; setTimeout(() => { note.textContent = ''; }, 2500); } };
+      document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+        const v = b.dataset.copy; try { await navigator.clipboard.writeText(v); say('Copied.'); } catch { const i = document.createElement('input'); i.value = v; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); say('Copied.'); } catch { say('Press and hold the link to copy it.'); } i.remove(); }
+      }));
+      document.querySelectorAll('[data-share]').forEach((b) => b.addEventListener('click', async () => { const url = b.dataset.share; if (navigator.share) { try { await navigator.share({ title: 'ZOVO Seller', text: 'Join me on ZOVO Seller', url }); } catch { /* cancelled */ } } else { try { await navigator.clipboard.writeText(url); say('Sharing is not supported here. Link copied.'); } catch { say('Sharing is not supported here.'); } } }));
+    };
+  }
 })();

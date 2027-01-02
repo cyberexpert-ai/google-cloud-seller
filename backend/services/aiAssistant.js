@@ -99,14 +99,14 @@ Rules:
 - Do not give legal, tax or investment advice. Stay on the topic of the platform.
 ${extra ? `Extra instructions from the site owner:\n${extra}` : ''}`;
 
-async function gemini(body) {
+async function gemini(body, attempt = 0) {
   const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 25000);
   try {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.gemini.model)}:generateContent`, { method: 'POST', signal: ctrl.signal, headers: { 'content-type': 'application/json', 'x-goog-api-key': config.gemini.key }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { console.error('[ai] Gemini error', r.status, j.error && j.error.message); throw new AppError(r.status === 429 ? 'The assistant is busy. Please try again in a minute.' : 'The assistant is not available right now.', 503); }
     return j;
-  } catch (e) { if (e instanceof AppError) throw e; throw new AppError('The assistant did not answer in time. Please try again.', 503); } finally { clearTimeout(t); }
+  } catch (e) { if (attempt < 1 && (!(e instanceof AppError) || e.status === 503)) return gemini(body, attempt + 1); if (e instanceof AppError) throw e; throw new AppError('The assistant did not answer in time. Please try again.', 503); } finally { clearTimeout(t); }
 }
 
 const guestUse = new Map(); // ip+day -> count (memory only; a restart resets it, which is fine for a free-tier guard)
@@ -130,7 +130,7 @@ async function chat({ userId = null, ip = '', message, history = [] }) {
   const tools = [{ functionDeclarations: userId ? DECL : DECL.filter((d) => PUBLIC_TOOLS.has(d.name)) }];
   let reply = '';
   for (let step = 0; step < 4; step += 1) {
-    const j = await gemini({ systemInstruction: { parts: [{ text: PROMPT(name, Boolean(userId), s.extra) }] }, contents, tools, generationConfig: { temperature: 0.3, maxOutputTokens: 700 } });
+    const j = await gemini({ systemInstruction: { parts: [{ text: PROMPT(name, Boolean(userId), s.extra) }] }, contents, tools, generationConfig: { temperature: 0.3, maxOutputTokens: 1024, thinkingConfig: { thinkingBudget: 0 } } });
     const parts = j.candidates?.[0]?.content?.parts || [];
     const calls = parts.filter((p) => p.functionCall);
     if (!calls.length) { reply = parts.map((p) => p.text || '').join('').trim(); break; }

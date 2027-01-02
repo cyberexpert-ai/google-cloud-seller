@@ -37,7 +37,7 @@ async function orgLd(b, founder) {
   if (email) org.contactPoint = { '@type': 'ContactPoint', contactType: 'customer support', email, url: base() + '/contact' };
   return org;
 }
-const websiteLd = (b) => ({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': base() + '/#website', name: b.name, url: base() + '/', publisher: { '@id': base() + '/#organization' }, inLanguage: 'en-IN' });
+const websiteLd = (b) => ({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': base() + '/#website', name: b.name, alternateName: ['ZOVO', 'ZOVO Seller'], url: base() + '/', publisher: { '@id': base() + '/#organization' }, inLanguage: 'en-IN' });
 const webPageLd = (o) => ({ '@context': 'https://schema.org', '@type': o.type || 'WebPage', name: o.title, description: o.description, url: o.url, isPartOf: { '@id': base() + '/#website' }, inLanguage: 'en-IN' });
 const breadcrumbLd = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: abs(p) })) });
 const ldTags = (list) => list.filter(Boolean).map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('');
@@ -84,6 +84,7 @@ async function enhance(html, { path, b, crumbs, ldExtra, type, ldType, meta, def
   let h = html;
   RE_STRIP.forEach((re) => { h = h.replace(re, ''); });
   h = h.replace(/<meta\s+property="og:[^>]*>/gi, '').replace(/<meta\s+name="twitter:[^>]*>/gi, '');
+  h = h.replace(/<link\s+rel="(?:shortcut icon|icon|apple-touch-icon)"[^>]*>/gi, ''); // one consistent icon set below
   const isHome = path === '/';
   const para = [...html.matchAll(/<p(?![^>]*class="(?:meta|credits|lead-in)")[^>]*>([\s\S]*?)<\/p>/gi)].map((m) => dec(m[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()).find((t) => t.length >= 50);
   const fallback = dec(String(para || (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
@@ -100,8 +101,10 @@ async function enhance(html, { path, b, crumbs, ldExtra, type, ldType, meta, def
   const trail = crumbs || (isHome ? null : [['Home', '/'], [String(defaults && defaults.title || dTitle).split(/\s+[|-]\s+/)[0].trim() || path, path]]);
   if (trail) ld.push(breadcrumbLd(trail));
   (ldExtra || []).forEach((x) => ld.push(x));
-  return h.replace(/<\/head>/i, `${tags}\n${ldTags(ld)}\n</head>`);
+  return h.replace(/<\/head>/i, `${tags}\n${iconTags(b)}\n${ldTags(ld)}\n</head>`);
 }
+/** Favicon set. Google shows a favicon only when it is a multiple of 48px and the file is reachable; SVG + PNG 48/96/192 + /favicon.ico cover every crawler and browser. */
+const iconTags = (b) => `<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png"><link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png">${/\.svg$/i.test(b.favicon || '') ? `<link rel="icon" type="image/svg+xml" href="${esc(b.favicon)}">` : ''}<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">`;
 const ldExtraType = (p) => ({ '/about': 'AboutPage', '/contact': 'ContactPage', '/faq': 'FAQPage' }[p] || 'WebPage');
 
 /** Paths that must never be indexed. Served with X-Robots-Tag because robots.txt has no Disallow lines. */

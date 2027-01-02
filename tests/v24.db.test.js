@@ -49,3 +49,14 @@ if (process.env.STORE_DB_TEST) test('2.5: support context, gift image fallback, 
   const html = ex.render({ name: 'T <b>', title: 'CEO', slug: 'x' }, { name: 'Z' }, ex.stats({ team: 1 })); assert.ok(!html.includes('T <b>'), 'escaped'); assert.ok(!/Demo profile/i.test(html));
   await db.query('DELETE FROM users WHERE id=$1', [u.id]);
 });
+
+test('bot chat tidy: a new reply deletes the previous bot messages, _keep messages stay', async () => {
+  const util = require('../bot/util'); const calls = []; let id = 100;
+  const bot = { telegram: { callApi: async (m, p) => { calls.push([m, p.message_id || null]); return m.startsWith('send') ? { message_id: ++id } : true; } } };
+  util.wrapBranding(bot); const api = bot.telegram.callApi; const ctx = { chat: { id: 7 } };
+  await util.scope(ctx, async () => { await api('sendMessage', { chat_id: 7, text: 'a' }); await api('sendMessage', { chat_id: 7, text: 'keep', _keep: true }); await api('sendMessage', { chat_id: 7, text: 'b' }); });
+  assert.ok(!calls.some((c) => c[0] === 'deleteMessage'), 'nothing to delete on the first update');
+  await util.scope(ctx, async () => { await api('sendMessage', { chat_id: 7, text: 'c' }); await api('sendMessage', { chat_id: 7, text: 'd' }); });
+  const del = calls.filter((c) => c[0] === 'deleteMessage').map((c) => c[1]).sort();
+  assert.deepStrictEqual(del, [101, 103], 'old a and b deleted, kept message and the new replies untouched');
+});

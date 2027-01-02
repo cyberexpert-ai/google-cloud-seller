@@ -118,3 +118,5 @@ html.z21-hide .zf-hero b,html.z21-hide .card h2,html.z21-hide .zf-kv b,html.z21-
 .z25-steps span i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(100,116,139,.25);font-weight:700;font-size:12px}
 .z25-steps span.on{opacity:1;border-color:#10b981}.z25-steps span.on i,.z25-steps span.done i{background:#10b981;color:#fff}.z25-steps span.done{opacity:.9}
 .z25-back{display:inline-block;padding:8px 16px;border-radius:10px;text-decoration:none}
+
+.z25-ref{margin:14px 0}.z25-ref label{display:block;font-weight:700;margin-bottom:6px}.z25-copy{display:flex;gap:8px}.z25-copy input{flex:1;min-width:0}.z25-share{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.z25-share a,.z25-share button{padding:8px 14px;border-radius:10px;text-decoration:none;cursor:pointer}.z25-note{color:#047857;min-height:1.2em}

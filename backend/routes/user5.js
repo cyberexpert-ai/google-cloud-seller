@@ -71,6 +71,11 @@ router.post('/ai/chat', aiLimit, wrap(async (req, res) => {
   let history = req.body && req.body.history;
   if (userId) history = await ai.history(userId);
   res.set('Cache-Control', 'no-store');
-  res.json(await ai.chat({ userId, ip: req.ip, message: req.body && req.body.message, history }));
+  try { res.json(await ai.chat({ userId, ip: req.ip, message: req.body && req.body.message, history })); }
+  catch (e) {
+    if (e instanceof AppError) throw e;
+    console.error('[ai] unexpected failure:', e && e.stack || e); // real cause goes to the log, the visitor gets a calm message
+    throw new AppError('The assistant is having trouble right now. Please try again, or use live chat.', 503);
+  }
 }));
 module.exports = router;

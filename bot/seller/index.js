@@ -22,23 +22,23 @@ const botAuth = require('../authFlow');
 // In-memory conversation state (single instance). For multi-instance deploys move this to Redis.
 const state = new Map();
 
-const L = { SELL: 'Sell Services', LIST: 'My Services', BAL: 'Balance', PAY: 'Payout', GIFT: 'Gift Cards', REF: 'My Referrals', NOTIF: 'Notifications', SUP: 'Support', TUT: 'Tutorials', GW: 'Giveaways', LB: 'Leaderboard', PROF: 'Profile', SET: 'Settings', WEB: 'Open Website' };
+const L = { SELL: '💼 Sell Services', LIST: '📋 My Services', BAL: '💰 Balance', PAY: '🏦 Payout', GIFT: '🎁 Gift Cards', REF: '🤝 My Referrals', NOTIF: '🔔 Notifications', SUP: '🛟 Support', TUT: '🎓 Tutorials', GW: '🎉 Giveaways', LB: '🏆 Leaderboard', PROF: '👤 Profile', SET: '⚙️ Settings', WEB: '🌐 Open Website' };
 const SUB = { // main item -> sub menu. Opening one hides the other main items and shows only its own sub commands.
-  [L.SELL]: { key: 'sell', items: [['Sell Through Bot', 'a:sell_single'], ['Bulk Submission', 'a:sell_bulk'], ['Sell on Website', 'url:#/sell']] },
-  [L.LIST]: { key: 'mylistings', items: [['All Services', 'a:lst:all:1'], ['Pending Services', 'a:lst:pending:1'], ['Approved Services', 'a:lst:approved:1'], ['Rejected Services', 'a:lst:rejected:1'], ['Paid Services', 'a:lst:paid:1']] },
-  [L.BAL]: { key: 'balance', items: [['Wallet Summary', 'main'], ['Withdrawal History', 'a:whist']] },
-  [L.PAY]: { key: 'payout', items: [['Withdraw Money', 'main'], ['Withdrawal History', 'a:whist'], ['Add Payout Account', 'url:#/payout']] },
-  [L.GIFT]: { key: 'giftcards', items: [['Browse Gift Cards', 'main'], ['My Gift Card Orders', 'a:gorders']] },
+  [L.SELL]: { key: 'sell', items: [['🤖 Sell Through Bot', 'a:sell_single'], ['📦 Bulk Submission', 'a:sell_bulk'], ['🌐 Sell on Website', 'url:#/sell']] },
+  [L.LIST]: { key: 'mylistings', items: [['📋 All Services', 'a:lst:all:1'], ['⏳ Pending Services', 'a:lst:pending:1'], ['✅ Approved Services', 'a:lst:approved:1'], ['❌ Rejected Services', 'a:lst:rejected:1'], ['💵 Paid Services', 'a:lst:paid:1']] },
+  [L.BAL]: { key: 'balance', items: [['🧾 Wallet Summary', 'main'], ['🕘 Withdrawal History', 'a:whist']] },
+  [L.PAY]: { key: 'payout', items: [['💸 Withdraw Money', 'main'], ['🕘 Withdrawal History', 'a:whist'], ['➕ Add Payout Account', 'url:#/payout']] },
+  [L.GIFT]: { key: 'giftcards', items: [['🛍 Browse Gift Cards', 'main'], ['📦 My Gift Card Orders', 'a:gorders']] },
 };
-const BACK = 'Back to Menu';
+const BACK = '⬅️ Back to Menu';
 const SUB_LABELS = new Set([BACK, ...Object.values(SUB).flatMap((m) => m.items.map((i) => i[0]))]);
 const LABELS = new Set([...Object.values(L), ...SUB_LABELS]);
 const ack = (ctx, text) => (ctx.callbackQuery ? ctx.answerCbQuery(text).catch(() => {}) : null);
 const COMMANDS = [
-  { command: 'start', description: 'Start / main menu' }, { command: 'sell', description: 'Sell a service' }, { command: 'listings', description: 'My services' },
-  { command: 'balance', description: 'Wallet balance' }, { command: 'withdraw', description: 'Withdraw money' }, { command: 'giftcards', description: 'Buy gift cards' },
-  { command: 'referrals', description: 'Referral link' }, { command: 'notifications', description: 'Notifications' }, { command: 'support', description: 'Contact support' },
-  { command: 'giveaways', description: 'Giveaways' }, { command: 'leaderboard', description: 'Leaderboard' }, { command: 'profile', description: 'My profile' }, { command: 'cancel', description: 'Cancel what I am doing' },
+  { command: 'start', description: '🏠 Start / main menu' }, { command: 'sell', description: '💼 Sell a service' }, { command: 'listings', description: '📋 My services' },
+  { command: 'balance', description: '💰 Wallet balance' }, { command: 'withdraw', description: '💸 Withdraw money' }, { command: 'giftcards', description: '🎁 Buy gift cards' },
+  { command: 'referrals', description: '🤝 Referral link' }, { command: 'notifications', description: '🔔 Notifications' }, { command: 'support', description: '🛟 Contact support' },
+  { command: 'giveaways', description: '🎉 Giveaways' }, { command: 'leaderboard', description: '🏆 Leaderboard' }, { command: 'profile', description: '👤 My profile' }, { command: 'cancel', description: '✖️ Cancel what I am doing' },
 ];
 
 async function mainMenu() {
@@ -89,7 +89,7 @@ function createBot() {
       return ctx.reply(r.ok ? 'Your account is linked! Everything is now connected.' : `${r.error}`, r.ok ? await mainMenu() : undefined);
     }
     const u = await common.linkedUser(ctx);
-    await util.sendLogo(ctx);
+    await util.sendLogo(ctx, undefined, 'seller');
     if (u) return ctx.reply(`${await db.getSetting('bot_welcome_message', 'Welcome to ZOVO Seller.')}\nWelcome back, ${u.full_name}!`, await mainMenu());
     return offerRegistration(ctx);
   });
@@ -118,6 +118,7 @@ function createBot() {
     if (text && (text.startsWith('/') || LABELS.has(text))) { state.delete(ctx.from.id); await util.tidy(ctx); } // a menu choice abandons any half-finished flow and clears the old messages
     ctx.state.user = u; return next();
   }
+  bot.use(util.scope);
   bot.use(gate);
 
   bot.action('verify_membership', async (ctx) => {
@@ -334,12 +335,28 @@ function createBot() {
   });
 
   // ================= GIFT CARDS =================
-  both(L.GIFT, 'giftcards', 'giftcards', async (ctx) => {
+  // Brands are shown page by page: one message can never hold hundreds of buttons (Telegram refuses it).
+  const BRANDS_PER_PAGE = 8;
+  async function showBrands(ctx, page = 0) {
     const c = await giftcards.catalog(ctx.state.user.id);
     if (!c.cards.length) return ctx.reply('No gift cards are available right now.');
-    const rows = c.cards.map((g) => [Markup.button.callback(`${g.brand} ${g.name} · ${inr(g.price)}${g.in_stock ? '' : ' (out of stock)'}`, `gift:${g.id}`)]);
-    rows.push([Markup.button.callback('My gift card orders', 'gorders')]);
-    ctx.reply(`<b>Gift Cards</b>\nYour balance: ${inr(c.balance)}${c.gst_percent ? `\nGST ${c.gst_percent}% is added to the price.` : ''}\nChoose a card:`, { parse_mode: 'HTML', ...Markup.inlineKeyboard(rows) });
+    const brands = [...new Set(c.cards.map((g) => g.brand))].sort((x, y) => x.localeCompare(y));
+    const pages = Math.max(1, Math.ceil(brands.length / BRANDS_PER_PAGE)); const pg = Math.min(Math.max(0, page), pages - 1);
+    const rows = brands.slice(pg * BRANDS_PER_PAGE, (pg + 1) * BRANDS_PER_PAGE).map((name) => [Markup.button.callback(`🎁 ${name}`, `gcv:${brands.indexOf(name)}`)]);
+    const nav = []; if (pg > 0) nav.push(Markup.button.callback('⬅️ Previous', `gcp:${pg - 1}`)); if (pg < pages - 1) nav.push(Markup.button.callback('Next ➡️', `gcp:${pg + 1}`)); if (nav.length) rows.push(nav);
+    rows.push([Markup.button.callback('📦 My gift card orders', 'gorders')]);
+    return ctx.reply(`<b>🎁 Gift Cards</b>\nYour balance: ${inr(c.balance)}${c.gst_percent ? `\nGST ${c.gst_percent}% is added to the price.` : ''}\nBrands: ${brands.length} · page ${pg + 1} of ${pages}\nChoose a brand:`, { parse_mode: 'HTML', ...Markup.inlineKeyboard(rows) });
+  }
+  both(L.GIFT, 'giftcards', 'giftcards', (ctx) => showBrands(ctx, 0));
+  bot.action(/^gcp:(\d+)$/, async (ctx) => { await ack(ctx); return showBrands(ctx, Number(ctx.match[1])); });
+  bot.action(/^gcv:(\d+)$/, async (ctx) => {
+    await ack(ctx);
+    const c = await giftcards.catalog(ctx.state.user.id); const brands = [...new Set(c.cards.map((g) => g.brand))].sort((x, y) => x.localeCompare(y));
+    const name = brands[Number(ctx.match[1])]; if (!name) return showBrands(ctx, 0);
+    const cards = c.cards.filter((g) => g.brand === name).slice(0, 40);
+    const rows = cards.map((g) => [Markup.button.callback(`${g.name} · ${inr(g.price)}${g.in_stock ? '' : ' (out of stock)'}`, `gift:${g.id}`)]);
+    rows.push([Markup.button.callback('⬅️ All brands', 'gcp:0')]);
+    return ctx.reply(`<b>🎁 ${esc(name)}</b>\nYour balance: ${inr(c.balance)}\nChoose a card:`, { parse_mode: 'HTML', ...Markup.inlineKeyboard(rows) });
   });
   bot.action(/^gift:(.+)$/, async (ctx) => {
     await ack(ctx);
@@ -377,7 +394,9 @@ function createBot() {
   both(L.REF, 'referrals', 'referrals', async (ctx) => {
     const s = await referrals.stats(ctx.state.user.id);
     const link = config.bots.sellerUsername ? `https://t.me/${config.bots.sellerUsername}?start=ref_${s.code}` : `${util.appUrl(`#/register?ref=${s.code}`)}`;
-    ctx.reply(`Referrals: ${s.total} (qualified ${s.qualified})\nRewards paid: ${s.paid_rewards}\nLink: ${link}`);
+    const text = encodeURIComponent('Join me on ZOVO Seller and turn your services into withdrawable earnings:');
+    const rows = [[Markup.button.url('✈️ Share on Telegram', `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${text}`), Markup.button.url('💬 Share on WhatsApp', `https://wa.me/?text=${text}%20${encodeURIComponent(link)}`)], [Markup.button.url('✉️ Share by Email', `mailto:?subject=${encodeURIComponent('Join me on ZOVO Seller')}&body=${text}%20${encodeURIComponent(link)}`)]].filter((r) => util.canButtonUrl(link) || true);
+    await ctx.reply(`<b>🤝 Referrals</b>\nTotal: ${s.total} (qualified ${s.qualified})\nRewards paid: ${s.paid_rewards}\n\nYour link (tap to copy):\n<code>${esc(link)}</code>`, { parse_mode: 'HTML', ...Markup.inlineKeyboard(rows.map((r) => r.filter((b) => !b.url || /^(https:|mailto:)/.test(b.url)))) });
   });
   both(L.GW, 'giveaways', 'giveaways', async (ctx) => {
     const list = await giveawaysSvc.listActive(ctx.state.user.id);

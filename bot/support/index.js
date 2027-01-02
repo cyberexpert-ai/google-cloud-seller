@@ -10,9 +10,9 @@ const brand = require('../../backend/services/brand');
 const { esc } = require('../../backend/services/telegram');
 
 const state = new Map();
-const L = { TICKETS: 'My Tickets', NEW: 'Create Ticket', CHAT: 'Live Chat', LISTING: 'Listing Help', PAY: 'Payment Issues', WD: 'Withdrawal Issues', ACC: 'Account Issues', TXN: 'Transactions', HELP: 'Help Center', HOME: 'Main Menu', END: 'End Chat' };
+const L = { TICKETS: '🎫 My Tickets', NEW: '📝 Create Ticket', CHAT: '💬 Live Chat', LISTING: '📋 Listing Help', PAY: '💳 Payment Issues', WD: '💸 Withdrawal Issues', ACC: '👤 Account Issues', TXN: '🧾 Transactions', HELP: '📚 Help Center', HOME: '🏠 Main Menu', END: '🔚 End Chat' };
 const LABELS = new Set(Object.values(L));
-const COMMANDS = [{ command: 'start', description: 'Support menu' }, { command: 'tickets', description: 'My tickets' }, { command: 'newticket', description: 'Create a support ticket' }, { command: 'chat', description: 'Live chat with support' }, { command: 'help', description: 'Help center' }, { command: 'cancel', description: 'Cancel / end chat' }];
+const COMMANDS = [{ command: 'start', description: '🏠 Support menu' }, { command: 'tickets', description: '🎫 My tickets' }, { command: 'newticket', description: '📝 Create a support ticket' }, { command: 'chat', description: '💬 Live chat with support' }, { command: 'help', description: '📚 Help center' }, { command: 'cancel', description: '✖️ Cancel / end chat' }];
 const CAT_LABEL = { listing: 'Listing Problem', payment: 'Payment Problem', withdrawal: 'Withdrawal Problem', account: 'Account Problem', technical: 'Technical Problem', giftcard: 'Gift Card Problem', other: 'Other' };
 
 async function menu(chatOn = false) {
@@ -38,7 +38,7 @@ function createBot() {
   }
 
   bot.start(async (ctx) => {
-    await util.sendLogo(ctx);
+    await util.sendLogo(ctx, undefined, 'support');
     const payload = (ctx.startPayload || '').trim();
     if (payload.startsWith('link_')) {
       const r = await common.linkWithCode(ctx, payload.slice(5));
@@ -55,6 +55,7 @@ function createBot() {
   });
   bot.command('cancel', async (ctx) => { const was = state.get(ctx.from.id); state.delete(ctx.from.id); ctx.reply(was && was.chat ? 'Live chat ended.' : 'Cancelled.', await menu()); });
 
+  bot.use(util.scope);
   bot.use(async (ctx, next) => {
     if (!ctx.from) return;
     const u = await common.linkedUser(ctx);

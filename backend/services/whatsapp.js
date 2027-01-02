@@ -89,7 +89,7 @@ const setState = (waId, st) => (st
   ? db.query(`INSERT INTO whatsapp_sessions(wa_id,state) VALUES ($1,$2) ON CONFLICT (wa_id) DO UPDATE SET state=EXCLUDED.state, updated_at=now()`, [waId, JSON.stringify(st)])
   : db.query('DELETE FROM whatsapp_sessions WHERE wa_id=$1', [waId]));
 
-const MENU = (name) => `*${name}*\nReply with a number:\n1 - My balance\n2 - My listings\n3 - Create a listing\n4 - Contact support\n5 - Recent transactions\n6 - Raise a support ticket\n7 - My tickets\n8 - Live chat with our team\n\nSend *menu* any time. Send *cancel* to stop what you are doing.`;
+const MENU = (name) => `*${name}*\nReply with a number:\n1 💰 My balance\n2 📋 My listings\n3 💼 Create a listing\n4 🛟 Contact support\n5 🧾 Recent transactions\n6 📝 Raise a support ticket\n7 🎫 My tickets\n8 💬 Live chat with our team\n\nSend *menu* any time. Send *cancel* to stop what you are doing.`;
 
 async function categories() { return (await db.query('SELECT category_code, category_name, base_price FROM pricing_rules WHERE active AND (active_from IS NULL OR active_from<=now()) AND (active_until IS NULL OR active_until>=now()) ORDER BY category_name')).rows; }
 const sellFields = async () => (await db.query('SELECT * FROM listing_fields WHERE enabled ORDER BY sort_order')).rows;

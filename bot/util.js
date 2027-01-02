@@ -4,7 +4,7 @@ const config = require('../config');
 const brand = require('../backend/services/brand');
 const features = require('../backend/services/features');
 
-const DISABLED = '🚫 This feature is currently turned off by the admin.';
+const DISABLED = 'This feature is currently turned off by the admin.';
 
 /** Every outgoing text/caption gets the configured site name instead of the built-in one. */
 function wrapBranding(bot) {
@@ -12,14 +12,31 @@ function wrapBranding(bot) {
   const orig = api.callApi.bind(api);
   const methods = new Set(['sendMessage', 'editMessageText', 'sendPhoto', 'sendVideo', 'sendDocument', 'editMessageCaption']);
   api.callApi = async (method, payload, ...rest) => {
+    const keep = !!(payload && payload._keep); if (payload && '_keep' in payload) delete payload._keep;
     if (payload && methods.has(method)) {
       try {
         const b = await brand.get();
         for (const k of ['text', 'caption']) if (typeof payload[k] === 'string') payload[k] = brand.apply(payload[k], b.name);
       } catch { /* never block a message because of branding */ }
     }
-    return orig(method, payload, ...rest);
+    const res = await orig(method, payload, ...rest);
+    if (!keep && res && res.message_id && payload && payload.chat_id && SENDERS.has(method)) track(payload.chat_id, res.message_id);
+    return res;
   };
+}
+
+// ---- tidy chat: remember what the bot sent so it can be removed when the user opens another menu ----
+const SENDERS = new Set(['sendMessage', 'sendPhoto', 'sendVideo', 'sendDocument']);
+const sent = new Map(); // chatId -> [message ids]
+function track(chatId, id) { const k = String(chatId); const a = sent.get(k) || []; a.push(id); if (a.length > 40) a.shift(); sent.set(k, a); }
+/** Delete the bot's earlier messages (and optionally the user's command) in this chat. Errors (too old, already gone) are ignored. */
+async function tidy(ctx, { userMessage = true } = {}) {
+  try {
+    const chatId = ctx.chat && ctx.chat.id; if (!chatId) return;
+    const ids = sent.get(String(chatId)) || []; sent.set(String(chatId), []);
+    if (userMessage && ctx.message && ctx.message.message_id) ids.push(ctx.message.message_id);
+    await Promise.all(ids.map((id) => ctx.telegram.deleteMessage(chatId, id).catch(() => {})));
+  } catch { /* cosmetic only */ }
 }
 
 /** Call FIRST in createBot so every incoming update is logged (shows in Render logs whether Telegram reaches the bot). */
@@ -62,4 +79,4 @@ async function sendLogo(ctx, caption) {
   } catch { return false; } // the welcome text is still sent
 }
 
-module.exports = { sendLogo, logUpdates, DISABLED, wrapBranding, canButtonUrl, appUrl, guard, keepCommandsFresh, COMMAND_FEATURES };
+module.exports = { tidy, track, sendLogo, logUpdates, DISABLED, wrapBranding, canButtonUrl, appUrl, guard, keepCommandsFresh, COMMAND_FEATURES };

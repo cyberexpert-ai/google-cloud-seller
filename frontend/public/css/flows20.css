@@ -112,3 +112,9 @@ html.z21-compact .card{padding:12px}html.z21-compact .content{padding:12px}html.
 html[data-zfont=large]{font-size:112.5%}html[data-zfont=xlarge]{font-size:125%}
 html.z21-calm *,html.z21-calm *::before,html.z21-calm *::after{animation:none!important;transition:none!important}
 html.z21-hide .zf-hero b,html.z21-hide .card h2,html.z21-hide .zf-kv b,html.z21-hide td{filter:blur(7px);transition:filter .2s}html.z21-hide .zf-hero:hover b,html.z21-hide .card:hover h2,html.z21-hide .zf-kv:hover b,html.z21-hide tr:hover td{filter:none}
+
+/* 2.5 step bar for multi-page flows */
+.z25-steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}.z25-steps span{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:var(--card,#f1f5f9);border:1px solid rgba(100,116,139,.25);font-size:13px;opacity:.7}
+.z25-steps span i{font-style:normal;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(100,116,139,.25);font-weight:700;font-size:12px}
+.z25-steps span.on{opacity:1;border-color:#10b981}.z25-steps span.on i,.z25-steps span.done i{background:#10b981;color:#fff}.z25-steps span.done{opacity:.9}
+.z25-back{display:inline-block;padding:8px 16px;border-radius:10px;text-decoration:none}

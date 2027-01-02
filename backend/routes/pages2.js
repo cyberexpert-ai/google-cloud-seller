@@ -56,6 +56,11 @@ router.get('/team', wrap(async (req, res) => {
 <div class="s-chips"><a href="/team" class="${dep ? '' : 'on'}">All</a>${r.departments.map((d) => `<a href="/team?department=${encodeURIComponent(d.department)}" class="${dep === d.department ? 'on' : ''}">${esc(d.department || 'Other')} (${d.n})</a>`).join('')}</div>
 <div class="s-grid">${r.rows.map(card).join('') || '<p>No team members are published yet.</p>'}</div>${pager('/team', pg, pages, dq)}` });
 }));
+router.get('/team/:slug/biography.txt', wrap(async (req, res) => {
+  const m = await team.get(String(req.params.slug).slice(0, 90), true); if (!m || !m.is_founder) return res.status(404).type('text').send('Not found');
+  const exec = require('../services/executive');
+  res.set('Content-Disposition', `attachment; filename="${String(m.slug).replace(/[^a-z0-9-]/gi, '')}-biography.txt"`).type('text/plain; charset=utf-8').send(exec.biographyText(m, exec.stats({})));
+}));
 router.get('/team/:slug', wrap(async (req, res) => {
   const b = await brand.get(); const m = await team.get(String(req.params.slug).slice(0, 90), true);
   if (!m) return notFound(res, b, 'Team member');

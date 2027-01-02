@@ -23,7 +23,17 @@ const botAuth = require('../authFlow');
 const state = new Map();
 
 const L = { SELL: 'Sell Services', LIST: 'My Services', BAL: 'Balance', PAY: 'Payout', GIFT: 'Gift Cards', REF: 'My Referrals', NOTIF: 'Notifications', SUP: 'Support', TUT: 'Tutorials', GW: 'Giveaways', LB: 'Leaderboard', PROF: 'Profile', SET: 'Settings', WEB: 'Open Website' };
-const LABELS = new Set(Object.values(L));
+const SUB = { // main item -> sub menu. Opening one hides the other main items and shows only its own sub commands.
+  [L.SELL]: { key: 'sell', items: [['Sell Through Bot', 'a:sell_single'], ['Bulk Submission', 'a:sell_bulk'], ['Sell on Website', 'url:#/sell']] },
+  [L.LIST]: { key: 'mylistings', items: [['All Services', 'a:lst:all:1'], ['Pending Services', 'a:lst:pending:1'], ['Approved Services', 'a:lst:approved:1'], ['Rejected Services', 'a:lst:rejected:1'], ['Paid Services', 'a:lst:paid:1']] },
+  [L.BAL]: { key: 'balance', items: [['Wallet Summary', 'main'], ['Withdrawal History', 'a:whist']] },
+  [L.PAY]: { key: 'payout', items: [['Withdraw Money', 'main'], ['Withdrawal History', 'a:whist'], ['Add Payout Account', 'url:#/payout']] },
+  [L.GIFT]: { key: 'giftcards', items: [['Browse Gift Cards', 'main'], ['My Gift Card Orders', 'a:gorders']] },
+};
+const BACK = 'Back to Menu';
+const SUB_LABELS = new Set([BACK, ...Object.values(SUB).flatMap((m) => m.items.map((i) => i[0]))]);
+const LABELS = new Set([...Object.values(L), ...SUB_LABELS]);
+const ack = (ctx, text) => (ctx.callbackQuery ? ctx.answerCbQuery(text).catch(() => {}) : null);
 const COMMANDS = [
   { command: 'start', description: 'Start / main menu' }, { command: 'sell', description: 'Sell a service' }, { command: 'listings', description: 'My services' },
   { command: 'balance', description: 'Wallet balance' }, { command: 'withdraw', description: 'Withdraw money' }, { command: 'giftcards', description: 'Buy gift cards' },
@@ -45,6 +55,15 @@ const urlButtons = (rows) => (rows.flat().every((b) => !b.url || util.canButtonU
 
 function createBot() {
   const bot = new Telegraf(config.bots.sellerToken);
+  const actions = []; const _action = bot.action.bind(bot);
+  bot.action = (pattern, ...fns) => { actions.push([pattern, fns[fns.length - 1]]); return _action(pattern, ...fns); };
+  async function runAction(ctx, data) {
+    for (const [pat, fn] of actions) {
+      const m = typeof pat === 'string' ? (pat === data ? [data] : null) : pat.exec(data);
+      if (m) { ctx.match = m; return fn(ctx); }
+    }
+    return ctx.reply('That option is not available.');
+  }
   util.logUpdates(bot, 'seller');
 
   // ---------- start / account linking ----------
@@ -96,19 +115,30 @@ function createBot() {
       rows.push([Markup.button.callback('Verify Membership', 'verify_membership')]);
       return ctx.reply('Please join the required channel(s), then tap Verify Membership.' + (m.errors.length ? '\n(Some channels could not be checked: make sure the bot is an admin there.)' : ''), Markup.inlineKeyboard(rows));
     }
-    if (text && (text.startsWith('/') || LABELS.has(text))) state.delete(ctx.from.id); // a menu choice abandons any half-finished flow
+    if (text && (text.startsWith('/') || LABELS.has(text))) { state.delete(ctx.from.id); await util.tidy(ctx); } // a menu choice abandons any half-finished flow and clears the old messages
     ctx.state.user = u; return next();
   }
   bot.use(gate);
 
   bot.action('verify_membership', async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     const m = await common.checkMembership(ctx);
     if (m.ok) return ctx.reply('Membership verified.', await mainMenu());
     return ctx.reply('Still missing: ' + m.missing.map((c) => c.title).join(', '));
   });
 
-  const both = (label, cmd, key, fn) => { const h = util.guard(key, fn); bot.hears(label, h); bot.command(cmd, h); };
+  const mains = {};
+  async function openSub(ctx, label) {
+    const m = SUB[label]; const rows = [];
+    for (let i = 0; i < m.items.length; i += 2) rows.push(m.items.slice(i, i + 2).map((x) => x[0]));
+    rows.push([BACK]);
+    return ctx.reply(`<b>${esc(label)}</b>\nChoose an option:`, { parse_mode: 'HTML', ...Markup.keyboard(rows).resize() });
+  }
+  const both = (label, cmd, key, fn) => {
+    mains[label] = fn;
+    const h = util.guard(key, SUB[label] ? (ctx) => openSub(ctx, label) : fn);
+    bot.hears(label, h); bot.command(cmd, h);
+  };
 
   // ================= SELL =================
   both(L.SELL, 'sell', 'sell', (ctx) => ctx.reply('How do you want to sell?', Markup.inlineKeyboard([
@@ -120,7 +150,7 @@ function createBot() {
   async function sellFields() { return (await db.query(`SELECT * FROM listing_fields WHERE enabled ORDER BY sort_order`)).rows; }
 
   bot.action('sell_single', async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     if (!(await features.isEnabled('sell'))) return ctx.reply(util.DISABLED);
     const cats = (await db.query('SELECT category_code, category_name, base_price FROM pricing_rules WHERE active AND (active_from IS NULL OR active_from<=now()) AND (active_until IS NULL OR active_until>=now()) ORDER BY category_name')).rows;
     const ex = await db.getSetting('example_instructions', '');
@@ -139,7 +169,7 @@ function createBot() {
   });
 
   bot.action(/^cat:(.+)$/, async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     const s = state.get(ctx.from.id); if (!s || s.flow !== 'sell') return;
     s.data.category = ctx.match[1]; s.fields = await sellFields(); s.i = 0; s.step = 'fields';
     return askField(ctx, s);
@@ -158,7 +188,7 @@ function createBot() {
   async function advance(ctx, s) { s.i += 1; return askField(ctx, s); }
 
   bot.action(/^sel:(\d+)$/, async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     const s = state.get(ctx.from.id); if (!s || s.flow !== 'sell' || s.step !== 'fields') return;
     const f = s.fields[s.i]; if (!f || f.field_type !== 'select') return;
     s.extra[f.field_key] = (f.options || [])[Number(ctx.match[1])]; return advance(ctx, s);
@@ -179,7 +209,7 @@ function createBot() {
   });
 
   bot.action('surname_video', async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     const t = (await db.query(`SELECT title,body,media_url,media_path FROM tutorials WHERE kind='surname_video' AND published ORDER BY created_at DESC LIMIT 1`)).rows[0];
     if (!t || (!t.media_path && !t.media_url)) return ctx.reply('ℹThe surname tutorial video is not available yet.');
     const caption = [t.title, t.body].filter(Boolean).join('\n').slice(0, 1000);
@@ -217,9 +247,9 @@ function createBot() {
     });
   }
 
-  bot.action('sell_cancel', async (ctx) => { await ctx.answerCbQuery(); state.delete(ctx.from.id); ctx.reply('Cancelled.', await mainMenu()); });
+  bot.action('sell_cancel', async (ctx) => { await ack(ctx); state.delete(ctx.from.id); ctx.reply('Cancelled.', await mainMenu()); });
   bot.action('sell_confirm', async (ctx) => {
-    await ctx.answerCbQuery(); const s = state.get(ctx.from.id);
+    await ack(ctx); const s = state.get(ctx.from.id);
     if (!s || s.step !== 'confirm') return;
     state.delete(ctx.from.id); // prevents double submission on repeated taps
     try {
@@ -229,14 +259,14 @@ function createBot() {
   });
 
   bot.action('sell_bulk', async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     if (!(await features.isEnabled('bulk'))) return ctx.reply(util.DISABLED);
     state.set(ctx.from.id, { flow: 'bulk', step: 'bulk' });
     const cats = (await db.query('SELECT category_code FROM pricing_rules WHERE active')).rows.map((r) => r.category_code).join(', ');
     ctx.reply(`Send rows, one per line:\ncategory_code,email,first_name,surname,YYYY-MM-DD(optional),description(optional)\n\nCategories: ${cats}\nA CSV template is available on the website (Bulk Submission).`);
   });
   bot.action('bulk_confirm', async (ctx) => {
-    await ctx.answerCbQuery(); const s = state.get(ctx.from.id); if (!s || !s.bulk) return;
+    await ack(ctx); const s = state.get(ctx.from.id); if (!s || !s.bulk) return;
     state.delete(ctx.from.id);
     const r = await listings.bulkCreate(ctx.state.user.id, s.bulk.valid, require('crypto').randomUUID());
     ctx.reply(`Created ${r.created.length}, failed ${r.failed.length}.`, await mainMenu());
@@ -254,7 +284,7 @@ function createBot() {
       [Markup.button.callback('Rejected', 'lst:rejected:1'), Markup.button.callback('Paid', 'lst:paid:1')], nav]) });
   }
   both(L.LIST, 'listings', 'mylistings', (ctx) => showListings(ctx));
-  bot.action(/^lst:(\w+):(\d+)$/, async (ctx) => { await ctx.answerCbQuery(); await showListings(ctx, ctx.match[1] === 'all' ? null : ctx.match[1], Number(ctx.match[2])); });
+  bot.action(/^lst:(\w+):(\d+)$/, async (ctx) => { await ack(ctx); await showListings(ctx, ctx.match[1] === 'all' ? null : ctx.match[1], Number(ctx.match[2])); });
 
   // ================= WALLET / PAYOUT / WITHDRAWALS =================
   both(L.BAL, 'balance', 'balance', async (ctx) => {
@@ -273,22 +303,22 @@ function createBot() {
     ctx.reply(accts.length ? `${head}\nChoose a payout account:` : `${head}\n\nYou have no payout account for the enabled methods yet. Add one on the website.`, { parse_mode: 'HTML', ...Markup.inlineKeyboard(rows) });
   });
   bot.action(/^wd:(.+)$/, async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     if (!(await features.isEnabled('withdrawals'))) return ctx.reply(util.DISABLED);
     state.set(ctx.from.id, { flow: 'wd', step: 'wd_amount', acct: ctx.match[1] }); ctx.reply('Enter the amount to withdraw:');
   });
   bot.action('wd_ok', async (ctx) => {
-    await ctx.answerCbQuery(); const s = state.get(ctx.from.id); if (!s || s.step !== 'wd_confirm') return;
+    await ack(ctx); const s = state.get(ctx.from.id); if (!s || s.step !== 'wd_confirm') return;
     state.delete(ctx.from.id);
     try {
       const w = await wallet.requestWithdrawal(ctx.state.user.id, s.acct, s.amount, `bot:${ctx.from.id}:${ctx.callbackQuery.message.message_id}`);
       ctx.reply(`Withdrawal <b>${esc(w.withdrawal_code)}</b> requested. Order ID: <b>${esc(w.order_id)}</b>`, { parse_mode: 'HTML' });
     } catch (e) { ctx.reply(`${e.message}`); }
   });
-  bot.action('wd_no', async (ctx) => { await ctx.answerCbQuery(); state.delete(ctx.from.id); ctx.reply('Cancelled.'); });
+  bot.action('wd_no', async (ctx) => { await ack(ctx); state.delete(ctx.from.id); ctx.reply('Cancelled.'); });
 
   bot.action('whist', async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     const r = (await db.query(`SELECT w.withdrawal_code,w.order_id,w.amount,w.net_amount,w.status,w.created_at,w.paid_at,(w.proof_path IS NOT NULL) has_proof,b.method FROM withdrawals w JOIN bank_accounts b ON b.id=w.bank_account_id WHERE w.user_id=$1 ORDER BY w.created_at DESC LIMIT 10`, [ctx.state.user.id])).rows;
     if (!r.length) return ctx.reply('No withdrawals yet.');
     const icon = { paid: '', pending: '', processing: '', approved: '', rejected: '' };
@@ -297,7 +327,7 @@ function createBot() {
     ctx.reply(text, { parse_mode: 'HTML', ...(rows.length ? Markup.inlineKeyboard(rows) : {}) });
   });
   bot.action(/^wproof:(.+)$/, async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     const w = (await db.query('SELECT proof_path FROM withdrawals WHERE withdrawal_code=$1 AND user_id=$2 AND proof_path IS NOT NULL', [ctx.match[1], ctx.state.user.id])).rows[0];
     if (!w || !fs.existsSync(proofs.fileFor(w.proof_path))) return ctx.reply('No payment screenshot is available for this withdrawal.');
     return ctx.replyWithPhoto({ source: proofs.fileFor(w.proof_path) }, { caption: 'Payment screenshot (only you can see this)' });
@@ -312,7 +342,7 @@ function createBot() {
     ctx.reply(`<b>Gift Cards</b>\nYour balance: ${inr(c.balance)}${c.gst_percent ? `\nGST ${c.gst_percent}% is added to the price.` : ''}\nChoose a card:`, { parse_mode: 'HTML', ...Markup.inlineKeyboard(rows) });
   });
   bot.action(/^gift:(.+)$/, async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     const c = await giftcards.catalog(ctx.state.user.id); const g = c.cards.find((x) => x.id === ctx.match[1]);
     if (!g) return ctx.reply('Gift card not found.');
     if (!g.in_stock) return ctx.reply('This gift card is out of stock.');
@@ -322,22 +352,22 @@ function createBot() {
     ctx.reply(`<b>${esc(g.brand)} ${esc(g.name)}</b>\n${g.description ? esc(g.description) + '\n' : ''}${inr(g.price)} each (${inr(g.unit_total)} with GST)\nYou can buy up to <b>${g.max_quantity}</b> with your balance.\nChoose quantity:`, { parse_mode: 'HTML', ...Markup.inlineKeyboard(rows) });
   });
   bot.action(/^giftq:([^:]+):(\d+)$/, async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     try {
       const q = await giftcards.quote(ctx.match[1], ctx.match[2]);
       ctx.reply(`<b>Order summary</b>\n${esc(q.card.brand)} ${esc(q.card.name)} × ${q.quantity}\nSubtotal: ${inr(q.subtotal)}\nGST ${q.gst_percent}%: ${inr(q.gst_amount)}\n<b>Total: ${inr(q.total)}</b> (from your wallet)`, { parse_mode: 'HTML', ...Markup.inlineKeyboard([[Markup.button.callback('Buy now', `giftbuy:${q.card.id}:${q.quantity}`), Markup.button.callback('Cancel', 'sell_cancel')]]) });
     } catch (e) { ctx.reply(`${e.message}`); }
   });
   bot.action(/^giftbuy:([^:]+):(\d+)$/, async (ctx) => {
-    await ctx.answerCbQuery('Processing…');
+    await ack(ctx, 'Processing…');
     try {
       const o = await giftcards.purchase(ctx.state.user.id, ctx.match[1], ctx.match[2], `gcbot:${ctx.from.id}:${ctx.callbackQuery.message.message_id}`);
       const codes = o.codes ? `\nYour code(s):\n${o.codes.map((c) => `<code>${esc(c)}</code>`).join('\n')}` : '\nWe will deliver your code(s) shortly. You will get a notification.';
-      ctx.reply(`Order <b>${esc(o.order_code)}</b> placed! Paid ${inr(o.total)}.${codes}`, { parse_mode: 'HTML' });
+      ctx.reply(`Order <b>${esc(o.order_code)}</b> placed! Paid ${inr(o.total)}.${codes}`, { parse_mode: 'HTML', _keep: true });
     } catch (e) { ctx.reply(`${e.message}`); }
   });
   bot.action('gorders', async (ctx) => {
-    await ctx.answerCbQuery();
+    await ack(ctx);
     const r = (await giftcards.listOrders(ctx.state.user.id)).slice(0, 8);
     if (!r.length) return ctx.reply('No gift card orders yet.');
     ctx.reply(r.map((o) => `<b>${esc(o.order_code)}</b> · ${esc(o.card_name)} ×${o.quantity}\n${inr(o.total)} · ${esc(o.status)}${o.codes ? `\n${o.codes.map((c) => `<code>${esc(c)}</code>`).join(' ')}` : ''}`).join('\n\n'), { parse_mode: 'HTML' });
@@ -379,12 +409,24 @@ function createBot() {
   bot.action(/^tog:(telegram|email|website)$/, async (ctx) => {
     const col = ctx.match[1]; // whitelisted by regex
     await db.query(`UPDATE notification_preferences SET ${col}=NOT ${col} WHERE user_id=$1`, [ctx.state.user.id]);
-    await ctx.answerCbQuery('Updated ');
+    await ack(ctx, 'Updated');
   });
   bot.hears(L.WEB, util.guard('website', async (ctx) => {
     const b = await brand.get();
     return ctx.reply(`${b.name} website / Mini App:`, util.canButtonUrl(config.websiteUrl) ? Markup.inlineKeyboard([[Markup.button.webApp('Open Mini App', util.appUrl())]]) : undefined);
   }));
+
+  // ---------- sub commands ----------
+  bot.hears(BACK, async (ctx) => ctx.reply('Main menu', await mainMenu()));
+  for (const [parent, m] of Object.entries(SUB)) {
+    for (const [label, act] of m.items) {
+      bot.hears(label, util.guard(m.key, async (ctx) => {
+        if (act === 'main') return mains[parent](ctx);
+        if (act.startsWith('a:')) return runAction(ctx, act.slice(2));
+        if (act.startsWith('url:')) return ctx.reply(util.canButtonUrl(config.websiteUrl) ? 'Open on the website:' : `Open ${util.appUrl(act.slice(4))}`, util.canButtonUrl(config.websiteUrl) ? Markup.inlineKeyboard([[Markup.button.url(label, util.appUrl(act.slice(4)))]]) : undefined);
+      }));
+    }
+  }
 
   // ================= free-text steps (sell fields, bulk, withdrawal amount) =================
   bot.on('text', async (ctx, next) => {

@@ -35,3 +35,17 @@ if (process.env.STORE_DB_TEST) test('bot email/password register, verify, login,
   const fs = require('fs'); for (const f of ['bot/seller/index.js', 'bot/support/index.js', 'bot/authFlow.js']) assert.ok(!/logout|unlink/i.test(fs.readFileSync(require('path').join(__dirname, '..', f), 'utf8').replace(/no logout/gi, '')), f);
   await db.query('DELETE FROM users WHERE id=$1', [u.id]);
 });
+
+if (process.env.STORE_DB_TEST) test('2.5: support context, gift image fallback, founder profile', async () => {
+  const db = require('../backend/db'); const auth = require('../backend/services/auth'); const support = require('../backend/services/support');
+  const u = await auth.register({ fullName: 'Ctx U', email: `ctx${Date.now()}@example.com`, password: 'abc12345', confirmPassword: 'abc12345' });
+  const c = await support.context(u.id); assert.ok(c, 'support.context runs without SQL errors');
+  const h = require('../backend/routes/giftImages'); const out = { hdr: {} };
+  const res = { set(k, v) { out.hdr[k] = v; return this; }, status(c2) { out.status = c2; return this; }, end() { return this; }, send(b) { out.body = b; return this; } };
+  h({ params: { file: 'no-such-brand-xyz.png' } }, res); assert.match(out.body, /<svg/); assert.equal(out.hdr['Content-Type'], 'image/svg+xml');
+  h({ params: { file: '../x.png' } }, Object.assign({}, res, { status(c2) { out.status = c2; return { end() {} }; } })); assert.equal(out.status, 404);
+  const ex = require('../backend/services/executive'); const cat = require('../backend/data/techCatalog');
+  assert.ok(cat.total() >= 500 && cat.CATEGORIES.length >= 25); assert.ok(ex.points() >= 100);
+  const html = ex.render({ name: 'T <b>', title: 'CEO', slug: 'x' }, { name: 'Z' }, ex.stats({ team: 1 })); assert.ok(!html.includes('T <b>'), 'escaped'); assert.ok(!/Demo profile/i.test(html));
+  await db.query('DELETE FROM users WHERE id=$1', [u.id]);
+});

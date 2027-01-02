@@ -48,7 +48,7 @@ d('whatsapp: signature, verification, link code and menu', async () => {
   const n = sent.length; await wa.handleWebhook({ entry: [{ changes: [{ value: { messages: [{ id: 'm3', from: waId, type: 'text', text: { body: '1' } }] } }] }] });
   assert.strictEqual(sent.length, n, 'a repeated message id is processed once');
   await wa.handleMessage({ id: 'm4', from: waId, type: 'text', text: { body: '5' } });
-  assert.strictEqual(Number((await db.query('SELECT count(*) n FROM whatsapp_links WHERE wa_id=$1', [waId])).rows[0].n), 0);
+  assert.strictEqual(Number((await db.query('SELECT count(*) n FROM whatsapp_links WHERE wa_id=$1', [waId])).rows[0].n), 1, 'there is no unlink or logout in WhatsApp');
   global.fetch = realFetch;
 });
 

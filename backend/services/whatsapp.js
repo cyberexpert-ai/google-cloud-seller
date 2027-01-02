@@ -89,7 +89,7 @@ const setState = (waId, st) => (st
   ? db.query(`INSERT INTO whatsapp_sessions(wa_id,state) VALUES ($1,$2) ON CONFLICT (wa_id) DO UPDATE SET state=EXCLUDED.state, updated_at=now()`, [waId, JSON.stringify(st)])
   : db.query('DELETE FROM whatsapp_sessions WHERE wa_id=$1', [waId]));
 
-const MENU = (name) => `*${name}*\nReply with a number:\n1 - My balance\n2 - My listings\n3 - Create a listing\n4 - Contact support\n5 - Unlink this WhatsApp\n\nSend *menu* any time. Send *cancel* to stop what you are doing.`;
+const MENU = (name) => `*${name}*\nReply with a number:\n1 - My balance\n2 - My listings\n3 - Create a listing\n4 - Contact support\n5 - Recent transactions\n6 - Raise a support ticket\n7 - My tickets\n8 - Live chat with our team\n\nSend *menu* any time. Send *cancel* to stop what you are doing.`;
 
 async function categories() { return (await db.query('SELECT category_code, category_name, base_price FROM pricing_rules WHERE active AND (active_from IS NULL OR active_from<=now()) AND (active_until IS NULL OR active_until>=now()) ORDER BY category_name')).rows; }
 const sellFields = async () => (await db.query('SELECT * FROM listing_fields WHERE enabled ORDER BY sort_order')).rows;
@@ -125,8 +125,8 @@ async function handleMessage(msg) {
     const m = /^(?:link\s+)?(\d{8})$/i.exec(text.replace(/\s+/g, ' '));
     if (m) {
       const r = await linkWithCode(waId, m[1]);
-      if (!r.ok) return reply(`⚠️ ${r.error}`);
-      await sendImage(waId, await logoUrl(), `✅ Your WhatsApp is linked to ${name}.`);
+      if (!r.ok) return reply(`Error: ${r.error}`);
+      await sendImage(waId, await logoUrl(), `Done. Your WhatsApp is linked to ${name}.`);
       return reply(MENU(name));
     }
     await sendImage(waId, await logoUrl(), `Welcome to ${name}.`);
@@ -139,14 +139,26 @@ async function handleMessage(msg) {
   if (low === 'menu' || low === 'hi' || low === 'hello' || low === 'start' || low === 'help') { await setState(waId, null); return reply(`Hello ${user.full_name}!\n${MENU(name)}`); }
 
   if (st && st.flow === 'sell') return sellStep(waId, user, st, msg, text, reply);
+  const support = require('./support');
+  if (st && st.flow === 'chat') {
+    if (low === 'exit') { await setState(waId, null); return reply('Live chat closed. Send menu for options.'); }
+    if (!text) return reply('Please send text only. Send exit to leave the chat.');
+    await support.chatSend(user.id, text.slice(0, 2000), 'whatsapp'); return reply('Sent to our team. Send exit to leave the chat.');
+  }
+  if (st && st.flow === 'ticket') {
+    if (st.step === 'subject') { if (text.length < 3) return reply('Send a short subject (at least 3 characters).'); await setState(waId, { flow: 'ticket', step: 'body', subject: text.slice(0, 120) }); return reply('Now describe the problem in one message.'); }
+    if (text.length < 5) return reply('Please describe the problem (at least 5 characters).');
+    try { const t = await support.createTicket(user.id, { category: 'other', subject: st.subject, body: text.slice(0, 3000), source: 'whatsapp' }); await setState(waId, null); return reply(`Ticket created${t && t.ticket_code ? `: ${t.ticket_code}` : ''}. We will reply on the website and in your notifications.`); }
+    catch (e) { await setState(waId, null); return reply(`Could not create the ticket: ${e.message || 'please try again later'}`); }
+  }
 
   if (low === '1' || low === 'balance') {
     const w = (await db.query('SELECT available, hold FROM wallets WHERE user_id=$1', [user.id])).rows[0] || { available: 0, hold: 0 };
-    return reply(`💰 Available: ₹${Number(w.available).toLocaleString('en-IN')}\nOn hold: ₹${Number(w.hold).toLocaleString('en-IN')}`);
+    return reply(`Available: ₹${Number(w.available).toLocaleString('en-IN')}\nOn hold: ₹${Number(w.hold).toLocaleString('en-IN')}`);
   }
   if (low === '2' || low === 'listings') {
     const rows = (await db.query('SELECT listing_code, service_name, status, price FROM listings WHERE user_id=$1 ORDER BY created_at DESC LIMIT 8', [user.id])).rows;
-    return reply(rows.length ? `📋 Your latest listings:\n${rows.map((r) => `${r.listing_code} · ${r.service_name} · ${r.status} · ₹${Number(r.price)}`).join('\n')}` : 'You have no listings yet. Send 3 to create one.');
+    return reply(rows.length ? `Your latest listings:\n${rows.map((r) => `${r.listing_code} · ${r.service_name} · ${r.status} · ₹${Number(r.price)}`).join('\n')}` : 'You have no listings yet. Send 3 to create one.');
   }
   if (low === '3' || low === 'sell') {
     if (!(await features.isEnabled('sell'))) return reply('Creating listings is turned off right now.');
@@ -155,8 +167,17 @@ async function handleMessage(msg) {
     await setState(waId, { flow: 'sell', step: 'category', cats: cats.map((c) => c.category_code), data: {}, extra: {} });
     return reply(`Choose a category:\n${cats.map((c, i) => `${i + 1} - ${c.category_name} (from ₹${Number(c.base_price)})`).join('\n')}`);
   }
-  if (low === '4' || low === 'support') return reply(`For support, open ${config.websiteUrl}/app and choose Support, or use our Telegram support bot.`);
-  if (low === '5' || low === 'unlink') { await db.query('DELETE FROM whatsapp_links WHERE user_id=$1', [user.id]); await setState(waId, null); return reply('Your WhatsApp has been unlinked.'); }
+  if (low === '4' || low === 'support') { const sn = await supportNumber(); return reply(`For support, open ${config.websiteUrl}/app and choose Support${sn ? `, or message our support team on WhatsApp: https://wa.me/${sn}` : ', or use our Telegram support bot'}.`); }
+  if (low === '5' || low === 'transactions') {
+    const rows = (await db.query('SELECT type, amount, created_at FROM transactions WHERE user_id=$1 ORDER BY created_at DESC LIMIT 6', [user.id])).rows;
+    return reply(rows.length ? `Recent transactions:\n${rows.map((r) => `${new Date(r.created_at).toISOString().slice(0, 10)} · ${r.type} · ₹${Number(r.amount).toLocaleString('en-IN')}`).join('\n')}` : 'No transactions yet.');
+  }
+  if (low === '6' || low === 'ticket') { await setState(waId, { flow: 'ticket', step: 'subject' }); return reply('Support ticket. Send a short subject. Send cancel to stop.'); }
+  if (low === '7' || low === 'tickets') {
+    const rows = (await support.listTickets(user.id)).slice(0, 6);
+    return reply(rows.length ? `Your tickets:\n${rows.map((t) => `${t.ticket_code || t.id} · ${t.subject} · ${t.status}`).join('\n')}` : 'You have no tickets.');
+  }
+  if (low === '8' || low === 'chat') { await setState(waId, { flow: 'chat' }); return reply('Live chat is open. Write your message; our team replies on the website chat and here is not guaranteed in real time. Send exit to leave.'); }
   return reply(MENU(name));
 }
 
@@ -176,11 +197,11 @@ async function sellStep(waId, user, st, msg, text, reply) {
         const m = await downloadMedia(msg.image.id);
         listings.validateScreenshot(m.buffer, m.mime, Number(await db.getSetting('max_screenshot_mb', 5)));
         st.data.screenshot = { b64: m.buffer.toString('base64'), mime: m.mime };
-      } catch (e) { return reply(`⚠️ ${e.message}`); }
+      } catch (e) { return reply(`Error: ${e.message}`); }
     } else {
       if (msg.type !== 'text') return reply('Please send text for this step.');
       if (low === 'skip' && !f.required) { /* leave empty */ } else {
-        const err = acceptText(st, f, text); if (err) return reply(`⚠️ ${err}`);
+        const err = acceptText(st, f, text); if (err) return reply(`Error: ${err}`);
       }
     }
     st.i += 1;
@@ -195,8 +216,8 @@ async function sellStep(waId, user, st, msg, text, reply) {
     try {
       const shot = st.data.screenshot ? { buffer: Buffer.from(st.data.screenshot.b64, 'base64'), mime: st.data.screenshot.mime } : undefined;
       const l = await listings.createListing(user.id, { categoryCode: st.data.category, email: st.data.email, firstName: st.data.firstName, surname: st.data.surname, serviceDate: st.data.date, extra: st.extra, screenshot: shot, source: 'whatsapp' });
-      return reply(`🎉 Submitted: ${l.listing_code} - pending review.`);
-    } catch (e) { return reply(`⚠️ Could not submit: ${e.message}`); }
+      return reply(`Submitted: ${l.listing_code} - pending review.`);
+    } catch (e) { return reply(`Error: Could not submit: ${e.message}`); }
   }
   await setState(waId, null); return reply('Send *menu* to start again.');
 }
@@ -224,6 +245,10 @@ async function adminState() {
 }
 async function saveSettings(b) { await db.setSetting('whatsapp_enabled', b.switch === true || b.switch === 'true'); }
 /** Public info for the website: only present when WhatsApp is really configured and switched on. */
-async function publicInfo() { return (await enabled()) ? { enabled: true, number: W.number || null } : null; }
+// Two separate WhatsApp numbers: the LISTING number (this bot, where users create listings) and the SUPPORT number (human help).
+// Both can be set in Admin > Live chat; the listing number falls back to WHATSAPP_BUSINESS_NUMBER.
+async function listingNumber() { const v = String(await db.getSetting('whatsapp_listing_number', '') || '').replace(/[^\d]/g, ''); return v || W.number || null; }
+async function supportNumber() { return String(await db.getSetting('support_whatsapp', '') || '').replace(/[^\d]/g, '') || null; }
+async function publicInfo() { return (await enabled()) ? { enabled: true, number: await listingNumber(), support: await supportNumber() } : null; }
 
 module.exports = { configured, enabled, sendText, sendImage, logoUrl, verifySignature, verifyChallenge, makeLinkCode, linkWithCode, handleWebhook, handleMessage, adminState, saveSettings, publicInfo, AppError };

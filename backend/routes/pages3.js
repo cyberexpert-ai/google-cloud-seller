@@ -105,10 +105,12 @@ ${related && related.length ? `<section><h2>Also in ${dep(m)}</h2><div class="s-
 }
 async function profile(res, b, m, canonicalPath) {
   const related = (await team.list({ publishedOnly: true, department: m.department || '', per: 8 })).rows.filter((x) => x.slug !== m.slug).slice(0, 4);
+  const exec = require('../services/executive'); let execHtml = '';
+  if (m.is_founder && !m.is_demo) { const teamN = Number((await db.query('SELECT count(*) n FROM team_members WHERE published AND NOT COALESCE(is_demo,false)')).rows[0].n) || 0; execHtml = exec.render(m, b, exec.stats({ team: teamN })); }
   const crumbs = [['Home', '/'], ['Our Team', '/team'], [m.name, `/team/${m.slug}`]];
   // Person schema only for real, published people. Demo profiles are noindex and carry no Person markup.
   const ld = m.is_demo ? [] : [{ '@context': 'https://schema.org', '@type': 'Person', name: m.name, jobTitle: m.title, url: base() + `/team/${m.slug}`, image: m.photo_url ? seo.abs(m.photo_url) : undefined, worksFor: { '@type': 'Organization', name: b.name }, sameAs: Object.values(m.links || {}).filter((u) => /^https:\/\//.test(u)) }];
-  await send(res, b, { title: `${m.name}, ${m.title}`, desc: seo.clip(m.intro || m.bio || `${m.name} is ${m.title} at ${b.name}.`, 155), path: canonicalPath || `/team/${m.slug}`, canonical: `${base()}/team/${m.slug}`, crumbs, image: m.photo_url || undefined, ogType: 'profile', robots: m.is_demo ? 'noindex, follow' : undefined, ld, wide: true, inner: profileHtml(m, b, related) });
+  await send(res, b, { title: `${m.name}, ${m.title}`, desc: seo.clip(m.intro || m.bio || `${m.name} is ${m.title} at ${b.name}.`, 155), path: canonicalPath || `/team/${m.slug}`, canonical: `${base()}/team/${m.slug}`, crumbs, image: m.photo_url || undefined, ogType: 'profile', robots: m.is_demo ? 'noindex, follow' : undefined, ld: m.is_founder && !m.is_demo ? exec.personLd(m, b, `${base()}/team/${m.slug}`) : ld, wide: true, inner: profileHtml(m, b, related) + execHtml });
 }
 router.get('/team/founder', wrap(async (_req, res) => {
   const b = await brand.get(); const m = (await team.list({ publishedOnly: true, per: 5 })).rows.find((x) => x.is_founder);

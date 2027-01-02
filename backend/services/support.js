@@ -88,7 +88,7 @@ async function assign(ticketId, adminId, assignedBy) {
 async function context(userId) {
   const rejected = (await db.query(`SELECT id,listing_code,rejection_reason,created_at,status FROM listings WHERE user_id=$1 AND status='rejected' ORDER BY updated_at DESC LIMIT 5`, [userId])).rows;
   const payments = (await db.query(`SELECT t.txn_code,l.listing_code,t.amount,t.status,t.reference,t.created_at FROM transactions t LEFT JOIN listings l ON l.id=t.listing_id WHERE t.user_id=$1 AND t.type='listing_payment' ORDER BY t.created_at DESC LIMIT 5`, [userId])).rows;
-  const withdrawals = (await db.query(`SELECT w.id,withdrawal_code,amount,status,rejection_reason,payment_reference,paid_at,created_at,b.masked,b.holder_name FROM withdrawals w JOIN bank_accounts b ON b.id=w.bank_account_id WHERE w.user_id=$1 ORDER BY w.created_at DESC LIMIT 5`, [userId])).rows;
+  const withdrawals = (await db.query(`SELECT w.id,w.withdrawal_code,w.amount,w.status,w.rejection_reason,w.payment_reference,w.paid_at,w.created_at,b.masked,b.holder_name FROM withdrawals w JOIN bank_accounts b ON b.id=w.bank_account_id WHERE w.user_id=$1 ORDER BY w.created_at DESC LIMIT 5`, [userId])).rows;
   return { rejected, payments, withdrawals };
 }
 
